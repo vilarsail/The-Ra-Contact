@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 104 次集会 · 帮助的代价 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>帮助的代价</h1>
+    <div class="sub">《一的法则》第 104 次集会 · 1983 年 7 月 27 日 · 卷五首集 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <!-- ============ 节一 ============ -->
+  <section class="chapter">
+    <h2>一 · 身体账：一份处方，两种回答</h2>
+    <p class="arc">集会照例从器皿读数开场——那具正走向终点的身体，这一次从「还能练多少」问起。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>老问题，先交底：器皿现在的身体读数怎么样？ <span class="fn">104.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>比上次轻了些：朝向身体见底与生命能量流失的偏差退了半步——但 Ra 立刻补一句，读数中仍压着相当大的偏向。<b class="en">The readings are somewhat less distorted towards physical bankruptcy and vital [energy] loss than at the previous asking.</b>（比起上一次询问，指向「身体见底」与「生命能量流失」的读数偏差已经轻了。）轻了些，不等于轻了。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>那这一周到底该怎么练？有氧、散步、涡流浴，各来多少才最好？ <span class="fn">104.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 以两种方式作答。先按一般情况：每种运动每周约三到四次，<b class="en">The amount of exercise, all quantified as one sum, is approximately one hour per diurnal period.</b>（把所有运动加在一起算一个总量，大约是每天一小时。）再按她黄色光芒身体的特殊情况：涡流浴每周四到五次，散步与运动随意愿——但所有项目加总，每天不得超过九十分钟。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>为什么单单把散步点名为「更合适」的运动？ <span class="fn">104.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>因为散步本可以亲近第二密度的生物——尤其是树木；可他们现居的处所提供的只有人造物，身体效果一样，心智/情感的那一份却喂不到。于是 Ra 转而点名运动：<b class="en">The exercise fulfills more of the mental/emotional need due to the entity's fondness for rhythmic expressions of the body…</b>（运动更能满足心智与情感上的需求，因为这位实体偏爱身体的韵律表达——那种韵律，见于你们称为「舞蹈」的造物系统所衍生的体育活动。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>可医嘱明明是别练过头——怎么 Ra 又转头鼓励「过度消耗」？这不自相矛盾吗？ <span class="fn">104.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不矛盾，这是变貌的算法：<b class="en">in order to balance a distortion one must accentuate it</b>（为了平衡一种变貌，必须先强调它）。所以若动机正确，让身体过度消耗，反而可能把亏空填平——到那时，再换回较宽松的运动限制。支持小组该鼓励一切运动，唯独不鼓励超出时限的那一部分。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 两 本 账</div>
+      <p class="txt">处方有两本账：身体账每天九十分钟封顶，心情账要用韵律来喂；而平衡变貌的代价，是先把变貌推到头。</p>
+      <p class="cor">推论：树给不了的，舞蹈给。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节二 ============ -->
+  <section class="chapter">
+    <h2>二 · 意志账：殉道、显化与静默</h2>
+    <p class="arc">身体的账算完了，还有更难的一本：意志怎么用才算不明智？这一次，器皿自己递上了诊断书。</p>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>器皿想明白了：不明智地使用意志，就是在没有喜悦与信心时使用它，构成殉道——这份自我诊断，Ra 认吗？ <span class="fn">104.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>认，而且欣慰。Ra 只在诊断之外补了一个方向：<b class="en">It is salubrious for the instrument to have knowledge which is less distorted towards martyrdom and which is rich in promise.</b>（对这位器皿来说，拥有的知识若较少偏向殉道、而多含盼望，是有益的——这份诊断本身，也是一味药。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>「殉道」说完了，那句听起来最重的判决怎么说——思考有力的实体，会落得怎样？ <span class="fn">104.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">The entity which is strong to think shall either be strong to act or that which it has shall be removed.</b>（思考有力的实体，要么行动也有力，要么它所拥有的一切终将被移除。）因此「知识的显化」是器皿需要审视的领域：想明白的东西若不落进行动，连想明白本身都保不住。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>那这门平衡的功课，具体该怎么做？ <span class="fn">104.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>最好在分析与显化中进行，伴着对静默的沉思；还可以借「显化的静默」与减少常规活动来加强。随后 Ra 踩了刹车：<b class="en">We may go no further than this recommendation of regularized leisure, and desire that the entity discover the fundamental truths of these distortions as it will.</b>（Ra 只肯建议到「规律化的休闲」为止，并盼望这位实体依自己的意愿，去发现这些变貌背后的基本真理。）路指到门口，门要自己推开。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>意志说完了，回到最实际的：胃和背的痉挛，我们还能帮上什么？ <span class="fn">104.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 说最大的帮助已经在给到最满：鼓励她别碰油炸的食物、维持愉悦的和谐，都有帮助。但真正的关窍在别处——<b class="en">The infection remains, and the symptoms are now far less medicable, the entity having chosen the catalyst.</b>（感染仍在，而由于这位实体自己选择了这份催化剂，眼下的症状已远非药物所能医治。）痉挛会随靛蓝光芒的工作而消退：药退场，功课登场。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 显 化</div>
+      <p class="txt">思而能行者，行之于事；思而不行者，所拥有的终将被移走——殉道，是没了喜悦与信心的意志。</p>
+      <p class="cor">推论：静默也是一种显化。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节三 ============ -->
+  <section class="chapter">
+    <h2>三 · 甘道夫的眼睛：能治，治不得</h2>
+    <p class="arc">器皿的事交代完了，发问者把家里最年长的成员领上台——一只名叫甘道夫的猫。</p>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>甘道夫的眼睛到底出了什么问题？ <span class="fn">104.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">The one known as Gandalf nears the end of its incarnation. Its eyesight dims, and the aqueous membrane becomes tough.</b>（被称为甘道夫的这位实体，投生已近终点：视力变暗，水状膜变韧。）这不舒适，但 Ra 补了一句关键的判词——它并未因此感到真正的痛苦。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>有一种疗法可以帮忙——那为什么 Ra 又不推荐？ <span class="fn">104.6 – 104.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>账算下来是反的：眼药水当然存在，但<b class="en">we do not recommend it as the condition is more benign than the treatment</b>（我们不推荐它——因为这毛病本身，比治它的过程还要温和）。一位对抗疗法的医生会开出滴剂；可猫会发现，滴药时被按住动弹不得的体验，比它此刻这点能基本忽略的不适，扭曲得多。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>那它还看得见吗？会不会很快全瞎，甚至就近了死期？ <span class="fn">104.8 – 104.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>还看得见。预后也比想象中宽裕：<b class="en">The one known as Gandalf will not lose eyesight, or life, on most possibility/probability vortices for three of your seasons, approximately.</b>（在大多数可能性/概率漩涡中，甘道夫大约还有三个季节，既不会失去视力，也不会失去生命。）在多数未来的分支里，猫和时间都还有余量。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 干 预</div>
+      <p class="txt">先掂量病，再掂量药：当治疗比疾病更扭曲时，能治的也治不得。</p>
+      <p class="cor">推论：「能治」与「该治」之间，隔着一整本账。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节四 ============ -->
+  <section class="chapter">
+    <h2>四 · 帮助的清单：一条条问，一条条否</h2>
+    <p class="arc">还有三个季节，还看得见——那我们能做点什么吗？Ra 答了一声「有的」，清单递上来，就开始被逐条划掉。</p>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>Ra 说「有的」——那清单上到底写了哪几条？ <span class="fn">104.10 – 104.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>三条。第一，可能性/概率漩涡里本就包括甘道夫投生更长久的那些分支；第二，它若愿意，可以去经历一次毕业——否则，<b class="en">it may choose to reincarnate to be with those companions it has loved</b>（它也可以选择重新投生，回到它所爱的那些同伴身边）；第三，你们所知的名为贝蒂的实体，有办法让它更朝向舒适。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>等一下——贝蒂是谁？她要做什么？ <span class="fn">104.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>发问者当场愣住：我不确定那是谁。Ra 只回了一句：<b class="en">The one known as Carla has this information.</b>（这个信息，握在被称为卡拉的那位实体手里。）答案不在通灵现场，在器皿自己心里——有些名单，Ra 不替你念。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>贝蒂的事按下不表。发问者真正担心的是搬家：一只快瞎的猫，到了新地方还能找到路吗？ <span class="fn">104.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>能。视力确实不济，但<b class="en">The vision is less than adequate but is nearly accommodated by a keen sense of smell and of hearing.</b>（视力虽已不足，却几乎能被它敏锐的嗅觉与听觉补足。）同伴和家具都是熟悉的——新环境在你们的空间/时间里，短时期内就能被满意地接受。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>那么，不绑住它就滴不进药；别的技术呢？还有——这双眼睛坏掉的形而上原因究竟是什么？ <span class="fn">104.14 – 104.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>「不太可能」「没有」——两条路都被堵死。原因平淡得近乎无情：<b class="en">In this case the metaphysical component is tiny. This is the condign catalyst of old age.</b>（在这个案例里，形而上学的成分微乎其微——这就是老年理所应得的催化剂。）不是业力，不是安排，只是老。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>那滴药到底值多少？——还有，麻醉之后趁它睡着滴，行不行？ <span class="fn">104.17 – 104.18</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>账目 Ra 替你算好了：用药一段时间，视力约改善两成、也许三成，眼部不那么紧绷——代价是僵硬迅速加重。至于麻醉滴药：<b class="en">The harm done by putting the allopathic anesthetic into the body complex of this harvestable entity far overshadows the stillness accruing therefrom…</b>（把对抗疗法的麻醉剂注入这个可收割实体的身体复合体，其伤害远远盖过由此换来的、本可用于给药的那份静止。）为两成视力押上一个可收割实体——不值。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>药的名字总可以问了吧？——以及，到最后，Ra 还有什么建议？ <span class="fn">104.23 – 104.24</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>问到药名，Ra 遇到了困难，因此避而不答。发问者道了歉，接受了维持现状。散场前最后的建议，短得像一声叹息：<b class="en">Rejoice in its companionship.</b>（在它的陪伴中欢喜吧。）帮不上的忙都划掉了，剩下的就是陪伴本身。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 陪 伴</div>
+      <p class="txt">帮助的清单一条条划掉，因为每条路的代价都大于病痛本身；帮不上忙的时候，欢喜就是帮助。</p>
+      <p class="cor">彩蛋：贝蒂是谁，卡拉知道。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节五 ============ -->
+  <section class="chapter">
+    <h2>五 · 收场：一句多出来的话，与一个「不」</h2>
+    <p class="arc">猫的事放下了。一声叹息之后，发问者转向出版商退回的引言——然后，抛出最后一个大问题。</p>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>出版商把引言退回来时，卡拉谈转世的那段里多出一句话——「转世虽原是耶稣教导的一部分，却被女皇从其后各版中删除」。这句话是哪来的？ <span class="fn">104.25</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 不追查、不解读，只归一类：<b class="en">This follows the way of subjectively interesting happenings, conditions, circumstances, or coincidences.</b>（这遵循着「主观上有趣」的事件、状况、境遇或巧合之道——归档，不追查。）倒是 Ra 顺势提了个要求：再问一个完整的问题。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>好，那就问个大的：帷幕过程之前，并没有进化的原型计划，一切全交给心/身/灵的自由意志任意展开——这总对了吧？ <span class="fn">104.26</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 只回了一个字：「不。」假设不成立——但哪一半不成立、帷幕之前的原型计划究竟是什么模样，本集没有展开。集会到此为止，答案悬在门外。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>那这个夜晚怎么收场？ <span class="fn">104.26</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>以一段告别辞收场。Ra 说，我们也是舞台上的演员：<b class="en">We are also players upon a stage. The stage changes. The acts ring down. The lights come up once again.</b>（我们同样是舞台上的演员：舞台在换、幕布落下、灯光再一次亮起。）而在整个盛大幻象与其后的幻象之中，始终有太一无限造物主支撑性的威严。一切都好。没有失去任何东西。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 收 场</div>
+      <p class="txt">巧合归档，不追查；假设错了，就坦然领一个不字——幕布落下，灯光会再度亮起。</p>
+      <p class="cor">推论：没有失去任何东西。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>那个「不」字到底在否认什么？在还没有遗忘的岁月里，进化的原型计划究竟是什么模样？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。Ra 给出那个「不」字，便降下幕布。它要等整整十二个星期——1983 年 10 月 19 日，第 105 次集会的开篇，发问者先为太多维护性问题致歉，然后承认：在继续原型心智提问的方向上，他们陷入了困惑。 <span class="fn">→ 105.2</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 104.0 – 104.26 原文；英文引文逐字摘录，中文释义为自拟。器皿例行问答（104.0、104.1、104.20 – 104.22）按惯例从简——读数偏向枯竭而略轻于上次，中途 Ra 请发问者在器皿胸前上方呼气，然后继续。Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-104';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

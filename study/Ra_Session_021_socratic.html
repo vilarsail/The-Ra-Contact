@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 21 次集会 · 结与遗忘 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>结与遗忘</h1>
+    <div class="sub">《一的法则》第 21 次集会 · 1981 年 2 月 10 日 · 卷一（1–26）—— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <section class="chapter">
+    <h2>一 · 清账：管道不经意识，裁量归于发问者</h2>
+    <p class="arc">集会开场，发问者先把怕忘的事问掉——头一问就关乎这本书本身的成色。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>开场先问件要紧的：如果器皿把我们已经得到的材料都读了，这本书往后的内容，会被她自己的想法带偏吗？ <span class="fn">21.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不会，Ra 给了两条理由：其一，器皿将意志奉献给无限造物主的忠诚；其二，Ra 传递材料最不变貌的方式，恰恰是把意识心智整层挪开——<b class="en">to remove the conscious mind complex from the spirit/mind/body complex so that we may communicate without reference to any instrument orientation.</b>（把意识心智复合体从灵/心/身复合体里整个移走，好让我们传讯时不必参照器皿的任何取向。）读过的书进得了她的头脑，进不了这条管道。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>那么用词呢——你们说的是自己的词汇，还是器皿的词汇？ <span class="fn">21.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>是你们熟悉的那门语言本身：<b class="en">We use the vocabulary of the language with which you are familiar. This is not the instrument's vocabulary.</b>（我们用的是你们熟悉的那门语言的词汇，而不是器皿的词汇。）只不过这位器皿掌握的声音振动复合体足够多，这点区别往往无关紧要。信道是共用的话筒，不是谁的私人腔调。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>说到读材料：Puharich 本月晚些时候要来访，未发表的疗愈材料，能给他读吗？ <span class="fn">21.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>能，而且无害——那实体的显意识记忆里，本就有这份材料的某种变形版本。但 Ra 借机提了条件：这位被称作 Henry 的实体若要参与工作，须先以冥想、沉思或祈祷充分准备，因为<b class="en">At present, as we have said before, this mind/body/spirit complex is not of proper vibrational distortion.</b>（眼下，正如我们先前说过的，这个心/身/灵复合体还不具备合宜的振动变貌。）读是给的事，参加工作是门槛的事。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>我本就只打算让他读、不让他参加工作。只是材料里有句话，能让他推出 Spectra 究竟是谁——我有责任删掉它，好守住你当年不点明 Spectra 来历时守的那个自由意志。我说得对吗？ <span class="fn">21.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 不置可否，只还了一句：<b class="en">This is a matter for your discretion.</b>（这事由你自行斟酌。）当年 Ra 不点明 Spectra 的起源，是把选择留给以色列那边的实体；今天这份手稿删与不删，选择也留在握着它的人手里。同一道题，这回落到发问者自己头上。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 不 经 意 识</div>
+      <p class="txt">管道读什么都行——通讯与器皿的心智复合体无关；而人间的裁量，Ra 只交还给发问者自己。</p>
+      <p class="cor">前半句护住了这本书，后半句护住了自由意志。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>二 · 三十万年的结：Maldek 的清偿年表</h2>
+    <p class="arc">账清完了，回到写书。既然要写 75,000 年周期的早期，发问者决定先回头核对一个更老的数字——Maldek 实体的转移。</p>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>我怕早期给的数字有变貌，想回头核对：这些 Maldek 实体，到底是在多少年前转移的？ <span class="fn">21.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不是一次到位，是三段年表。约五十万年前，<b class="en">the entities were transformed into a knot</b>（这些实体被转变而成一个结），这一结持续了你们称为永世的时间，援助者屡屡够不着；直到约二十万年前，一位联邦实体才得以<b class="en">begin to relax this knot from which none had escaped during planetary annihilation</b>（开始松开这个结——行星毁灭之时，没有一个实体从中逃脱过）。此后实体转入内在的时间/空间层面经历漫长疗愈；疗愈完成，约四万六千年前，他们选择在这个行星球体上投生。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>那么说，在这个 75,000 年主周期之前，他们从未投生——连第二密度也不曾去过？ <span class="fn">21.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>前半句对：就第三密度时间/空间中的投生而言，此前确实没有。后半句不对——这些实体投生于时间/空间的第三密度，即所谓内在层面，<b class="en">undergoing the process of healing and approaching realization of their action</b>（经历着疗愈的过程，并逐渐领悟自己的所作所为）。毁掉一颗行星的债，不必降级重修，但要在内在层面里分期偿还。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>于是周期开幕时，隔离是守护者预见到自由意志将遭侵犯，才赶在那时设立的？ <span class="fn">21.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>部分不对。隔离本就生效着，它被加强另有缘故——一桩已经发生的旧事：红色星球上第三密度体验被过早终结的那些实体，转移时接受了基因上的援助；<b class="en">This, although done in a desire to aid, was seen as infringement upon free will.</b>（这件事虽然出于帮助的愿望，仍被看作对自由意志的侵犯。）由守护者——或你们可称的园丁们——组成的光之隔离，因此被加密。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 好 意 也 算 侵 犯</div>
+      <p class="txt">出于帮助的基因援助，仍被记为对自由意志的侵犯；原本就生效的隔离因此被加强。</p>
+      <p class="cor">这个结打了约三十万年——业力以永世计。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>三 · 遗忘的设计：投生这门功课怎么排课</h2>
+    <p class="arc">结、疗愈与隔离都交代清楚了。那么在这个新开的周期里，人均约九百岁的日子怎么过？投生——这门功课的排课机制——如何运转？</p>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>那时的轮回是怎么安排的？两次投生之间的时间，又拿去做了什么？ <span class="fn">21.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 称此问比多数更复杂，从设计原理讲起：第三密度始于黑暗，是<b class="en">a sleep and a forgetting</b>（一场沉睡与遗忘），而且是唯一的遗忘层面——<b class="en">It is necessary for the third-density entity to forget so that the mechanisms of confusion, or free will, may operate upon the newly individuated consciousness complex.</b>（第三密度实体必须遗忘，好让混淆——也就是自由意志——的机制，能够作用于这个新近个体化的意识复合体。）起初的实体全然天真、趋向动物性，把其他自我只当作保全全我的延伸；渐渐地，对生存无用的需求浮现了：陪伴、笑声、美，以及认识周围宇宙的渴望。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>两世之间，一直衔接得这么紧吗？ <span class="fn">21.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>最初几乎无缝：投生是自动的，肉身能量一停便迅速再来，几乎无需回顾或疗愈。随着能量中心被更高程度地激活，体验内容渐渐转向爱的功课，两世之间的时间随之拉长，用来回顾与疗愈上一世——直到临界点：<b class="en">At some point in third density, the green-ray energy center becomes activated, and at that point incarnation ceases to be automatic.</b>（在第三密度里，某个时刻绿色光芒能量中心被激活；自那一刻起，投生不再是自动的。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>投生不再自动——那实体就自己决定何时再来，连父母也自己挑？ <span class="fn">21.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>两项都对：实体可以为自己的学习决定何时再投生，并且选择自己的父母。从「被分配」到「自己挑」，连出生都成了一道学习题。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>那现在呢，周期将近尾声，有多大比例的投生是实体自己在做选择？ <span class="fn">21.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>约百分之五十四。换句话说，此刻投生的实体中，还有近半数走在自动档上。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 遗 忘 是 设 计</div>
+      <p class="txt">第三密度是唯一的遗忘层面；不遮住来路，自由意志便无法在新生的意识上从头作答。</p>
+      <p class="cor">如今约 54% 的投生已改为自选——其余近半数仍在沉睡与遗忘的自动档里。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>四 · 无收的周期：第一个两万五千年</h2>
+    <p class="arc">机制既明，回到编年。第一个 25,000 年里的人们靠什么过活，周期收尾时账面又是何光景？</p>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>这第一个周期里，有任何工业发展吗？人们有机器可用吗？ <span class="fn">21.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>论「机器」——按你们赋予这个词的含义——没有。只有木与石的各式器具，用来获取食物，也用来侵略。九百年的寿命，配的是石器时代的手艺。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>那周期结束时呢——有没有像 75,000 年周期收尾那样的物理剧变？ <span class="fn">21.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>没有剧变，<b class="en">There was no change except that which, according to intelligent energy, or what you may term physical evolution, suited physical complexes to their environment</b>（除了智能能量——或你们所说的物理进化——让身体复合体适配环境之外，没有任何变化）：肤色随所居地域而异，食物改善令人口渐增。周期之末只是给收割定标的索引时刻，不是变身时刻。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>既然如此，守护者清点时发现：正向、负向，一个可收割的都没有。然后呢？采取了什么行动？ <span class="fn">21.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>什么也没做——只是保持觉察，留意这个密度中可能出现求助或理解的呼求。联邦所关切的，是维护有利于学习的条件，而这大体围绕自由意志这个首要变貌。地里没有可收的庄稼，园丁不去催熟。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>就是说，园丁们什么都不做，要等花园里的植物自己开口求助？ <span class="fn">21.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>正确。联邦不做提前干预，只对呼求的可能性保持警觉——而头一个开口的，恰是刚把债还到投生阶段的 Maldek 实体。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 园 丁 等 待</div>
+      <p class="txt">没有可收割的，便没有行动；联邦只保持对呼求的觉察，因为学习条件的核心是自由意志。</p>
+      <p class="cor">植物不喊，园丁不浇水。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>五 · 呼求与平衡：机会才需要对手</h2>
+    <p class="arc">园丁的手停在半空，等的就是一声呼喊。那么第一次呼求何时到来、如何被回应？既然讲到了回应——负向的那一半，何时入场？</p>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>那第一次呼求是什么时候、又是怎么发生的？ <span class="fn">21.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>约四万六千年前，正是那批 Maldek 实体。他们知道自己需要纠正行为的后果，投生中却对自身境况一头雾水——<b class="en">the unconscious being aware, the conscious being quite confused</b>（无意识是清楚的，显意识却相当糊涂）。这错位本身，创造了一次呼求；联邦以爱与光作答。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>「送爱与光」——具体是怎么个送法？ <span class="fn">21.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>联邦内有一些行星实体，从自己的球体上什么也不做，只向呼求者发送爱与光的纯粹之流。<b class="en">This is not in the form of conceptual thought but of pure and undifferentiated love.</b>（它不以概念性思想的形式出现，而是纯粹、未分化的爱。）不教学、不指导、不附说明书——只是爱本身，漫过所有喊声。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>且慢，这里得掰扯一下公平：第一变貌难道不要求给服务自我的集团同等的时间吗？他们的导向又是什么？ <span class="fn">21.19</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>本案中，在你们的一段时间里并无必要——因为这些实体的导向给出了答案：他们的导向使<b class="en">the aid of the Confederation was not perceived</b>（星际联邦的援助未被感知）。负向一方确有出场的时刻，但那得先有人接收。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>未被感知，就无需平衡——这话怎么讲？ <span class="fn">21.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>凭机会二字：<b class="en">What is necessary to balance is opportunity. When there is ignorance, there is no opportunity.</b>（需要平衡的是机会。无知所在之处，便没有机会。）只要潜能存在，每个机会都会被平衡——而记账的不只是施援方的正负导向，也包括求助方的导向。感知不到的「馈赠」，不构成考题。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>那猎户座呢？他们第一次接触是多少年前？——抱歉，我其实想问的是第二个大周期里的第一次尝试。 <span class="fn">21.22</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>第一次在约六万年前，比 Maldek 的呼求还早。此后，猎户座集团下一次出手是在<b class="en">more fertile territory approximately three six zero zero [3,600] of your years in the past</b>（在一片更为肥沃的领域——大约在你们过去三千六百[3,600]年之时。）。至于四万六千年前那个节点——他们没有到场。无人接收之处，没有他们的席位。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 平 衡 的 是 机 会</div>
+      <p class="txt">无知即无机会；有潜能，每个机会都会被平衡——施援者与求助者的导向共同记账。</p>
+      <p class="cor">猎户座在四万六千年前缺席，因为那里无人接收。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>六 · 爱的毕业礼：第二个两万五千年</h2>
+    <p class="arc">猎户座在四万六千年前缺席，第一个周期就此空手收场。镜头推入第二个 25,000 年——那里该有传说中的利莫里亚了吧？</p>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>进入第二个 25,000 年了——这时候，就是利莫里亚的时代吧？ <span class="fn">21.24</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不对。不过利莫里亚并非无迹可循：从自然灾变中逃出的实体带着利莫里亚的背景，继续他们的学习/教导，<b class="en">at locations ranging from your South America onward through the Americas … and continuing over what was at that time a bridge which no longer exists</b>（从你们所称的南美洲起，一路穿过美洲各地……再越过当时尚在、如今已消失的一座陆桥）。讲到你们称为俄罗斯的地方——录音带恰好用尽。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>帮我刷新一下记忆：利莫里亚的灾难是多少年前？——顺带确认，你刚说的是 master 还是 major cycle？ <span class="fn">21.25</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>灾变约在五万年前；利莫里亚的起源约在五万三千年前，毁灭在第一个大周期的最后一个小周期内完成。用词上 Ra 也顺手自纠：<b class="en">The appropriate sound vibration complex is major cycle.</b>（合宜的声音振动复合体是「大周期」。）通灵也会用错词，要紧的是当场校准。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>那这场毁灭与第一个大周期的落幕，是因果还是巧合？ <span class="fn">21.27</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>半个因果：大周期之末本就有能量的汇聚——<b class="en">There is a confluence of energies at the ending of a major cycle. This encouraged what was already an inevitable adjustment in the movement of the surfaces of your planetary sphere.</b>（大周期终结时会有能量的汇聚；这助长了行星球体表面运动中那原本就不可避免的调整。）地表的调整注定要来，周期之末只是替它加了一把劲。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q24">
+      <button class="q"><span class="mark">问 24</span>那第二个大周期里，总该有伟大的文明了吧？ <span class="fn">21.28</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">In the sense of greatness of technology there were no great societies during this cycle.</b>（就技术的伟大而言，这个周期中没有伟大的社会。）来自天津四、投生于中国的实体有些进展；美洲、非洲、澳洲、印度与各散居族群中，激活绿色光芒能量复合体也有正向步伐——但都不成其「伟大」，比不得利莫里亚的强大社会复合体、亚特兰蒂斯的伟大技术。然而在南美，长出了一种朝向爱的伟大振动变貌：<b class="en">These entities were harvestable at the end of the second major cycle without ever having formed strong social or technological complexes.</b>（这些实体从未建成强大的社会或技术复合体，却在第二个大周期结束时已可收割。）</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 六 律 · 爱 无 需 伟 大</div>
+      <p class="txt">可收割不靠强大的社会复合体，也不靠技术；南美凭一种朝向爱的振动，在第二个大周期之末毕业。</p>
+      <p class="cor">利莫里亚与亚特兰蒂斯修的是另一门课——知名度与可收割性无关。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q25">
+      <button class="q"><span class="mark">问 25</span>本集收在器皿的耗损上——Ra 准了当天的第二场。几个小时后重新开始工作时，第一个提问的却不再是这位发问者：器皿自己带来了问题。她会问什么？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它只等几个小时——就在同一天，1981 年 2 月 10 日，第 22 次集会开篇，器皿想问的是：为什么她总在一天的不同时刻、不同地点闻到焚香。 <span class="fn">→ 22.1</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 21.0–21.29 原文；英文引文逐字摘录，中文释义自拟。本集的例行问答只占收尾一问——书、蜡烛与香炉的轻微错位并不要紧，但累积效应须在意；Ra 准了当天再开一场，那便是第 22 次集会。Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-021';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

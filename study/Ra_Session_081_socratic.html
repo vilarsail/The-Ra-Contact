@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 81 次集会 · 疲倦与无限 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>疲倦与无限</h1>
+    <div class="sub">《一的法则》第 81 次集会 · 1982 年 3 月 22 日 · 卷四 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <section class="chapter">
+    <h2>一 · 接触的账单：疲倦从哪里来</h2>
+    <p class="arc">照例的体检开场，但这一次，「持续的疲倦」本身成了第一道题——Ra 不把它记在攻击头上，而是摊开一张更根本的账单。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>Carla 这份日夜不停的疲倦，我们不是早归因于「心灵致意」了吗？这个判断还成立吗？ <span class="fn">81.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>成立一半。Ra 承认疲倦的某些表现确实像心灵致意的症状，但真正的根源不在这场攻击，而在接触本身——它不是可以治愈的副作用：<b class="en">However, the continual weariness is not due to psychic greeting but is, rather, an inevitable consequence of this contact.</b>（然而，持续的疲倦并非出自心灵致意，而毋宁说是这场接触躲不开的必然结果。）换句话说：只要接触继续，这张账单就会按月寄到。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>那机制呢？接触到底通过什么机制把人磨疲倦？ <span class="fn">81.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>机制是两个密度之间的连接。工作期间，器皿的心/身/灵复合体被安放在一个密度里「安全保存」，而她的身体此刻却住在另一个全然不同的密度——这根连线，就是疲倦的来处。而且器皿在那个「休息密度」里浸得越深、染上越多它的色彩，第三密度的日子就显得越沉：<b class="en">As the instrument takes on more of the coloration of the resting density, the third-density experience seems more heavy and wearisome.</b>（当器皿染上越多那个休息密度的色彩，第三密度的日子就显得越沉、越让人疲倦。）这份代价是她自己选下的——因为渴望服务，她接受了；Ra 也一并接受，并坦言就其所知，对此无计可施。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>那这份疲倦有到头的一天吗？会不会越积越重？ <span class="fn">81.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>会继续，而且它跟日常的体力是两本账——已知有助的办法照旧有助，别混为一谈。真正该留意的是另一个词：透明。Ra 预告器皿振动的透明度将逐渐增加，而疲倦恰恰是这种透明撞上粗糙环境时的反应：<b class="en">Weariness of the time/space nature may be seen to be that reaction of transparent or pure vibrations with impure, confused, or opaque environs.</b>（时间/空间性质的疲倦，可以看成透明或纯净的振动，撞上不纯净、混乱、不透明环境时的反应。）越透明，越硌得慌。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>器皿扛大头，那支持小组的两个人呢？我们也在被同样地磨吗？ <span class="fn">81.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>逃不掉，只是比例不同。器皿因接触的本质首当其冲；两位支持者以无条件的爱与光托住工作、并参与能量转移，各自分到同一效应的一小股——<b class="en">Each of the support group, by offering the love and the light of the One Infinite Creator in unqualified support in these workings, and in energy transfers for the purpose of these workings, experiences between 10 and 15 percent, roughly, of this effect.</b>（支持小组的每一位，通过在这些工作中无条件献上太一无限造物主的爱与光、并为工作目的进行能量转移，大约承受这一效应的百分之十到十五。）而且这一份是累积的，跟器皿的那份一样，日夜不停。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>一代价一代价地付下去，这个故事最终有几种结局？ <span class="fn">81.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 自称「过度概括」，给出三种收场：一、被诱惑击中，索性放弃那个造成困难的接触本身，故事就此结束；二、起初坚强，却扛不住困难中的忠诚考验，故事同样到此为止；三、走完全的殉道路线，把器皿的能量榨尽、用到身体衰竭为止。<b class="en">One group might be tempted and thus lose the very contact which caused the difficulty. So the story would end.</b>（一个小组可能被诱惑，从而失去那个造成困难的接触本身，于是故事就结束了。）而本组的现状是：保存生命能量、在服务的爱与智慧之间找平衡、困难面前仍然忠诚——<b class="en">Temptation has not yet ended this group’s story.</b>（诱惑还没有终结这个小组的故事。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>未来不可知，那凭什么判断这一组能一直撑下去？ <span class="fn">81.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不凭运气，凭一个变量：意志。Ra 不测未来，只说状况延续相当一段时间的概率很大；而唯一能对冲那缓慢加深的疲倦的，是器皿与小组服务的意志——没有它，接触或许仍然可能，但最终会显得太费力、不值得。<b class="en">The significant factor is the will of the instrument and of the group to serve.</b>（真正起作用的因素，是器皿与整个小组去服务的意志。）</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 密 度 落 差</div>
+      <p class="txt">疲倦不是故障，是落差：两个密度连着线，水位差就一直在；对冲它的唯一科目，是服务的意志。</p>
+      <p class="cor">顺带一提，「振动越来越透明」不是修辞，是疲倦的计量单位——越纯，越硌。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>二 · 身体的牌：从命运之轮到炼金术士</h2>
+    <p class="arc">既然疲倦是「身体在密度之间」的重负，那就回到上一集没数完的清单，把身体的原型一口气数完——从与他人的互动，到最后一张牌。</p>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>第十张，命运之轮——身体的催化剂，管的是与其他自我的互动。这说法站得住吗？ <span class="fn">81.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>大致站得住：一切催化剂处理的，都是进入心/身/灵复合体之能量网络与振动感知的体验。但有一处必须补上——命运之轮送来的外部刺激不是单色的：<b class="en">The most carefully noted addition would be that the outside stimulus of the Wheel of Fortune is that which offers both positive and negative experience.</b>（最需要留意的补充是：命运之轮送来的外部刺激，是同时供给正面与负面两样体验的。）同一场相遇，既能滋养你也能刺伤你——牌面不挑牌，好坏一起发。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>第十一张，女巫——已被处理过的催化剂。催化剂都处理完了，怎么还算一种「体验」？ <span class="fn">81.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>处理完的催化剂并没有消失，它改名换姓，成了「身体的体验」，并且继续下蛋：女巫之名正来自她的产物——为成长产出进一步的种子。Ra 对这整句只回了两字：正确。体验不是终点站，是育苗盘。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>第十三张干脆就叫死亡——身体的转化。死亡真的是身体升入更高振动、继续进修的升学考试吗？ <span class="fn">81.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>是，而且不止考一次。Ra 确认之后，顺手把镜头推近：不必等到临终那一刻——<b class="en">each moment, and certainly each diurnal period of the bodily incarnation, offers death and rebirth to one which is attempting to use the catalyst which is offered it.</b>（每一刻，当然也包括身体投生的每一个日周期，都在为尝试使用手中催化剂的实体提供死亡与重生。）死亡不是期末考，是每节课的下课铃。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>最后一张，第十四号，炼金术士——身体的伟大之道。我猜意思是：时间无限，身体慢慢学，总能学完进化的课程？ <span class="fn">81.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这次 Ra 不完全点头：这说法「少于完全正确」。一切身体的原型，都得看成心智活动之推力的镜像——身体不是主角，它是心智的造物、心智与灵性成果的显化工具：<b class="en">Therefore, you may see the body as providing the athanor through which the alchemist manifests gold.</b>（因此，你可以把身体看作提供了那座炼金炉，炼金术士借它显化出黄金。）说「时间够长」没说到点子上——要紧的不是工期，是炉子归谁用。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 炼 金 炉</div>
+      <p class="txt">身体系列四张牌（命运之轮、女巫、死亡、炼金术士）说的是同一件事：身体是心智的镜像与工具——牌面印在身体上，执牌的手在心智与灵性那边。</p>
+      <p class="cor">第十二号意指者前集已讲过；至此，这副身体的牌全部摊开。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>三 · 新航线：八度即孤岛</h2>
+    <p class="arc">身体的牌摊完了。发问者随即宣布新航线：想懂「面纱降下之后」的体验，就退回这一八度音程的起点，从心智、身体、灵性的演化查起。Ra 只交出方向权——问题的方向是你们的权限（81.15）。那就先盘问向导本身。</p>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>出发之前先问向导：Ra 声称只拥有本八度的知识——可这八度之内，你算是全知的吧？ <span class="fn">81.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>没有，向导先交底。Ra 一开口就自限两步：其一，第七密度的某些部分至今仍属雾区——<b class="en">There are portions of the seventh density which, although described to us by our teachers, remain mysterious.</b>（第七密度的某些部分，虽然经由我们的老师们描述给我们，却依然是神秘的。）其二，该走的路倒是走过了：Ra 已体验本八度大量可用的精炼催化剂，为的是与万有合一，让最终的回归走得完整。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>那就这样概括：从八度起点到当下，Ra 握有直接的经验之知；第七层级，尚未穿越？ <span class="fn">81.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 这次只答了两字：是的。概括成立——经验的地图画到了脚下的每一寸，唯独第七密度的边界线还蒙着雾。知道边界在哪，本身就是这一节最要紧的收获。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>那八度开始之前的事呢？为什么 Ra 对此一片空白？ <span class="fn">81.18</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>拿岛说话。八度像一座岛：岛民未必是这颗行星上唯一的居民，可只要还没造出能跨洋存活的车船，真知便只剩一条来路——<b class="en">if an ocean-going vehicle in which one may survive has not been invented, true knowledge of other islands is possible only if an entity comes among the islanders and says, “I am from elsewhere.”</b>（如果一种能让人在其中存活的远洋载具尚未被发明，那么对其他岛屿的真知，唯有当一位实体来到岛民中间、说出「我来自别处」时才可能。）Ra 自己也承认，这只是个粗略的类比。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>那就真的只能两眼一抹黑，望不见对岸了？ <span class="fn">81.18</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>也不是。类比的旁边压着一条实证：在空间/时间与时间/空间的流里，Ra 自认握有证据——<b class="en">we have evidence of this sort, both of previous creation and creation to be, as we in the stream of space/time and time/space view these apparently non-simultaneous events.</b>（我们握有这类证据——既关于先前的造物，也关于将要来的造物——当我们在这空间/时间与时间/空间的流中，观看这些看似非同时发生的事件。）不知对岸详情，但知道有对岸。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 知 识 有 岸</div>
+      <p class="txt">连 Ra 的地图也有海岸线：本八度之内是经验，第七密度靠老师转述，八度之前只剩证据与类比。</p>
+      <p class="cor">手里攥着证据，就该去看岸——下一节，镜头拉到最远。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>四 · 无限星系：Ra 的半径</h2>
+    <p class="arc">岸外的世界既然有迹可循，索性再拉远一步：八度之内，星系有多少座？Ra 的脚程与心事，又到了多远？</p>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>银河系约两千亿颗恒星，望远镜里星系数不清——这些星系的数量，是无限的？ <span class="fn">81.19</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">This is precisely correct and is a significant point.</b>（这完全正确，而且是个重要的点。）发问者立刻点破「重要」在哪：无限个星系，意味着无限处造物本是一体——我们拥有合一性。Ra 的回赞同样短促：<b class="en">You are perceptive.</b>（你很有洞察力。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>那在这些星系里，Ra 体验过别的意识吗？退一步——哪怕有任何形式的经验、知识或旅行？ <span class="fn">81.21</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>两问两答，都只一个字，方向却相反：在许多其他星系体验过意识？没有。有任何形式的经验、知识或旅行？有。意识未曾相遇，路上却走过——这两个字的落差，就是下一问的入口。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>「走过」是怎么个走法？到底去过几个星系？ <span class="fn">81.23</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 拒绝清点数目，直接换了量纲——它不在数里程，它在放射爱，且整句只有一份账：<b class="en">We have opened our hearts in radiation of love to the entire creation. … This is the type of contact which we enjoy rather than travel.</b>（我们已向整个造物敞开心扉、以爱的放射送达万有——这是我们乐于采用的接触方式，而非旅行。）这份放射约有九成造物在某个层面听得见、并能回应；所有无限的理则，在爱的意识中本为一体。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>那真正用「脚」走过的地方呢？Ra 的地图上标了哪些坐标？ <span class="fn">81.24</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>在本理则——也就是所谓银河系——之内本可随意移动，但 Ra 只去被召唤之处，清单短得几乎像便条：<b class="en">we have moved where we were called to service; these locations being, shall we say, local and including Alpha Centauri, planets of your solar system which you call the Sun, Cepheus, and Zeta Reticuli.</b>（我们只移动到被召唤去服务的地方；这些地点容我们说是本地的，包括半人马座阿尔法星、你们太阳系中你们称为太阳的行星、仙王座，以及网罟座泽塔星。）召唤多半并非出自第三密度——唯独太阳子理则那一站，是第三密度喊的（81.25）。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>那别的「主要星系」呢？Ra 从来没有整队去过？ <span class="fn">81.26</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>没去过，也没打算去——但理由不是不能：<b class="en">We have not done this, nor do we contemplate it, for we can reach in love with our hearts.</b>（我们没有这样做过，也不打算这样做，因为我们可以用我们的心，在爱中触及。）知道的通道另有两条：有来自其他主要星系的流浪者，被单一的召唤吸引而来；Ra 中也有成员，成了别的星系里的流浪者（81.27）。对人格已结晶的存有而言，宇宙本是一地，旅行并无障碍——去不去，只是方式的选择。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 以 爱 代 步</div>
+      <p class="txt">能去，不等于要去：Ra 的脚程由召唤划定，而它偏爱的抵达方式，是让九成的造物听见心跳。</p>
+      <p class="cor">你问「去过几个星系」，Ra 答的是「多少造物在回应」——尺子从里程换成了回声。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>五 · 一个模式，传遍八度</h2>
+    <p class="arc">既然有流浪者穿行于星系之间，问题自然长出来：别的主要星系里，跑的也是同一套双极性实验吗？</p>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>Ra 的流浪者到了别的星系，也会撞上服务自我与服务他人的双重极性吗？ <span class="fn">81.29</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>会。Ra 确认：双极性不是这座银河的土产，而是这趟实验的通用配置——流浪者换一座星系，考题不变。既然别处也开考，那自然要追问：考纲也一样吗？</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>那模式也一致吗？星系中心只有服务他人、外缘才生出服务自我——在别处也这样？ <span class="fn">81.30</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>每位理则的教学法不同，大纲却相同：<b class="en">Various Logoi and sub-Logoi had various methods … However, in each case this has been a pattern.</b>（各位理则与子理则各以不同的方法去发现自由意志的效率，然而在每一个案例里，这都是同一种模式。）说得再直白些：服务自我的极化，出现在离星系螺旋中心更远处（81.31）。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>于是八度开场时，那道面纱实验是在许多萌芽的星系里，大致同时铺开的？ <span class="fn">81.32</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>你完全正确——Ra 给这一长串推演盖了最高一级的确认。紧接着却按下暂停键：该器皿此刻异常脆弱，转移的能量已用去大半，只再答一个完整的问题。<b class="en">We would invite one more full query for this working.</b>（我们邀请为这次工作再提一个完整的问题。）最后一发子弹，该留给谁？</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>那就问最后一个：第一个实验见效之后，「知识」是怎么传遍整个八度的？ <span class="fn">81.33</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>也正是在这里，Ra 交出全场的底牌——要懂这种通讯，就要懂理则本身。造物的大部分从未与这八度的单一理则分离，一直栖居在太一无限造物主之内：<b class="en">Communication in such an environment is the communication of cells of the body. That which is learned by one is known to all.</b>（在这种环境中的通讯，就是身体细胞之间的通讯；一个所学的，为全体所知。）至于子理则们的分工，不过是不断精炼那些「较早的子理则」留下的发现。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 细 胞 通 讯</div>
+      <p class="txt">面纱实验不是某座星系的独家发明：它在无数萌芽的螺旋中同时启动，而八度内的知识流通，如细胞之于身体——一所学，全体皆知。</p>
+      <p class="cor">所以这张牌桌从不缺同桌的人——你解出的一道题，全八度同步存档。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q24">
+      <button class="q"><span class="mark">问 24</span>Ra 自认握有先前造物的证据，却看不真切对岸。那么，就站到八度开始之前的位置回望——智能无限，是否已经创造并体验过了一个、甚至多个先前的八度音程？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在五天之后——1982 年 3 月 27 日，第 82 次集会：例行体检之后，Ra 将径直走进这个「八度开始之前的位置」。 <span class="fn">→ 82.4</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 81.0 – 81.34 原文；英文引文逐字摘录，中文释义自拟。例行问答从简：开场体检（81.1）身体能量因长期心灵强化而亏缺，余项如前；器皿的私问——为何自觉生命能量增加——Ra 把答案留给她本人（81.9），对食物的敏感则扩及一切刺激，宜谨慎（81.10）；收尾（81.34）：以最理想的能量配置进入每次工作，一切都好，校准良好——Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-081';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

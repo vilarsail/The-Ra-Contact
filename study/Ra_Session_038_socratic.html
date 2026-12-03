@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 38 次集会 · 平衡的模样 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>平衡的模样</h1>
+    <div class="sub">《一的法则》第 38 次集会 · 1981 年 3 月 13 日 · 卷二 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <section class="chapter">
+    <h2>一 · 接不走的管道：换人顶班为什么不行</h2>
+    <p class="arc">例行公事本该是器皿入定开场；这一集，发问者先把一件「人事安排」摆上桌——既然这项工作如此消耗器皿，能不能换人顶上？</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>进正题之前先问个实际的：集会开始时，如果由我或者 Jim 顶替器皿的位置，试着亲自做出神工作，有没有一点希望、一点意义？ <span class="fn">38.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先给自己划了线：<b class="en">This information is on the borderline of infringement upon free will.</b>（这一信息正踩在侵犯自由意志的边界上。）但发问的渴望被当作许可，容它稍稍越出星际联邦的准则来作答。结论很干脆：<b class="en">At this space/time nexus neither the one known as Don nor the one known as Jim is available for this working.</b>（在这个时空连接点上，无论被称为 Don 的实体还是被称为 Jim 的实体，眼下都无法胜任这项工作。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>那——如果肯下功夫练呢？我们俩离这道门槛各有多远？ <span class="fn">38.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>差距在练习的时长。被称为 Don 的实体，若通过你们所称的管道方式练习接触的机制、并借此服务他人，在一段你们的时间之后将能够做这项工作；Jim 则须更长的练习期，否则很难成为这种类型的管道。路为两个人都开着，差别只是刻度。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>练成之后，总可以直接顶班上场了吧？ <span class="fn">38.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>还差最后一道工序：<b class="en">Then we should have to experiment with the harmonics developed by this practice.</b>（届时我们还须对这项练习所发展出的谐波做实验。）而且 Ra 点明，这条对两种情形都成立。管道不是意志直接浇出来的，是练习与校验一道合出来的。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 管 道</div>
+      <p class="txt">出神通道无法临场接管：Don 需假以时日的练习，Jim 需更长时日的练习，而练成之后，仍须经 Ra 实验谐波方可工作。</p>
+      <p class="cor">连替岗都要先校音——意愿只算入场券，谐波才是通行证。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>二 · 渴望先行：核能不是给来的，是求来的</h2>
+    <p class="arc">管道换不得，那就在进正题前先核一笔旧账：大约四十年前闯入人类世界的核能。既然刚确认了「练成须经校验」，这里正好对一对一个更大的因果——核能究竟是给来的，还是求来的？</p>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>往回捋一桩旧案。核能大约四十年前被带进这个密度，是不是为了让当年毁掉 Maldek 的那批实体再得一次机会——这次和平地用，而不是拿它毁灭？ <span class="fn">38.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 判定这是把车放到了马前：<b class="en">The desire for this type of information attracted this data to your people.</b>（是对这类信息的渴望，把相关资料吸引到了你们人群这里。）核能并非出自外部影响的理由而被给予，是你们人群自己渴望来的。从这一点往后，发问者的推理才算成立——那些实体确实渴望你所提的第二次机会。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>那这份渴望是怎么被喂饱的？总得有个机制，把知识送到科学家手边吧？ <span class="fn">38.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>有一只手，但不是递纸条的手。就 Ra 对询问的理解，<b class="en">As we understand your query, the mechanism was what you may call inspiration.</b>（就我们对这个询问的理解，其机制是你们所谓的灵感。）没有谁把公式塞给谁——是渴望者自己被点着了。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>这个「灵感」，具体是个什么动作？是不是有实体把念头直接印进渴望者的脑子里？ <span class="fn">38.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不。灵感的机制是这样的：<b class="en">The mechanism of inspiration involves an extraordinary faculty of desire, or will, to know or to receive in a certain area accompanied by the ability to open to and trust in what you may call intuition.</b>（灵感的机制，是在某一领域怀有去知晓、去接收的非凡渴望或意志，并伴以向你们所称的直觉敞开且信任它的能力。）非凡的求取之志造出通道，对直觉的信任把门敞开——灵感不过是顺着这两股力流进来的东西。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 渴 望</div>
+      <p class="txt">资料不靠外力给予，靠渴望吸引；满足渴望的机制是灵感——非凡的知之意志，加上向直觉敞开并信任的能力。</p>
+      <p class="cor">马尔德克的第二机会不是发给谁的，是被幸存者自己渴望出来的。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>三 · 平衡的模样：每种平衡都完美且独特</h2>
+    <p class="arc">旧账算清：不是给，是求——渴望本身就有引力。于是问题顺势推向渴望的主体：一个修好了的人，红到紫的光芒该是什么模样？</p>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>换个大的。在一个完美平衡、毫无变貌的实体身上，红到紫罗兰的每一道光各自长什么样？ <span class="fn">38.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>标准像不存在：<b class="en">We cannot tell you this for each balance is perfect and each unique.</b>（这一点我们无从奉告，因为每一种平衡都完美，且各不相同。）Ra 声明并非有意含糊，随即换了条路——不讲抽象标准，讲一个实例：就用器皿本人。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>那就拿眼前的例子说：器皿本人的光谱是什么样？ <span class="fn">38.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>她的光谱并不均匀：红、橙、黄极为一致，而 <b class="en">The green ray is extremely bright.</b>（那道绿光，亮得异乎寻常。）这份亮由较暗的靛光来配平，平衡点正落在绿与靛之间；夹在两者当中的，是 <b class="en">the blue ray of the communicator sparkling in strength above the ordinary</b>（作为沟通者的蓝光，强度闪耀得超出寻常水平）。再往外，紫罗兰呈现这道独特光谱并环绕整体，其外的红紫混合色指示心、身、灵的整合，最外一层则是该实体真实密度的振动型态。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>等一下——绿光极亮、靛光偏暗，这也配叫「完美平衡」？ <span class="fn">38.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>配叫，而且这正是要害所在：<b class="en">This description may be seen to be both unbalanced and in perfect balance.</b>（这份描述既可以被读作失衡，也可以被读作完满的平衡。）后一种读法在对待其他自我时极有帮助；至于感受阻塞的能力，那只是治疗者的工具——<b class="en">There is not properly a tiny fraction of judgment when viewing a balance in colors.</b>（确切地说，观照颜色之平衡时，一丝评判也不该有。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>可要是看见一个实体浑身能量丛又弱又堵呢？那不就是没及格吗？ <span class="fn">38.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>可以理解为该实体还没握住接力棒、尚未起跑。然而 <b class="en">However, the potentials are always there. All the rays fully balanced are there in waiting to be activated.</b>（然而潜能从未缺席：所有全然平衡的光芒都已各就其位，等待被激活。）Ra 随即给出另一幅图像——在完全赋能的实体里，<b class="en">the rays mount one upon the other with equal vibratory brilliance and scintillating sheen until the surrounding color is white</b>（各道光以同等的光辉层层叠起、熠熠闪烁，直至环绕的颜色化为白色）：这便是第三密度的赋能平衡——均等不在各自独亮，而在叠加成白。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 无 判</div>
+      <p class="txt">平衡没有标准像：每种平衡皆完美且独特，观照颜色时不容一丝评判——阻塞的知觉只留给治疗者。</p>
+      <p class="cor">还没起跑的人，八条跑道也是完整的。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>四 · 毕业前夜：第三密度容不下的合体</h2>
+    <p class="arc">个体的平衡没有标准像，那一整颗行星呢？发问者把镜头从光谱拉远到社会形态：第三密度里，群体合而为一的门开在哪儿？</p>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>那么一个第三密度的行星能不能整体抱团，就地形成社会记忆复合体、就在第三密度里运作？ <span class="fn">38.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>只留一道窄门：<b class="en">It is possible only in the latter, or seventh, portion of such a density when entities are harmoniously readying for graduation.</b>（唯有在此密度的末段——即第七部分——当实体们正和谐地为毕业做准备时，这才可能。）不是常态，是毕业前夜才响起的合唱。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>能给个例子吗？正、负两种取向各来一个。 <span class="fn">38.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>负面那份，库存是空的：<b class="en">As far as we are aware, there are no negatively oriented third-density social memory complexes.</b>（就我们所知，负面取向的第三密度社会记忆复合体并不存在。）正面的并非闻所未闻，却相当罕见——眼前唯一的例子，是来自天狼星行星体的实体，曾两次接近这颗行星：它处于第三密度后期，属于一个第三密度的社会记忆复合体。Ra 顺势补上定性：<b class="en">The social memory complex is properly a fourth-density phenomenon.</b>（严格说来，社会记忆复合体本是第四密度的现象。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>说到天狼星，我一直好奇：那个复合体，是不是从树进化来的？ <span class="fn">38.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>接近正确。在那颗名为「犬」（Dog）的行星上，<b class="en">Those second-density vegetation forms which graduated into third density upon this planet bearing the name of Dog were close to the tree as you know it.</b>（在这颗名为「犬」的行星上毕业进入第三密度的那些第二密度植被形态，与你们所知的树十分接近。）一棵树，长出了社会记忆复合体——发问者立刻嗅到了下一个推论。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>这么说它们岂不是天生占优——植物打不了仗，没有好战的种族记忆，一进第三密度就该社会和谐、进化加速？ <span class="fn">38.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>判断正确。但 Ra 当场补上代价：<b class="en">However, to become balanced and begin to polarize properly it is then necessary to investigate movements of all kinds, especially bellicosity.</b>（然而，要变得平衡并开始恰当地极化，此后就必须研究一切运动——尤其是好战性。）省下的课一门不少，只是换了一种上法。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 前 夜</div>
+      <p class="txt">社会记忆复合体严格说是第四密度的现象；第三密度只在和谐的毕业前夜容它成形。</p>
+      <p class="cor">负面阵营的第三密度例子库存为零——争位之路，合不了伙。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>五 · 运动即冥想：一棵树的战争课与悬浮术</h2>
+    <p class="arc">例子就在眼前——那位天狼星来客。既然它的族群是「树」毕业的、好战的课要另外补，那就顺着细看：课怎么上、身体怎么移动、乘什么来。</p>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>那这笔好战的功课，它们上哪儿补？总不至于自己跟自己开战吧——主要从 Hickson 的记忆里提取？ <span class="fn">38.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>正确。而且这类传承的实体，<b class="en">Entities of this heritage would find it nearly impossible to fight.</b>（拥有这种传承的实体，几乎不可能投入战斗。）于是功课换了个形态：<b class="en">their studies of movements of all kinds is their form of meditation</b>（他们对各种运动的研究，就是他们自己的冥想形式）——因为他们的活动本就处于你们可称为冥想的层面，必须被平衡，<b class="en">just as your entities need constant moments of meditation to balance your activities</b>（正如你们的实体需要经常以冥想的片刻来平衡自己的活动）。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>说到 Hickson，还有件怪事：据他说这些实体移动时腿都不动。是不是用的就是你们水晶铃铛那套悬浮原理？ <span class="fn">38.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 只给了一句裁定：<b class="en">This is partially incorrect.</b>（此说有部分不正确。）至于哪部分对、哪部分错，发问者得自己再逼近一步。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>那我换个说法：移动不靠机械杠杆，而是心智直接接通行星的磁力作用——这回对了吗？ <span class="fn">38.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这回大体对了，而且 Ra 给出了精确版本：<b class="en">It is an electromagnetic phenomenon which is controlled by thought impulses of a weak electrical nature.</b>（那是一种电磁现象，由电性微弱的思维脉冲所操控。）心智不搬杠杆——它调制场。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>最后看看它们的座驾：飞船对我们密度的人可见吗？是跟这把椅子一样的第三密度物质？ <span class="fn">38.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>正确：飞船可见，且是第三密度物质，与这把椅子同类。答案刚落，Ra 主动叫停并预约最后一问：<b class="en">Please ask one more full question before we close as this instrument has low vital energy at this space/time.</b>（结束前请再问一个完整的问题，因为这个器皿此刻的生命力能量偏低。）全场的最后名额，得花在刀刃上。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 镜 像</div>
+      <p class="txt">活动本就在冥想层面的存有，以研究各种运动为冥想来求平衡；正如你们以冥想的片刻来平衡活动。</p>
+      <p class="cor">同一杆秤，两端各站一边——他们拿运动平衡静，你们拿静平衡动。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>六 · 负面的开局：争位、联网与塔尖的窘境</h2>
+    <p class="arc">天狼星来客战无可战，第四密度的负面星球却处处是战场。器皿生命力偏低，Ra 只给一问的名额——发问者把这一问花在了那幅图景上。</p>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>好，最后这一问就问它：一个第四密度负面、服务自我的星球上，状况是什么样的？ <span class="fn">38.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>先看入场资格：<b class="en">The graduation into fourth-density negative is achieved by those beings who have consciously contacted intelligent infinity through the use of red, orange, and yellow rays of energy.</b>（毕业进入负面第四密度的，是那些借红、橙、黄三道光之能量有意识地触及智能无限的存有。）再看日常：那里的行星状况，就是实体们不断结盟、又不断重新结盟，以图形成组合能量的主导模式。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>打到秩序建立，然后呢？权力排定座次之后，那里就太平了？ <span class="fn">38.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">The early fourth density is one of the most intensive struggle.</b>（第四密度的早期，是最激烈的角力期之一。）等到权威秩序确立、人人打到确信自己在权力结构中位置无误，社会记忆复合体才开始成形。而从此以后，<b class="en">Always the fourth-density effects of telepathy and the transparency of thought are attempted to be used for the sake of those at the apex of the power structure.</b>（第四密度的心电感应与思想透明，总被试图用来为权力结构顶端的那些人谋利。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>等一下——它们不是已经心电感应、思想透明了吗？全员联网，集体极化不该更快吗？怎么反而卡住了？ <span class="fn">38.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>恰恰卡在这儿。这种征用对第四密度负面实体的进一步极化往往相当有害，因为 <b class="en">the further negative polarization can only come about through group effort</b>（更深一步的负面极化，唯有经由群体努力方能达成）。所以只有当实体们终于勉强结合，负面才重新踩上油门——<b class="en">As the fourth-density entities manage to combine, they then polarize through such services to self as those offered by the crusaders of Orion.</b>（当第四密度的实体们终于得以结合，他们便借着服务自我来继续极化——例如猎户座十字军所提供的那类服务。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>临走前照例问一句：有什么我们能做的，让器皿更舒适、让这接触更好？ <span class="fn">38.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">All is well.</b>（一切都好。）Ra 在太一无限造物主的爱与光中作别，嘱咐众人在太一造物主的大能与平安中欢欣前行。生命力偏低的这一天，收束于一句「一切都好」。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 六 律 · 讽 刺</div>
+      <p class="txt">心电感应与思想透明被塔尖征用自肥，恰恰掐断了负向极化——因为负面极化只能经由群体努力达成。</p>
+      <p class="cor">权力金字塔的顶端，是负向道路上最难走的一级台阶。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>顺着本集的结尾往下想：负面的进一步极化要靠群体努力，猎户座十字军正是干这个的。那么此刻，是否也有一场这样的群体努力，正对着这个生命力偏低的小组？器皿今天的状态，是单纯的身体疲惫，还是被什么东西冲着来的？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在三天之后——1981 年 3 月 16 日，第 39 次集会的开篇第一问，将由器皿亲口问出。 <span class="fn">→ 39.1</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 38.0 – 38.15 原文；英文引文逐字摘录，中文释义为自拟。本集例行问答从简：器皿生命力偏低，Ra 在 38.13 便预约了「只余一问」，全会在 38.15 的一句「一切都好」中收束——Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-038';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

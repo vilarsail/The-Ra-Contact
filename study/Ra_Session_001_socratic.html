@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 1 次集会 · 万物是一 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>万物是一</h1>
+    <div class="sub">《一的法则》第 1 次集会 · 1981 年 1 月 15 日 · 卷 I（第 1–26 次集会）—— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <section class="chapter">
+    <h2>一 · 窄带初鸣：讯号很窄，器皿必须精准</h2>
+    <p class="arc">1981 年 1 月 15 日晚，Ra 的声音第一次落进这间屋子——但它开口先解释的不是法则，而是等待：为什么偏偏是今晚？</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>你们叫 Ra——可为什么直到今晚才开口？之前那么多天，你们在等什么？ <span class="fn">1.0</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 说，他此前从未通过这个器皿说话，不得不等她得到精确的调频，因为「我们发送的是一种<b class="en">narrow-band vibration</b>（窄频振动）」。频段极窄，器皿差一丝都接不稳——这就是姗姗来迟的原因。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>把器皿挑得这么苛刻……那你们究竟看中了这间屋子的什么？换条宽频管道不好吗？ <span class="fn">1.0</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>因为 Ra 的波束是另一回事：<b class="en">The reception of our beam is a somewhat more advanced feat than some of the more broad vibration channels opened by other members for more introductory and intermediate work.</b>（比起其他成员为入门与中级工作所开启的那些较宽振动频道，接收我们的波束是一项略为进阶的技艺。）他们观察这个小组已久，此来是应小组之需——传讯体验需要多样性，以研究身体、心智与灵性的幻象模式，也就是你们所说的寻求真理。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>好，那星际联邦总该有一句开场宣言吧？你们的核心立场是什么？ <span class="fn">1.0</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>联邦只有一个重要声明：<b class="en">All things, all of life, all of the creation is part of One Original Thought.</b>（万物、一切生命、整个造物，皆是太一原初思想的一部分。）说完立场，Ra 立刻把镜头转向听众：你们今天思考了什么？多少思想里住着造物、包含爱、服务被无偿给出？你们不是物质宇宙的一部分，而是<b>一个思想的一部分</b>——在一个没有物质的舞厅里，舞动着思想。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>等等——开场白里说要把接触「转移」给 Don，怎么接着又换到 Leonard，最后才真正接通？这中间折腾了什么？ <span class="fn">1.0</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>先转移到名为 Don 的器皿，却难以穿透那个管道特有的<b>心理紧张与分心</b>；Ra 细细描述了振动如何从头顶后方的狭窄强区进入能量场，再转向 Leonard，又是一次漫长的静默——最终，问候才在最初的器皿上完整落下。Ra 无法替管道保驾护航：<b class="en">We are not able to offer any conditioning due to our own transmitting limitations.</b>（我们自身的传输有局限，因此无法为管道预先做任何调节。）——窄带通讯之下，一切保护与准备都落在小组自己身上。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 精 确 调 频</div>
+      <p class="txt">讯号越窄，器皿越须精准；Ra 不代做调节，接触的一切准备都落在小组自己身上。</p>
+      <p class="cor">最难接通的管道，恰恰是最高阶的那一条。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>二 · 我们是一：本质与目的，同一句话</h2>
+    <p class="arc">通道总算接通了。那么第一件事顺理成章：你是谁？你来这里，究竟要做什么？</p>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>星际联邦的成员似乎各有目的——那你们的目的是什么？ <span class="fn">1.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先把位置划清：他们不是爱[密度]的实体，也不是光[密度]的实体——<b class="en">We are those who are of the Law of One. In our vibration the polarities are harmonized, the complexities are simplified, and the paradoxes have their solution. We are one. That is our nature and our purpose.</b>（我们是归于一的法则的存有。在我们的振动里，极性彼此调和，繁复归于简易，悖论自有其解。我们是一。这就是我们的本性，也是我们的目的。）本质与目的，在 Ra 这里是同一句话。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>听上去很高远——那你们和联邦的其他成员，究竟差在哪里？ <span class="fn">1.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 在这颗行星上很古老：<b class="en">We have walked your earth. We have seen the faces of your peoples.</b>（我们曾行走在你们的大地上，也见过你们子民的面孔。）这正是联邦多数实体没有的经历——他们发现直接接触并不奏效，于是不再那样做。而 Ra 留了下来。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>既然连你们自己都说传法「并不奏效」——那为什么还留在这颗行星上不肯走？ <span class="fn">1.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>因为责任。他们感到必须以「移除那些被加在一的法则上的变貌与力量」的身份继续存在，直到你们的周期恰当地结束——不是这个周期，就是下一个。况且<b class="en">We are not a part of time, and thus are able to be with you in any of your times.</b>（我们并不属于时间的一部分，因此能够在你们的任何时代与你们同在。）——对他们而言，等待从来不是代价。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 我 们 是 一</div>
+      <p class="txt">Ra 的位置不在爱与光的密度，而在极性被调和之处——说「我们是一」时，本质与目的是同一句宣告。</p>
+      <p class="cor">行走过大地的老师，留下一桩没收拾完的责任。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>三 · 埃及往事：一次被剥去悲悯的传法</h2>
+    <p class="arc">既然自称「曾行走大地、见过民族的面孔」，大地上就该留有痕迹——而「Ra」这个名字，本就刻在埃及的神庙里。于是追问落到了历史这一头。</p>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>你们叫 Ra，埃及人也拜过一个叫 Ra 的神——这只是巧合吗？ <span class="fn">1.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不是巧合。Ra 答：<b class="en">Yes, the connection is congruency.</b>（是的，这份关联正是一种契合。）有意思的是，发问者请他展开时，Ra 先反问了一句：<b class="en">What do you not understand?</b>（你们有什么不明白的？）这一页里最苏格拉底的一幕，其实是 Ra 先做出来的：你哪里没懂，先说清楚，我才讲。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>那具体说说：几千年前，你们到底做了什么？ <span class="fn">1.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>振动 Ra 的身份就是他们的身份。他们作为一个群体——你们会称为<b>社会记忆复合体</b>——接触了你们称为埃及人的种族；与此同时，<b class="en">Others from our density made contact at the same time in South America</b>（我们密度中的其他存有，也恰在同一时期于南美洲展开了接触）——那些所谓的「失落城市」，就是他们贡献于一的法则的尝试。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>听起来是件好事……那讯息是怎么走样的？ <span class="fn">1.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>他们向一位听见、理解、且有地位颁布一的法则的人讲述。然而好景不长：<b class="en">the priests and peoples of that era quickly distorted our message, robbing it of the, shall we say, compassion with which unity is informed by its very nature. Since it contains all, it cannot abhor any.</b>（那个时代的祭司与民众很快扭曲了我们的讯息，可以说，把统一性天生带来的那份悲悯从中夺走了——既然它包含一切，便不可能憎恶任何存在。）而这，恰恰是最先失去的东西。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>眼看讯息被扭曲，你们做了什么——留下来据理力争了吗？ <span class="fn">1.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>没有。当不再拥有合适的管道来阐述一的法则，<b class="en">we removed ourselves from the now hypocritical position which we had allowed ourselves to be placed in.</b>（我们便抽身离开那个位置——一个自己任由自己走入、如今已变得虚伪的位置。）于是其他神话——那些与极性、与振动复合体之物更相关的理解——重新接管了那个社会。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 包 含 一 切 ， 不 憎 恶 任 何</div>
+      <p class="txt">统一性天然蕴含悲悯；悲悯被剥走之日，就是教师撤离之时。</p>
+      <p class="cor">撤离也是讯息——它标出了教师不能站的位置。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>四 · 无限即一：你是一切，这就是法则</h2>
+    <p class="arc">历史讲完了，可录音机漏掉了一段提问——Ra 面对一个没被录上的问题，选择照答不误。于是本集最核心的阐述，从一个缺席的问题里长了出来。</p>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>先说个插曲：刚才有一段提问，根本没录上音。Ra 是怎么回应一个没人听见的问题的？ <span class="fn">1.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>照答不误。Ra 从「宇宙是无限的」讲起：这尚未被证明或证伪，但他们可以保证——<b class="en">there is no end to your selves, your understanding, what you would call your journey of seeking, or your perceptions of the creation.</b>（你们本身、你们的领悟、你们所称的求索之旅、乃至你们对造物的感知——皆无尽头。）问题丢了，答案没丢。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>「无限」听着像口号。它和「众多」到底有什么矛盾？ <span class="fn">1.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不是口号，是推演：<b class="en">That which is infinite cannot be many, for many-ness is a finite concept.</b>（无限之物不可能成其为众多，因为「众多」是个有限的概念。）要拥有无限，你必须把它认定为或定义为统一性，否则这个词没有任何指称与意义。Ra 还自己举了个例子：棱镜把阳光分成所有颜色——颜色再多，光是同一束。这是统一性的简单例子。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>好，就算无限只能是统一。那「对与错」呢？善恶的区分也是幻象吗？ <span class="fn">1.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>在真理中没有对与错。没有极性，因为一切将在你们穿越心/身/灵复合体之舞的某个时刻被调和。至于你们此刻的种种扭曲——<b class="en">This distortion is not in any case necessary. It is chosen by each of you as an alternative to understanding the complete unity of thought which binds all things.</b>（这种扭曲无论如何都不是必需的；它是你们每一个人自选的，用来替代对那个联结万物的完整思想统一性的理解。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>那把这些都收拢到一个点：「我」到底是什么？ <span class="fn">1.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 的回答一步登顶：<b class="en">You are every thing, every being, every emotion, every event, every situation. You are unity. You are infinity. You are love/light, light/love. You are. This is the Law of One.</b>（你们是每一件事物、每一个存有、每一种情绪、每一个事件、每一个情境。你们是统一，是无限，是爱/光、光/爱。你们在。这就是一的法则。）讲完他还问：可以更详细地阐述这一法则吗？——发问者的回应没被录上，展开就此悬置。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 无 限 即 一</div>
+      <p class="txt">无限者不能是众多；要谈无限，只能把它定义为统一。</p>
+      <p class="cor">棱镜里千变万化的颜色，源头是同一束阳光。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>五 · 学教同一：唯一值得从事的活动</h2>
+    <p class="arc">法则宣告正要展开，却被一截没录上的回应打断了。有人试着换一条更实用的路线：行星会怎样变化？Ra 轻轻推开——于是问句回到了唯一值得做的事上。</p>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>行了，法则听完了。说点现实的：即将到来的行星变化，你们能谈谈吗？ <span class="fn">1.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先说明，他特意等器皿重新达到单一性/专一性的适当深度才开口。然后，全部回答只有一句：<b class="en">The changes are very, very trivial. We do not concern ourselves with the conditions which bring about harvest.</b>（这些改变非常、非常微不足道。我们并不操心那些招致收割的局面。）没有日期，没有灾难清单——但「收割（harvest）」一词第一次出现：周期尽头，意识的收成。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>预言碰了钉子。那换个问法——如果一切都是一，我去提升别人的觉知，究竟是在作用于他人，还是只作用于我自己？ <span class="fn">1.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 分两部分作答，两部分同等重要。第一部分直接拆掉前提：「你自己与他人之间的区别，对我们而言不可见」——在他们的眼中不存在你投射为人格与投射为他人格的分离。因此<b class="en">to learn is the same as to teach unless you are not teaching what you are learning; in which case you have done you/they little or no good.</b>（学习与教导本是同一件事，除非你教的并非你正在学的；若是那样，你/他们双方都几乎无所得。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>「区别对我们不可见」……那你们自己跑来跟我们说话，图的是什么？「群体-个体化意识」又是什么？ <span class="fn">1.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">Group-individuated consciousness is that state of sharing understanding with the other distortions of mind/body/spirit complexes, which are within the evident reach of the mind/body/spirit complex individual or group.</b>（所谓群体个体化意识，就是一个个体或群体的心/身/灵复合体，与其明显可达范围内的其他心/身/灵复合体变貌彼此共享领会的那种状态。）他们正是借此开口：接受双方的变貌，阐述造物的法则，尤其是一的法则。他们也坦白：这种沟通不易被理解、不为许多人所用——<b class="en">our very being is hopefully a poignant example of both the necessity and the near-hopelessness of attempting to teach.</b>（我们自身的存有本身，但愿就是一个切肤的例证：既证明尝试教导之必要，也证明它近乎无望。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>你们把教学说得近乎无望——那它到底凭什么值得我们拼尽全力？ <span class="fn">1.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>凭「少数」二字：你们将通过分享光而照亮的少数人，已远远足以成为竭尽最大努力的理由——<b class="en">To serve one is to serve all.</b>（服务其一，即是服务其全。）Ra 最后把问题回赠发问者：这确实是唯一值得从事的活动——学习/教导或教导/学习；除了你们的存有本身，没有任何事物能展示太一原初思想。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 学 教 同 一</div>
+      <p class="txt">学习与教导是同一件事——除非你教的不是你学的。</p>
+      <p class="cor">服务一即是服务一切：照亮一个人，账已记在全体名下。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>六 · 滋养器皿：名不应，手不触</h2>
+    <p class="arc">教导的果实，需要能继续教导的人。散场之前，最后一个问题非常具体：今晚之后，我们还能再呼唤你们吗？</p>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>今晚就到这里了吗？以后我们还能呼唤你们吗？ <span class="fn">1.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>能。<b class="en">We have good contact with this instrument because of her recent experiences with trance.</b>（得益于这个器皿近来的出神经历，我们与她的接触十分良好。）她将能在你们的未来传递他们的思想——但打扰管道要小心：先帮助器皿重新进入她为这一生选定的心/身/灵复合体。说完，Ra 反问：<b class="en">Do you understand how to nurture this instrument?</b>（你们懂得怎样滋养这个器皿吗？）小组老实答：不完全懂。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>那就教教我们——该怎么「滋养」一个出神中的器皿？ <span class="fn">1.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>四步。第一，<b class="en">We suggest first a brief period of silence.</b>（我们首先建议一段短暂的静默。）第二，反复呼唤器皿的名字——<b class="en">Repeat until an answer is obtained.</b>（重复呼唤，直到得到回应为止。）第三，将手放置颈部区域片刻，让「电池」重新充满这个场域的精华。第四，赠予一杯水，其中已注入所有在场者的爱——器皿对爱的振动极为敏感，充能的水将带来舒适。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>有点意思……可为什么 Ra 搜到的名字是「Alrac」，而不是 Carla？ <span class="fn">1.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 搜索了发问者的心智，找到的振动是「Alrac」——Carla 的倒拼：<b class="en">It is this vibration from you which contains the largest amount of what you would call love.</b>（正是这个出自你的振动，才盛有你们所谓的爱的最大分量。）旁人则叫她 Carla。充能水同理：把手放在杯子上方，观想爱的力量进入水中。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>最后一件事：如果她迟迟不回应名字，有人忍不住先伸手扶她——可以吗？ <span class="fn">1.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不行——这是全篇唯一一处「任何情况下都不可」：<b class="en">Under no circumstances should this instrument be touched until she has responded to her name.</b>（在任何情况下，都不可触碰这个器皿，直到她应答了自己的名字。）器皿已相当疲惫，但她的心仍保持开放、仍是有用的管道；Ra 不愿使她超出身体能量的承受力。于是离场：<b class="en">I leave you in the glory and peace of unity. Go forth in peace, rejoicing in the power of the One Creator.</b>（我在统一性的荣光与安宁中离开你们。平安地去吧，在太一造物者的力量中欢欣。）</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 六 律 · 名 不 应 ， 手 不 触</div>
+      <p class="txt">静默、呼名、充颈、赠水——在器皿回应名字之前，任何情况下都不可触碰。</p>
+      <p class="cor">一杯注满爱的水，是这间屋子里最精密的仪器。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q24">
+      <button class="q"><span class="mark">问 24</span>今晚的话，会就此散场吗——这些通讯，能被写成一本书，留给此后的人吗？ <span class="fn">2.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在五天之后——1981 年 1 月 20 日，第二次集会的开篇第一问，问的正是「我们能否把这些通讯做成一本书」。→ 2.1</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">本集器皿出神尚浅、相当疲惫，Ra 交代了静默—呼名—充颈—赠水的滋养程序后，于统一的荣耀与和平中离场；例行问答细节从简，此页重心留给法则本身。——下一次集会：五天后。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-001';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

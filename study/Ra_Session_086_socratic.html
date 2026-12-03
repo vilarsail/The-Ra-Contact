@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 86 次集会 · 面纱的馈赠 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>面纱的馈赠</h1>
+    <div class="sub">《一的法则》第 86 次集会 · 1982 年 5 月 4 日 · 卷四 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <!-- ============ 节一 ============ -->
+  <section class="chapter">
+    <h2>一 · 远见：概念不说词语</h2>
+    <p class="arc">承接上一集——面纱沉淀出的第一项心智属性，名字叫「远见」。这个词到底在指什么？</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>上一集你提到面纱沉淀出的第一项属性是「观想、展望或远见」——这词太玄了，它到底是什么意思？ <span class="fn">86.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先画底线：你们的语言里几乎没有描述潜意识心智功能特质的非情绪化术语，心智的本质要留给你们自己沉思；但在不侵犯你们自由学习/教导经验的前提下，可以分享一些想法。随后是核心定性：<b class="en">The nature of the unconscious is of the nature of concept rather than word. Consequently, before the veiling the use of the deeper mind was that of the use of unspoken concept.</b>（潜意识的本性是概念而非词语的本性；因此在面纱之前，深层心智的使用就是对无声概念的使用。）面纱之前，深层心智不是在「想词语」，而是直接以无声的概念运作。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>「概念而非词语」——听着还是抽象，能举个具体例子吗？ <span class="fn">86.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 请你想象一段旋律的情感与内涵层面：<b class="en">One could call out, in some stylized fashion, the terms for the notes of the melody. One could say, “a quarter note A, a quarter note A, a quarter note A, whole note F.” This bears little resemblance to the beginning of the melody of one of your composers’ most influential melodies, that known to you as a symbol of victory.</b>（一个人可以用风格化的方式喊出旋律音符的名称——四分音符A、四分音符A、四分音符A、全音符F——这与你们某位作曲家最具影响力的旋律的开头几乎没有相似之处，那首旋律被你们称为胜利的象征。）音符逐个念完，旋律却一个字也不在里面——词语装不下概念，这就是潜意识的本性。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>那「远见」这个名字本身呢？为什么用这么诗意的词？ <span class="fn">86.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>因为只有风格化的方法可以谈论深层心智的功能：<b class="en">Thusly our descriptions of this portion of the mind, as well as the same portions of body and spirit, were given terms such as "far-seeing," indicating that the nature of penetration of the veiled portion of the mind may be likened unto the journey too rich and exotic to contemplate adequate describing thereof.</b>（因此我们对心智这一部分——连同身体与灵的同样部分——的描述，才被冠以「远见」这类名称：穿透心智被遮蔽部分的本性，好比一段丰盛与奇异到难以充分描述的旅程。）换句话说，「远见」不是一个定义，是一根手指；它指向的旅程，语言走到这里就停了。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 无 声 之 词</div>
+      <p class="txt">潜意识只说概念，不说词语；凡是给它的名字——远见、做梦——都只是风格化的指针，不是定义。</p>
+      <p class="cor">彩蛋：四分音符A念三遍，你也听不见胜利。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节二 ============ -->
+  <section class="chapter">
+    <h2>二 · 做梦：一条穿面纱的线路</h2>
+    <p class="arc">名字只是指针；要看指针指什么，最好的窗子是每个人夜里都在经历的事——做梦。</p>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>那「做梦」本身怎么定义？它跟极化到底有什么关系？ <span class="fn">86.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 给出定义：<b class="en">Dreaming is an activity of communication through the veil of the unconscious mind and the conscious mind. The nature of this activity is wholly dependent upon the situation regarding the energy center blockages, activations, and crystallizations of a given mind/body/spirit complex.</b>（做梦是一种经由潜意识心智与有意识心智之间的面纱进行沟通的活动；这一活动的性质完全取决于特定心/身/灵复合体的能量中心阻塞、激活与结晶的状况。）所以梦不是单一的东西——它随能量中心的状况分层运作。接下来按层拆开。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>先看最底层：三个较低中心被阻塞的人，他的梦在干什么？ <span class="fn">86.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>重播，外加提示：<b class="en">there will be a repetition of those portions of recent catalyst as well as deeper-held blockages, thereby giving the waking mind clues as to the nature of these blockages, and hints as to possible changes in perception which may lead to the unblocking</b>（梦会重播近期催化剂的片段以及更深持有的阻塞，从而给清醒的心智提供关于这些阻塞本质的线索，以及关于可能导向疏通之感知变化的提示）。白天的功课在夜里被打成回放——线索就藏在重播里，等醒着的心智来认领。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>那绿芒已开、平日阻塞很少的人呢？他们也做这种梦吗？ <span class="fn">86.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>平日不太做，但遇到新催化剂暂时再阻塞、扰乱能量流入时，同样的通信仍会发生——所以 Ra 说，在所有情况下，沉思梦的内容与情感共鸣都有益。而绿芒被激活的人（或因极端催化剂——如自我或所爱之人临近死亡——获得不寻常疏通者）会多出一项活动：<b class="en">dreaming takes on another activity. This is what may loosely be termed precognition, or a knowing which is prior to that which shall occur in physical manifestation in your yellow-ray third-density space/time.</b>（做梦呈现出另一种活动：可以宽泛地称之为预知，或一种先于将在你们黄色光芒第三密度空间/时间中于物理上显化之事的知识。）因为心智大部分置于时间/空间，那里没有过去、现在、未来之分；善用这份预知，能进入对每一个境况——包括令人不快的境况——的全然悲悯之爱。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>再往上呢？对已经打开靛芒的熟练者，梦是什么？ <span class="fn">86.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>最有效的工具：<b class="en">the so-called dreaming becomes the most efficient tool for polarization; for if it is known by the adept that work may be done in consciousness while the so-called conscious mind rests</b>（所谓的做梦便成为极化最有效的工具；因为熟练者知道，在所谓有意识心智休息之时，工作仍可在意识中进行）。入睡之际，他可以呼求引导它的存有、环绕的临在，以及最重要的魔法人格——高我在空间/时间中的类比；带着这些肯定入睡，梦的学习/教导潜能就全部倾斜向他选定的极性。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>等等——这套分层机制总有个作者吧？梦的剧本是高我编的吗？ <span class="fn">86.8 – 86.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不是。Ra 否决了这个前提：<b class="en">In all cases the mind/body/spirit complex makes what use it can of the faculty of the dreaming. It, itself, is responsible for this activity.</b>（在所有情况下，心/身/灵复合体尽其所能地利用做梦这一官能；它自己对此活动负责。）编剧是你，演员是你，首映观众还是你——高我不代笔，也不改稿。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 编 剧</div>
+      <p class="txt">梦是你自己写给自己的信——作者、投递与收信是同一个心/身/灵复合体，高我不代笔。</p>
+      <p class="cor">推论：抱怨梦太乱之前，先想想白天寄出了什么。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节三 ============ -->
+  <section class="chapter">
+    <h2>三 · 记忆、疗愈与 REM：桥的账目</h2>
+    <p class="arc">剧本既然是自己写的，那为什么醒来几乎全忘？一晚只记得几个碎片，够用吗？</p>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>先问记忆的成色：醒来还记得的梦，通常靠谱吗？普通人对梦的记忆是什么水平？ <span class="fn">86.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 声明这只能过度概括，因为梦有数种。一般而言，只有受过训练与自律的观察者才有相当好的回忆；而大众水平是——<b class="en">The most common perception of a mind/body/spirit complex of its dreams is muddied, muddled, and quickly lost.</b>（心/身/灵复合体对其梦的最常见感知，是模糊、混乱且迅速丢失。）记不住，不是梦的错，是没人练过。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>那怎么把回忆练出来？ <span class="fn">86.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>一条纪律：<b class="en">This faculty may be learned by virtue of a discipline of the recording immediately upon awakening of each and every detail which can be recalled.</b>（这种能力可以通过一种纪律学会：在醒来的瞬间，立刻记下每一个能回忆起的细节。）训练磨利回忆；而记得住的梦能给出当前能量中心阻塞的具体线索，从而减少乃至消除阻塞 <span class="fn">86.11</span>。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>除了帮极化，梦还干别的吗？ <span class="fn">86.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 挑了两样「不助极化、却有普遍价值」的功能。其一是疗愈：梦是一座从意识通往潜意识的精巧桥梁，<b class="en">In this state the various distortions which have occurred in the energy web of the body complex, due to the mis-precision … with which energy influxes have been received, are healed.</b>（在这种状态中，肉体复合体能量网上因能量流入被接收时的不精确而产生的各种变貌，得到疗愈。）适量的做梦带来疗愈；持续缺乏，则可能造成严重扭曲的心/身/灵复合体。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>另一样呢？ <span class="fn">86.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>其二是异象：先知与神秘主义者自古经验的那种梦。<b class="en">Their visions come through the roots of mind and speak to a hungry world.</b>（他们的异象穿过心智的根部而来，对一个饥渴的世界说话。）这样的梦本身没有个人极化的性质，但渴望服务的先知借它服务，极性仍随之增长——服务即是极化，哪怕载体是梦。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>问个具体的：睡眠里的快速眼动就是做梦吗？它为什么整夜一段一段、中间还有间隔？ <span class="fn">86.13 – 86.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>REM 就是做梦状态 <span class="fn">86.13</span>，分段自有原因：有助于极化与异象的那部分梦发生在时间/空间——<b class="en">The portions of the dreaming process which are helpful for polarization and also for the vision of the mystic take place in time/space and, consequently, use the bridge from metaphysical to physical for what seems to be a brief period of your space/time. The time/space equivalent is far greater.</b>（做梦过程中有助于极化与神秘主义者异象的部分发生在时间/空间中，因此利用从形而上到物理的桥梁，在你们的空间/时间里似乎只是短短一瞬；而时间/空间中的等价时段要长得多。）桥还把心智、身体、灵接到的变貌传过去，好让疗愈发生——而疗愈并不随快速眼动出现，它主要在空间/时间一侧借桥完成。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 桥 梁</div>
+      <p class="txt">梦是意识与潜意识之间的桥：线索过桥来给你，疗愈过桥带回去；REM 只是桥头的灯，不是桥本身。</p>
+      <p class="cor">彩蛋：空间/时间里的一瞬，账记在时间/空间的那一侧。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节四 ============ -->
+  <section class="chapter">
+    <h2>四 · 身体的面纱：无知生出渴望</h2>
+    <p class="arc">心智的面纱讲完了；上集还埋着另一条线——对身体知识与控制的丧失。那么，身体失去了什么？</p>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>来点干货吧：身体方面到底失去了哪些重要的知识与控制？请逐条列举。 <span class="fn">86.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 这次没接招：<b class="en">This query contains some portions which would be more helpfully answered were some intervening material requested.</b>（这个问题包含一些部分，如果先请求一些中间材料，回答将更有帮助。）名单不给，先要补课——至于补什么，照旧不提示。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>补什么课？我连该请求什么都不知道——总得给个方向吧？ <span class="fn">86.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>连方向也拒绝：<b class="en">No. However, we shall be happy to answer the original query if it is still desired if you first perceive that there is information lacking.</b>（不。不过，倘若你首先察觉到有信息缺失、而原来的问题仍是你想要的，我们将乐于回答。）这一拒答本身就是面纱的教学法：学习者必须自己撞见「我不知道」；替你列清单，等于替你揭面纱。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>好，那我换个问法：为什么丧失对身体的知识和控制，反而是有益的？ <span class="fn">86.18</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>先看面纱前的账：<b class="en">The knowledge of the potentials of the physical vehicle before the veiling offered the mind/body/spirit a free range of choices with regard to activities and manifestations of the body but offered little in the way of the development of polarity.</b>（面纱之前，对物理载具潜能的了解给了心/身/灵在身体活动与显化上自由选择的范围，却对极性的发展几乎没有贡献。）遮蔽之后，复合体常近乎不知道如何最好地展现其存在性——但这匮乏恰恰让渴望生长：<b class="en">this state of lack of knowledge offers an opportunity for a desire to grow within the mind complex. This desire is that which seeks to know the possibilities of the body complex.</b>（这种知识匮乏的状态提供了一个机会，让渴望得以在心智复合体中生长；这渴望寻求去了解肉体复合体的种种可能性。）每种可能性的分支与由此建立的最终偏向，内含一种只能由渴望或求知意志生成的力量。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 渴 望</div>
+      <p class="txt">全知的身体自由而无极性；无知的身体生出渴望，而渴望里藏着一种只有意志能生成的力量。</p>
+      <p class="cor">推论：无知不是缺陷，是引擎。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节五 ============ -->
+  <section class="chapter">
+    <h2>五 · 性能量转移：一个例子看尽账目</h2>
+    <p class="arc">无知生出渴望——渴望要有实例才落地。于是发问者请求：挑同一个方面，把面纱前后的用法对照着讲一遍。</p>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>那就举一个方面的例子吧——同一个方面，面纱前后对照，能讲吗？ <span class="fn">86.19 – 86.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 选定性能量转移——身体功能的核心例子：<b class="en">Before the veiling such a transfer was always possible due to there being no shadow upon the grasp of the nature of the body and its relationship to other mind/body/spirits in this particular manifestation.</b>（面纱之前，这种转移始终是可能的，因为对身体本性及其在此特定显化中与其他心/身/灵的关系，没有任何阴影式的把握。）人人看得见彼此全部的牌。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>既然随时可能，为什么面纱前几乎没人把它用到绿芒以上？ <span class="fn">86.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>因为账面上没有动机：<b class="en">Before the veiling process there was a near total lack of the use of this sexual energy transfer beyond green ray.</b>（在面纱过程之前，几乎完全不存在对这种超越绿芒的性能力量转移的使用。）更深入的交配关系看不到目的——<b class="en">since each other-self was seen to be the Creator, and no other-self seemed to be more the Creator than another.</b>（因为每个其他自我都被视为造物主，且没有一个其他自我比另一个更是造物主。）没有神秘，就没有「偏要走近你」的理由。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>那面纱之后，同一件事变成了什么样？ <span class="fn">86.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>双向反转。一头变得极难：<b class="en">After the veiling process it became infinitely more difficult to achieve green-ray energy transfer due to the great areas of mystery and unknowing concerning the body complex and its manifestations.</b>（面纱过程之后，由于围绕肉体复合体及其显化的巨大神秘与未知领域，达成绿芒能量转移变得无限困难。）另一头变得极贵：一旦体验达成，它更可能催化自我与其他自我以适当极化的配置结合，并走向更高的能量转移——<b class="en">Intelligent infinity having been reached by this sacramental use of this function of the body, each mind/body/spirit complex of the mated pair gained greatly in polarization and in ability to serve.</b>（通过这种对身体功能的圣礼式使用触及智能无限之后，交配的每一方心/身/灵复合体都在极化与服务能力上获得巨大增益。）难，成了门槛；成了，便是圣礼。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>那效率能排序吗——涉及其他自我的身体面纱最有效，只关乎自我的较低？ <span class="fn">86.22</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这正是 Ra 预告的「最后一个完整问题」——他在问完性能量转移后已声明器皿能量偏低，请只再问一个 <span class="fn">86.21</span>。答复大体肯定：<b class="en">You are correct to a great extent. Perhaps the most notable exception is the attitude of one already strongly polarized negatively towards the appearance of the body complex.</b>（你在很大程度上是正确的。也许最显著的例外，是已经强烈负面极化的实体对肉体复合体外貌的态度。）例外相当冷峻：<b class="en">There are those entities upon the negative path which take great care in the preservation of the distortion your peoples perceive as fairness/ugliness. This fairness of form is, of course, then used in order to manipulate other-selves.</b>（负面道路上有些实体极端小心地维护你们人类感知为美/丑的变貌；这种形貌之美，随后当然被用来操纵其他自我。）只关乎自我的面纱，照样能借操纵他人变现——阴影没有单向门。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 圣 礼</div>
+      <p class="txt">面纱前的转移可能而无用，面纱后的转移艰难而神圣——神秘即门扉，渴望即钥匙。</p>
+      <p class="cor">推论：连美貌也能入库——阴影的账本同样记满价格。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>临别前 Ra 特意提醒了一件小事：香炉的对齐出了偏差，连烟的飘散都变了样。那么香炉、圣杯与蜡烛这些圣礼器具，究竟该如何摆放，这场守护工作的几何才算最佳？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在八天之后——1982 年 5 月 12 日，第 87 次集会的开篇之问。 <span class="fn">→ 87.3</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">例行问答从简：开场问候之后，Ra 报告器皿肉体能量亏缺略增，生命能量被一群期待她「替其他自我消除一切变貌」的投生实体显著消耗（86.1–86.3）；第五密度负面同伴的危机期仍在——其极性逼近临界，要么暂时撤退、要么失去极性（86.4–86.5）。收尾时 Ra 称许器皿以祈祷备好通道，嘱咐鼓励滋养生命能量的活动，并提醒留意香炉对齐；说罢，在爱与光中作别（86.21–86.23）。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-086';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

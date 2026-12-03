@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 75 次集会 · B 小调的裂缝 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>B 小调的裂缝</h1>
+    <div class="sub">《一的法则》第 75 次集会 · 1981 年 10 月 31 日 · 卷三最后一集 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <section class="chapter">
+    <h2>一 · 术前叮嘱：没有比爱更伟大的保护</h2>
+    <p class="arc">器皿住院在即，这次集会特意赶在手术之前。发问者带来的第一组问题不是教义，是家常：在她进去之前，我们能做点什么？</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>器皿就快住院了。她自己或者我们，能做些什么来改善这段经历、在这件事上帮她一把？ <span class="fn">75.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 给了两路答案：一路帮助这个实体的心智/情感状态（特意注明只适用于此等变貌者），一路普遍改善那个地点——她最熟悉的仪式振动随时有益，日落时分尤佳；在她将住的那间病房里执行小五芒星驱逐仪式，也得了确认。而托住这一切的，是爱：<b class="en">We may note that the distortion towards love, as you call this spiritual/emotional complex which is felt by each for this entity, will be of aid whether this is expressed or unmanifest, as there is no protection greater than love.</b>（我们可以指出：众人对这个实体怀有的、你们称为爱的灵性/情感复合体，无论被表达出来还是未曾显现，都会有所助益——因为没有比爱更伟大的保护。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>病房还好说，手术室恐怕更麻烦——那地方我们进不去，怎么办？ <span class="fn">75.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>一样有帮助——Ra 甚至说它总是有帮助。但紧跟着一句防误读的限定：<b class="en">This does not indicate that it is essential to purify a place. The power of visualization may aid in your support where you cannot intrude in your physical form.</b>（这并不表明净化一个场所是必需的；在你们无法以物理形态进入之处，观想的力量可以辅助你们的支持。）身体的门进不去，观想的门开着。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>那具体怎么做？我设想：观想那间手术室，同时观想我们三人在别处执行仪式、也就等于在那间房里执行——这样对吗？还有更好的办法吗？ <span class="fn">75.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这是实现期望配置的一种正确方法。更好的方法确实有，但属于修习更深的人——他们能离开物理身体、以另一个身体进入房间行仪式。对这个小组，Ra 的裁定很务实：<b class="en">There are better methods for those more practiced. For this group, this method is well.</b>（对那些更有修习者，存在更好的方法；对这个小组，这个方法就很好。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>器皿自己还有一件心事：住院期间没人握着她的手，她还能冥想吗？安全吗？ <span class="fn">75.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 把界线划得很细：<b class="en">We might suggest that the instrument may pray with safety but only meditate with another entity’s tactile protection.</b>（我们可以建议：器皿祈祷可以安全地进行，但冥想只有在另一实体的触觉保护之下才可以。）独处时可以祈祷；冥想这道门，要一只握住的手才开。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 保 护</div>
+      <p class="txt">仪式净化地点，观想补足身体到不了的地方；而最大的保护不是任何仪式，是爱——说出来或藏着，都算数。</p>
+      <p class="cor">手术室进不去？观想三人在场执行仪式，便是三人到场。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>二 · 火之练习：技艺烧不掉的功课</h2>
+    <p class="arc">地点的功课交代完毕。发问者回头检查刚在集会前练过的火之练习——火候如何，烧不烧得掉一台手术？</p>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>那说回刚做完的事——集会前那场火之练习，对器皿有帮助吗？ <span class="fn">75.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>有一些轻微的物理帮助，而且会随实践者学习/教导其疗愈艺术而扩大。此外还有一层柔软的作用：来自支持的能量被她的心智/情感复合体导向舒适——她是个敏感的器皿，被支持本身就滋养生命能。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>练习本身做得对吗？ <span class="fn">75.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>对。但 Ra 的评语是一句乐评：<b class="en">The baton is well visualized. The conductor will learn to hear the entire score of the great music of its art.</b>（指挥棒已被很好地观想出来；指挥者将学会听见其艺术之伟大音乐的整部乐谱。）姿势已对，功力待积——疗愈不是一次挥棒，是一整部总谱。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>那我假设：如果今天就把这练习完全实现，器皿的变貌被完全疗愈，手术干脆不必做了——对吗？ <span class="fn">75.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">I am Ra. No.</b>（我是 Ra。不。）完全的技艺也免不掉这台手术——还缺一味：器皿自己的接纳。<b class="en">This is correct, the case with this instrument being delicate, since it must totally accept much which the limitations it now experiences cause to occur involuntarily. This is a pre-incarnative choice.</b>（正是如此：这个器皿的情形很微妙，因为她必须全然接纳许多因如今经历的限定而非自愿发生的事——这是一个投生前的选择。）</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 接 纳</div>
+      <p class="txt">练习能扩大帮助，却免不掉手术：技艺烧得掉阻塞，烧不掉投生前选下的功课。</p>
+      <p class="cor">还缺的那一味不在治疗者手里，在器皿心里。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>三 · 裂缝的解剖：殉道之声如何引来猎户</h2>
+    <p class="arc">既然连完全的技艺都免不掉手术，手术之外的威胁更该看清。器皿带来一件怪事：练唱时两次撞见疑似的心灵攻击。Ra 说：这不是一个次要的询问。</p>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>她练巴赫《B 小调弥撒》，两次都在「Benedictus」段落经历了她认为的通灵攻击——为什么偏偏是那里？ <span class="fn">75.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先剥掉次要的成分：紧邻的「Sanctus」段落体力消耗极大，令任何实体疲惫——疲惫本身就是成分之一。然后才是要害：当年 Jehoshua 决定返回耶路撒冷赴其子民的圣日时，<b class="en">it turned from work mixing love and wisdom and embraced martyrdom, which is the work of love without wisdom.</b>（它从混合爱与智慧的工作转身，拥抱了殉道——那是有爱无智的工作。）裂缝的种子，在那个转身时就埋下了。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>「Hosanna」在这出戏里演什么角色？ <span class="fn">75.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>「Hosanna」及其后的「Benedictus」，正是 Jehoshua 走进殉道之地时那阵呼喊的书面总结——教会对这声呼喊的普遍接受，是一个错误的陈述。对这个器皿，裂缝就在这里：<b class="en">The chink, for this instrument, is this subtle situation which echoes down through your space/time.</b>（对这个器皿而言，裂缝就是这个微妙的情形——它在你们的空间/时间中一路回响下去。）她一开口唱，就站在了那段回声里。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>可她唱「Hosanna」的时候明明是警觉的，攻击怎么还是趁虚而入？ <span class="fn">75.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>警觉守住了前门：「Sanctus」与「Hosanna」所需的高度专注，挡住了问候的大部分力量。但「Benedictus」在这一演绎里由一人独唱——<b class="en">Thus, the instrument relaxed its concentration and was immediately open to the fuller greeting.</b>（于是，器皿一放松专注，立即对更充分的问候敞开了。）裂缝一直在；门闩是注意力。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>所以裂缝的源头，是耶稣自己当年决定走殉道之路？ <span class="fn">75.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>就这个器皿而言，相当正确——她觉察自己朝爱过度平衡、甚至到殉道的程度，却尚未显著地平衡它。但 Ra 特意补一句：这条无拘束的慈悲之路没有任何过错，它是完美，是为许多人充当过灯塔的爱的榜样。只是踏上这条路之前，得看清代价：<b class="en">in martyrdom lies the end of the opportunity, in the density of the martyr, to offer love and light. Each entity must seek its deepest path.</b>（在殉道之中，殉道者在其所处密度里提供爱与光的机会便告终结。每个实体都必须寻求其最深层的道路。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>那我归纳一下：凡带着殉道倾向的实体，都经自己的自由意志向猎户集团敞开、被协助「成为殉道者」——我说的对吗？ <span class="fn">75.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>公式太宽了。它只在器皿所处的特殊位置上成立：她投身的工作本质是魔法的、极度极化的。<b class="en">This group entered this work with polarity but virtual innocence as to the magical nature of this polarity it is beginning to discover.</b>（这个小组带着极性进入了这项工作，却对他们正在发现的这极性的魔法性质几乎一无所知。）殉道倾向到处都有；让猎户够得着的，是极化的工作。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>那这条联结，是从基督时代传下来的某种物理或形而上的链子吗？ <span class="fn">75.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>后一种假设是错的——她与 Jehoshua 并无联结。真正发生的，是一次极罕见的巧合：四个成分恰好同时在场，缺一不可。<b class="en">it is not an ordinary occurrence and would not have happened had any ingredient been left out: exhaustion, bias in belief complexes, attention from an Orion entity, and the metaphysical nature of that particular set of words.</b>（这并非寻常事件——只要抽掉任何一个成分都不会发生：疲惫、信仰复合体中的偏见、来自一个猎户实体的注意，以及那组特定词语的形而上学性质。）不是链子，是当夜的聚合。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>那这个猎户实体想要什么？是第几密度的？——等等，你说的被致意的，该不会是演唱团里那个唱弥撒的另一个人吧？ <span class="fn">75.21</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>目标直白：移除器皿。那是一个第五密度实体，因无法独裁地处置她的心/身/灵或黄色光芒激活的物理复合体，已经损失了一些极性。至于最后那个猜想——不。发问者带着这个误会连问了两三遍，Ra 的回答始终只有一句：<b class="en">We did not speak of any entity but the instrument.</b>（我们没有谈论任何别的实体——只有这个器皿。）那个对耶稣的教导与榜样怀着强烈奉献、有意识认同弥撒每一部分的实体，从头到尾都是 Carla 自己。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 裂 缝</div>
+      <p class="txt">裂缝不是两千年前的遗产，是当晚条件的聚合：殉道倾向、疲惫、信仰认同、词语的形而上性质、猎户的注意——缺一，门就不开。</p>
+      <p class="cor">猎户不是顺着历史进来的；门是在唱到「Benedictus」、专注松开的那一刻才有的。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>四 · 行家：越来越如其所是地生活</h2>
+    <p class="arc">误会澄清，发问者为「声音振动复合体不够充分」道了歉，随即抓住上集留下的一句话不放：真正的行家，越来越如其所是地生活。</p>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>「行家越来越如其所是地生活」——这句话到底怎么讲？成为行家的门槛是什么？ <span class="fn">75.23</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>每个实体都是造物主；越来越意识到自我，就走到转折点——决定在服务他人或服务自我之中寻求。当它以最低限度的充分性平衡了红、橙、黄、蓝能量中心（正面者再加绿色），便进入靛蓝工作，寻求者就此成为行家。此后功课换挡——<b class="en">As the adept becomes a more and more consciously crystallized entity it gradually manifests more and more of that which it always has been since before time: that is, the One Infinite Creator.</b>（当行家成为一个越来越有意识地结晶化的实体，它便逐渐显化出越来越多的、它自时间之前一直所是的东西：即太一无限造物主。）「如其所是」是字面义：变不出新东西，只是显出本来就有的那一位。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>那流浪者呢？他们从第五、第六密度来，本该带着高阶的行家功夫——回来的路，是不是不太一样？ <span class="fn">75.24</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先说这个询问不够精确，再一般性地回答：许多可称行家的流浪者，此生根本不做有意识的工作——这是注意力的问题：再好的接球手，眼睛不追球，球就漏了。而即便穿透了遗忘，中间还挡着一具身体：<b class="en">even after the forgetting process has been penetrated, there is still the yellow-ray activated body which does not respond as does the adept which is of a green- or blue-ray activated body.</b>（即便遗忘过程已被穿透，仍存在黄色光芒激活的身体——它不会像绿色或蓝色光芒激活的身体的行家那样响应。）经化学装置去操纵意识的精细力量，挫折与困惑不可避免。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>那说回眼前的住院——关于她即将经历的事，你有什么建议可以给她吗？ <span class="fn">75.25</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>一条，其余留给造物主：<b class="en">It is well for each to realize its self as the Creator. Thusly each may support each including the support of self by humble love of self as Creator.</b>（每个人意识到其自我即是造物主，这是好的；如此，每个人便能支持每个人——包括以对身为造物主之自我的谦卑之爱来支持自我。）上一问还在谈高阶行家的路径，这一问给病床的建议只有一句话：记得你是谁。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>顺着「支持」再问一步：第三密度里随便什么人，只要有意志、渴望和极性，就能做出某种程度的疗愈吗？ <span class="fn">75.35</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>门槛比想象的低：<b class="en">Any entity may, at any time, instantaneously clear and balance its energy centers.</b>（任何实体都可以在任何时刻，瞬间清理并平衡其能量中心。）因此平时相当阻塞、虚弱、变貌的实体，也能经爱与意志的力量暂时成为疗愈者；但要成为天生的疗愈者，就必须在人格的修炼中训练自我——瞬间的人人可为，与以此为天性的日日修炼，是两回事。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 如 其 所 是</div>
+      <p class="txt">行家的功课从功能转向存在：不是变成谁，而是把自时间之前一直所是的那位，一点点显化出来。</p>
+      <p class="cor">连给病床的建议也只有一句——记得你是造物主。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>五 · 行家的工具：共鸣、人格与天线</h2>
+    <p class="arc">「存在」的功课听着玄。Ra 却给了几件趁手的工具：会歌唱的创造物、不肯说出的名称、一件可穿可脱的人格，和一根长在头顶的天线。</p>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>那些强大的希伯来语、梵语声音，对行家究竟有什么用？ <span class="fn">75.27</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>想共鸣（sympathetic resonance）就对了：<b class="en">When certain sounds are correctly vibrated, the creation sings.</b>（当某些声音被正确地振动时，创造物便歌唱。）但方向要修正：不是行家更合一于创造——而是创造越来越被包含在实践者之内。有些情形只需吟唱的元音；梵语组合里，和声间隔的选择也参与共鸣。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>那把这些音符的音乐名称告诉我们？ <span class="fn">75.30</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">I am Ra. We may not.</b>（我是 Ra。我们不能。）发问者也不恼——本就没指望，问问而已。那就只能靠寻求者以实证观察去寻找、去确定了？部分正确：随着寻求继续，实证数据之上还将增添一种敏锐的感知力——它由持续以行家之道工作而来。名称不给，路得自己走。 <span class="fn">75.31</span></p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>力量、爱、智慧——魔法人格就这三方面吗？ <span class="fn">75.32</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>三个方面是为新手设的提醒：在爱与智慧的中心平衡中趋近工具，为服务而寻求力量。它本身则远不止三方面——<b class="en">It is by no means a personality of three aspects. It is a being of unity, being of sixth density, and equivalent to what you call your higher self and, at the same time, is a personality enormously rich in variety of experience and subtlety of emotion.</b>（它绝不是一个只有三方面的人格。它是一个合一的存在，属于第六密度，等同于你们所称的高我——同时，又是一个在体验之多样与情感之精微上极其丰富的人格。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>那召唤仪式到底做了什么？完事之后，还要把它脱下来？ <span class="fn">75.36</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>召唤魔法人格，就是自我召唤高我：<b class="en">When the magical personality is properly and efficaciously invoked, the self has invoked its higher self. Thus a bridge betwixt space/time and time/space is made…</b>（当魔法人格被正确而有效地召唤时，自我便召唤了它的高我；于是在空间/时间与时间/空间之间架起一座桥……）桥既架起，第六密度的魔法人格便在工作期间直接体验第三密度的催化剂。正因如此，脱下与穿上必须同样一丝不苟——在心智中或以手势郑重完成，好让高我恢复它作为空间/时间心/身/灵之类比的配置。 <span class="fn">75.37</span></p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>新手的召唤，是到某个点突然「量子跃变」地驻留，还是百分比渐增？该怎么练？ <span class="fn">75.38</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>后者——以小程度、随修习渐增。练法也给了：交替冥想力量、爱、智慧并循环，是适当的技术。这个小组还有一项额外的便利：<b class="en">In this particular group there is an additional aid in that each entity manifests one of these qualities in a manner which approaches the archetype.</b>（在这个特定的小组中还有一项额外的帮助：每个实体都以一种接近原型的方式显化这些品质之一。）观想可以个性化，小组内生出许多爱与支持。 <span class="fn">75.39</span></p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q24">
+      <button class="q"><span class="mark">问 24</span>对了——早先你说过头发是天线。它到底怎么运作？要留多长？ <span class="fn">75.33</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这根天线是形而上学的：<b class="en">The metaphysical nature of the contact of those in time/space is such that the hair, as it has significant length, becomes as a type of electrical battery which stays charged and tuned and is then able to aid contact, even when there are small anomalies in the contact.</b>（时间/空间中存有之接触的形而上学性质如此：头发在具有显著长度时，便如一块保持充电与调谐的电池，从而能够辅助接触——即使接触中出现小的异常。）长度没有上限；下限约四至四英寸半，视接触的强度与器皿的性质而定。 <span class="fn">75.34</span></p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 穿 脱</div>
+      <p class="txt">召唤即架桥：高我经桥直验第三密度的催化剂；故穿上与脱下必须同样一丝不苟——工具用毕，归位。</p>
+      <p class="cor">顺带一记：那根「天线」的下限是四英寸——理发之前，请三思。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q25">
+      <button class="q"><span class="mark">问 25</span>疼痛在加深，手术就在眼前。等她从医院回来——这具身体，还撑得起与 Ra 的持续通讯吗？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在三个月之后——1982 年 2 月 3 日，卷四开篇：Ra 报告器皿已处于「物理复合体破产」状态，而紧接着的第二问正是这份担忧：与 Ra 的持续通讯，是否会有损她的物理能量？ <span class="fn">→ 76.2</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 75.0 – 75.41 原文；英文引文逐字摘录，中文释义为自拟。例行问答照例从简：开场器皿因对「未来」的心绪而生命能略减（75.1）；集末疼痛加剧本已让 Ra 提前留出简短询问的时间，收尾只留一句夸奖——小组尽责，校准良好（75.40–75.41）。Adonai。</footer>
+</div>
+<script>
+(function () {
+  var KEY = 'ra-socratic-075';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 5 次集会 · 钥匙是静默 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>钥匙是静默</h1>
+    <div class="sub">《一的法则》第 5 次集会 · 1981 年 1 月 23 日 · 卷一 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <section class="chapter">
+    <h2>一 · 疗愈者是谁：不做工的人</h2>
+    <p class="arc">上一集收尾时，Ra 留下两个话头：疗愈是太一法则的一个变貌，而接受学习是须经自由意志斟酌的荣耀/责任。本集发问者带着自己整理好的理解来核对——结果先被校准了一个用词。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>上次通讯我们在谈学习疗愈。我理了一遍：先靠某些修炼净化自己；要疗愈病人时，再用榜样和练习，在他心里造出一种「让他能自我疗愈」的心智配置。这回总说对了吧？ <span class="fn">5.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>方向对，措辞不准。Ra 的判定分两截：<b class="en">Although your learn/understanding-distortion is essentially correct, your choice of vibratory sound complex is not entirely as accurate as this language allows.</b>（你的学习/理解变貌本质上是正确的，但你选的声音振动复合体，不如这门语言所能达到的那么精确。）注意——连「用词」都要校准。在这门通讯里，措辞本身就是理解的一部分。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>那到底哪个词不准？问题是不是出在「榜样」上？ <span class="fn">5.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>正是。疗愈并不是靠示范来完成的——<b class="en">It is not by example that the healer does the working. The working exists in and of itself.</b>（疗愈者并非通过榜样示范来做这个运作；该运作存在于其自身之中，凭借其自身而存在。）运作不需要谁去「演示」它，它自己成立。发问者把疗愈想成了手艺活，手艺才需要示范。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>运作自成一事——那疗愈者站在旁边，到底算什么？ <span class="fn">5.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>催化剂。Ra 就地取材打了个比方：<b class="en">The healer is only the catalyst, much as this instrument has the catalysis necessary to provide the channel for our words, …</b>（疗愈者仅仅是催化剂，正如这个器皿具备提供我们话语之管道所必需的催化作用……）器皿替 Ra 传话，却不能为这运作担丝毫思虑；疗愈者同理。你修炼出来的功夫不是工具箱，而是让运作得以经过的洁净度。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>那被催化出来的「运作」本身，究竟是什么性质的东西？ <span class="fn">5.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>一句话定性：<b class="en">The healing working is congruent in that it is a form of channeling some distortion of the intelligent infinity.</b>（疗愈运作在此意义上是相合的：它是一种对智能无限之某个变貌进行管道输送的形式。）疗愈与通灵同构——都是让无限者经管道进入这个幻象，只是各自输送的变貌不同。这也预告了整集的教法：要修的是管子本身。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 催 化</div>
+      <p class="txt">运作自存：疗愈者不执行疗愈，只催化疗愈——管子不产水，只决定水过得干不干净。</p>
+      <p class="cor">所以接下来三部分教导，练的全不是「手法」，是你这根管子。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>二 · 静默：打开心智的那把钥匙</h2>
+    <p class="arc">既然疗愈者只是管子，修炼对象就清楚了——先把管子造出来。Ra 从三部分教导的第一部分讲起：心智。</p>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>那就开始吧。我们已决定接受这份荣耀/责任——要成为有效的疗愈者，第一步做什么？ <span class="fn">5.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 不给零碎技巧，先立大纲：<b class="en">We shall begin with the first of the three teachings/learnings.</b>（我们将从三部分教导/学习的第一个部分开始。）第一部分是心智——与智能无限接触所必需的心智学习/教导；第二部分是身体，本集稍后展开；第三个领域分量最重，Ra 特意留到下一次，用整段时间来讲。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>心智功课的门槛是什么？总得有个起点吧？ <span class="fn">5.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>有，而且是一块硬门槛：静默。<b class="en">The prerequisite of mental work is the ability to retain silence of self at a steady state when required by the self.</b>（心智工作的前提是：当自我要求时，有能力把自我的静默保持在稳定状态。）接着 Ra 说了本集最著名的两句：<b class="en">The mind must be opened like a door. The key is silence.</b>（心智必须像一扇门那样被打开；钥匙是静默。）不是清空，是随时进得去、稳得住的一种状态。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>门打开之后，里面有什么？ <span class="fn">5.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不是一片空场，是一套构造：<b class="en">Within the door lies an hierarchical construction you may liken unto geography and in some ways geometry, for the hierarchy is quite regular, bearing inner relationships.</b>（门内有一个层级构造，你可将其比作地理学、某些方面比作几何学；层级相当规则，带有内在关系。）心智不是一锅混沌，而是一张有地形、有比例、彼此指涉的地图——后面的五步修炼，全是照这张图施工。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 静 默</div>
+      <p class="txt">心智工作的前提不是使劲，是静默——一种能随自我要求进入并稳住的稳定状态。</p>
+      <p class="cor">钥匙不在门外。越急着「打开」，越得先安静下来。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>三 · 心智五步：一圈比一圈大的螺旋</h2>
+    <p class="arc">图已在手，现在施工。Ra 一口气给出五步——注意，它们不是待办清单，是一条螺旋。</p>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>第一步是什么？ <span class="fn">5.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>检视自我：<b class="en">To begin to master the concept of mental discipline it is necessary to examine the self.</b>（要开始掌握心智修炼的概念，检视自我是必要的。）你们维度的极性必须被内化——<b class="en">Where you find patience within your mind you must consciously find the corresponding impatience and vice versa.</b>（凡在心智里找到耐心的地方，你都必须有意识地找出相应的不耐烦；反之亦然。）每个思想都带着自己的对立面。把赞同的与不赞同的统统认出来，用等量的对立面去平衡每一个正负电荷。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>等等——这不就是整天跟自己唱反调吗？图什么？ <span class="fn">5.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>图的是真相的另一半：<b class="en">The mind contains all things. Therefore, you must discover this completeness within yourself.</b>（心智包含一切事物；因此，你必须在你自身之内发现这种完整性。）内化极性不是制造对立，而是承认你本来就是完整的——那个不耐烦的、你不赞同的你，也是你。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>那第二步，是不是把不喜欢的部分挑出去扔掉？ <span class="fn">5.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>恰恰相反——不许挑。<b class="en">It is not for a being of polarity in the physical consciousness to pick and choose among attributes, …</b>（处于物理意识中的极性存有，不该在各属性间挑挑拣拣……）挑拣会造出一堆「角色」，在已然变貌的心智复合体里制造阻塞与混淆。第二步是接纳意识内的完整性；每接纳一次，就抚平一部分变貌——<b class="en">Each acceptance smooths part of the many distortions that the faculty you call judgment engenders.</b>（每一次接纳，都抚平你们称为「判断」的官能所产生的众多变貌中的一部分。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>对自己做完这两步，然后呢？ <span class="fn">5.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>然后镜头调头向外，来到第三步：<b class="en">The third discipline of the mind is a repetition of the first but with the gaze outward towards the fellow entities that it meets.</b>（心智的第三门修炼是重复第一门，只是这次目光朝外，投向你所遇见的同伴实体。）为什么行得通？因为 <b class="en">In each entity there exists completeness.</b>（每个实体中都存在完整性。）看见耐心，你有责任在心智理解中镜像出耐心/不耐烦；看见不耐烦，同理。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>第四步听起来有点眼熟啊。 <span class="fn">5.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>应该眼熟——<b class="en">The next step is the acceptance of the other-self polarities, which mirrors the second step.</b>（下一步是接纳他人自我极性，它镜像了第二步。）前四步是两对镜像：第一、三步是「看」，向内看、向外看；第二、四步是「纳」，向内纳、向外纳。同一门功课，换个方向再做一遍。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>第五步收什么尾？ <span class="fn">5.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>收在一个大远景上：<b class="en">The fifth step involves observing the geographical and geometrical relationships and ratios of the mind, the other mind, the mass mind, and the infinite mind.</b>（第五步涉及观察心智、他者心智、群体心智与无限心智的地理与几何关系及比率。）第二步说「你之内已是完整的」，第五步补上另一半——你这张地图与所有地图、与那张无限大的地图，本来就是连着的。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 完 整</div>
+      <p class="txt">心智包含一切：挑拣即造阻塞，接纳即抚变貌。</p>
+      <p class="cor">五步的次序本身就是教法——内观、内纳、外观、外纳、统观四层：一圈比一圈大的螺旋。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>四 · 身体：同一门功课的重演</h2>
+    <p class="arc">心智五步走完，Ra 转入第二领域。别指望什么新方法——身体的功课，是把心智那套原样重做一遍。</p>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>第二个领域是什么？ <span class="fn">5.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">The second area of learn/teaching is the study/understanding of the body complexes.</b>（学习/教导的第二领域，是对身体复合体的研究/理解。）前提说得很直白：<b class="en">It is necessary to know your body well.</b>（有必要深入了解你的身体。）方法是用心智去查：那些感受、偏好——你们会称之为情绪——如何影响身体复合体的各个部分。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>身体的修炼，跟心智那套到底是什么关系？ <span class="fn">5.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>重演。理解身体的极性、再接纳它们，就是<b class="en">repeating in a chemical/physical manifestation the work you have done upon the mind …</b>（在化学/物理显化中，重复你已在心智上完成的工作。）Ra 顺势点破一层：<b class="en">The body is a creature of the mind's creation.</b>（身体是心智造物的产物。）所以生物性偏好要先被完全理解，再让相反的偏好在理解中获得充分表达——之后，才谈得上把身体当作既平衡、又极化的个体来接纳。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>这套功课只对自己的身体做吗？ <span class="fn">5.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>还要延伸到他人自我的身体。Ra 给了一个最简单的例子：<b class="en">The simplest example of this is the understanding that each biological male is female; each biological female is male.</b>（最简单的例子是理解：每个生物学男性都是女性；每个生物学女性都是男性。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>「男性即女性」——这总归是比喻吧？ <span class="fn">5.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>恰恰相反，这是全场最容易的一档。Ra 随即预警：在你试图理解自我或他人自我身体的几乎每一种情形里，<b class="en">you will again find that the most subtle discernment is necessary in order to fully grasp the polarity complexes involved</b>（你都会再次发现，必须以最精微的辨识，才能充分把握其中涉及的极性复合体）。例子简单，活儿全是细活。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 重 演</div>
+      <p class="txt">身体的功课是心智功课在化学/物理层面的重演：先理解偏好，再让对立充分表达，最后接纳这个既平衡又极化的个体。</p>
+      <p class="cor">身体不是要被克服的对手——是心智亲手造出来的作品。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>五 · 十度：一次相称的留白</h2>
+    <p class="arc">身体讲完，教法其实已经抵达本集的边界——Ra 主动收束，只余一句关于蜡烛的叮嘱。</p>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>身体讲完就停？第三个领域不讲了？ <span class="fn">5.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>讲——但不是现在，是特意不讲：<b class="en">At this time we would suggest closing the description until the next time of work so that we may devote time to the third area commensurate with its importance.</b>（此时我们建议结束描述，直到下次工作，以便把时间投入到与第三领域之重要性相称的程度。）第三领域（灵性）太重，不能用收尾的残汤时间带过——留白本身，就是次第的一部分。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>临走前问句实际的：器皿今天舒适吗？还有什么能改进的？ <span class="fn">5.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>有一处，小到以度计：<b class="en">The candle could be rotated clockwise approximately 10° each session to improve the flow of spiraled energy through the being's receiving mechanisms.</b>（蜡烛可以每次集会顺时针旋转约 10°，以改善螺旋能量流经该存有接收机制的流动。）除此之外，这套配置是良好的。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>对这些器物，还有别的叮嘱吗？ <span class="fn">5.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>三条纪律：所描述和使用的物品要<b class="en">be centered with geometric care and checked from time to time</b>（以几何精度居中放置，并时常检查）；<b class="en">Also that they not be exposed to that space/time in which work is not of importance.</b>（它们也不应被暴露在那些工作不重要的空间/时间中。）一段宇宙级的管道工程，较真到一根蜡烛的十度。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 相 称</div>
+      <p class="txt">重要的领域配整段时间，微小的器物配几何精度——投入与重要性相称，本身就是修炼。</p>
+      <p class="cor">全书最实操的一章，落点是一根蜡烛的十度。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>五步修心智，重演修身体——管子的两截都过完了。那第三个领域「灵性」究竟是什么，凭什么值得 Ra 留下「与其重要性相称」的一整场？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它只等一天——1981 年 1 月 24 日，第 6 次集会开篇，Ra 直奔第三领域。 <span class="fn">→ 6.1</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 5.0 – 5.3 原文；英文引文逐字摘录，中文为自拟。本集的例行问答极短（仅 5.3 一问即收：蜡烛十度），时间都让给了教导本身——Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-005';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

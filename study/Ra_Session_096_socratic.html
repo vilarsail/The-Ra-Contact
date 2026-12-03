@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 96 次集会 · 那道开口 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>那道开口</h1>
+    <div class="sub">《一的法则》第 96 次集会 · 1982 年 9 月 9 日 · 卷四 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <section class="chapter">
+    <h2>一 · 那道开口：一击从哪里进来</h2>
+    <p class="arc">开场即异常：物理能量赤字比上次询问显著更大，生命能量也实质减少。原因牵着一桩险些致命的事——Ra 先要做的不是教防御，而是复盘：那一击，是从哪里进来的。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>先说正事吧。物理能量的赤字为什么比上次大这么多？ <span class="fn">96.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 没有直接作答，而是先查器皿的心智配置：<b class="en">We found the need of examining the mental configurations of the instrument before framing an answer due to our reluctance to infringe upon its free will.</b>（我们发现，作答之前得先检视器皿的心智配置——我们不愿在它未领会相关概念时侵犯其自由意志。）直到确认那些与「个人催化剂之灵性沉思」相关的概念已被器皿领会，复盘才真正开始。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>她不是以稳定著称吗——到底查出了什么反常？ <span class="fn">96.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>反常出在看房那天。器皿的态度习惯是单一的：有行动必要时，从服务的角度分析催化剂、定出方针；可那天她感知到了 Ra 曾提及的元素精灵与星光性质的存有——想以拿下住所来服务，本能却对那些不受欢迎的临在起反应。<b class="en">There was a most unusual variation in this configuration of attitude when this instrument beheld the dwelling which is to be inhabited by this group.</b>（就在器皿注视这团体即将入住的居所那一刻，这套态度配置出现了一次极不寻常的偏移。）服务的渴望与本能的排斥当场对峙，心智配置的分裂就此拉大。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>态度分裂听着还不至于致命——中间是不是还缺了一环？ <span class="fn">96.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>缺的那一环叫蓝光。房子迟迟定不下来的「缺乏控制」催化剂，不断把分裂越拉越大；若能动手清洁住所，这道口子本不会出现。尽管器皿与支持组的每个人都试图把事情说清楚，「揭开并把握催化剂本质」所需的蓝光工作终究没有做够——于是 <b class="en">there was an opening quite rare for this mind/body/spirit complex, and into this opening the one which greets you moved and performed what may be considered to be the most potent of its purely magical manifestations to this present nexus, as you know time.</b>（就这样，一道在此心/身/灵复合体身上相当罕见的开口出现了；那位向你们致意者踏了进去，完成其纯魔法显化中——以你们所知的时间衡量——最有力的一次。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>「最强大的纯粹魔法显化」——到底险到什么程度？ <span class="fn">96.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>险到窒息。Ra 把那次的潜力说破了：<b class="en">had the instrument allowed fear to become greater than the will to persevere when it could not breathe, each attempt at respiration would have been even more nearly impossible until the suffocation occurred…</b>（假如在喘不上气的时刻，恐惧压过了坚持的意志，那么每一次试图呼吸都会更加近乎无望，直到窒息降临。）而那窒息，正是对方以它自己的方式所期望的。所幸她没有朝歇斯底里变貌——恐惧没有压过意志，这次转世得以继续。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>那这个威胁现在还在吗？我们该做什么来防它？ <span class="fn">96.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>已经不在了。关闭它的不是任何防御工事，而是把催化剂说了出来：<b class="en">The communication which was effected by the scribe and then by the questioner did close the opening and enable the instrument to begin assimilating the catalyst it had received.</b>（把催化剂谈出来这件事——先由记录者、再由发问者完成——实实在在合上了那道开口，让器皿得以着手消化收到的催化剂。）对抗负面魔法的第一手段不在屏障，在表达。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 蓝 光</div>
+      <p class="txt">未被说出的催化剂不会消失，只会裂成一道开口；把话说出来，开口就闭——防御靠表达，不靠工事。</p>
+      <p class="cor">威胁消解于两次谈话之间，而非任何净化的物理成果之后。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>二 · 房子：及格线画在意图上</h2>
+    <p class="arc">开口既然由沟通合上，剩下的问题就落回源头——那间惹祸的房子还要不要？器皿托问：粉刷、清洁，够吗？她还特意声明：地点本身不重要，不行就换。</p>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>回到那间房子：粉刷加清洁，能把它转化过来吗？旧地毯必须掀吗？ <span class="fn">96.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 把裁决整个交还：<b class="en">It is, of course, the preference of this group which is the only consideration in the situation for contact with Ra.</b>（决定权干脆交还：就这次 Ra 接触而言，唯一的考量是你们团体的偏好。）房子已因这个团体的临在得到少量祝福；旧地毯不必换新——清洁的关键不在崭新，在意图。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>好，房子留下。那「转化」到底靠什么发生？ <span class="fn">96.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>恰恰就靠「住进去」这件事本身：<b class="en">each of your days spent in love, harmony, and thanksgiving will continue transforming the dwelling.</b>（转化不是一次性仪式：你们在爱、和谐与感恩里度过的每一个日子，都在继续改变这处居所。）祝福不是一场典礼，是日子的过法——发问者那份「不行就换」的不执着，Ra 也照单认可。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>那清洁的标准呢？总得擦到一尘不染吧？ <span class="fn">96.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>物理清洁最重要——但一尘不染这个目标，Ra 直接拿来与合一作比：<b class="en">just as each entity strives in each moment to become more nearly one with the Creator but falls short, just so is physical spotlessness striven for but not achieved.</b>（每个实体时时刻刻都在努力更贴近造物主，而始终有所不及；一尘不染正是同类目标——被追求，却不被抵达。）意图的纯净与显化的彻底受赞赏；尝试与目标之间的差距，从未被留意，可视为不重要。唯一要当心的例外：若有较低星光界实体把自身一部分寄进污垢，才须特意清走那「有知觉的存有」。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>步骤顺序有讲究吗？我排的是粉刷、清洁、搬家具、撒盐加大蒜。 <span class="fn">96.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>顺序无所谓——<b class="en">Any sequence which results in the cleansings is acceptable. It is to be noted that the thresholds are not to be crossed during the cleansing.</b>（只要最终能把地方清净下来，先后次序随你们；唯一的硬规矩藏在后半句：清洁尚未完成时，门槛一步也不许踏。）这条禁令半句带过，分量却最重：门槛（limen）是临界线，工作立起之前，不许从上面跨过去——Ra 特意先说，正因为它可能打乱你们搬动家具的动线。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>撒盐用的水呢？念什么祝词，洒到多湿？ <span class="fn">96.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>祝词三选一：先前给过的那种、这器皿崇拜礼仪里写下的那种、或直接取天主教的圣水——形式不拘。分量也不必较真，洒到相当一部分盐被润湿即可；<b class="en">The intention of blessing is the notable feature of blessed water.</b>（让水成其为圣水的，是祝福这个动作里的心意。）这不是物理工作——物质要在理想状态中被看待，如此水才能「赋能于盐」。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 意 图</div>
+      <p class="txt">清洁的及格线是意图的纯净与显化的彻底，不是一尘不染——那目标如合一，被追求而不被抵达。</p>
+      <p class="cor">门槛之禁不是卫生学，是临界线的原型分量：工作立起之前，不许跨。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>三 · 录音机与鹰：答与不答的边界</h2>
+    <p class="arc">房子的判词拿到了，话题轻快起来：一段磁带杂音、一只落得太近的鹰。恰好，这两桩小谜是「答与不答」的现成教材——上一节还在不厌其烦，这一节 Ra 会接连闭口。</p>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>顺带查个案：器皿录歌时录音机发出的怪声——是我们那位第五密度负面同伴的「问候」吗？ <span class="fn">96.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不是——而且这个更正自带冷面幽默：<b class="en">No. Rather it was a greeting from a malfunctioning electronic machine.</b>（不是——那声「问候」，出自一台坏掉的电子机器之口。）但先别急着归档为「纯随机故障」：发问者第二步就猜偏了，真相在下一问。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>总不至于是纯随机吧？那机器到底为什么坏？ <span class="fn">96.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>上一问的追问（没有负面催化、只是随机故障，对吗？）被一个 No 整句否掉——谜底有两个。其一：<b class="en">this instrument has a strong effect upon electromagnetic and electronic machines and instruments, and likely, if continued use of these is desired, should request that another handle the machines.</b>（其一：这位器皿对电磁与电子机器、仪器的影响十分强烈，往后若还打算继续使用这些设备，多半得请旁人来代劳操作。）其二则是纯粹的物理麻烦：按下播放键时，磁带会卡进相邻的按钮。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>等一下——Ra 连磁带卡在哪个按钮上都知道？你们是怎么做到的？ <span class="fn">96.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>发问者自己猜中了一半：在时间/空间（time/space）中移动并检视问题。Ra 确认之余，还留下一句妙语：<b class="en">Your former supposition is correct, your latter unintelligible to us.</b>（前一种猜测，对；后一种说法，我们听不懂。）那「后一种」是发问者临场又冒出的另一设想——被这句温和的「听不懂」原样挡了回去。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>再问一桩：前几天落在厨房窗外的那只鹰，有什么意义吗？ <span class="fn">96.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>有——Ra 确认，并且顺手点破一个有趣的规律：<b class="en">We may note that we find it interesting that queries offered to us are often already known. We assume that our confirmation is appreciated.</b>（顺带一个有趣的观察：递到我们面前的疑问，常常是发问者心里已有答案的——我们便只做确认，且假定这份确认受欢迎。）注意这个位置：此刻 Ra 还答得干脆，下一问就会撞墙。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>既然有意义——那就说透：这类鸟信使的消息，机制是什么？是不是第三号牌那种通信？ <span class="fn">96.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>两个问题，撞上同一堵墙。问机制，Ra 只给一个 No；问「是否即第三号牌的通信类型」，Ra 这次说明了缘由——混淆法则（Law of Confusion，自由意志的第一变貌在此处的工作）之下不能评论：<b class="en">There is an acceptable degree of confirmation of items known, but when the recognized subjective sigil is waived and the message not clear, then it is that we must remain silent.</b>（已知的事，可以给一份恰到好处的确认；可一旦那个公认的主观记号被搁下、消息本身模糊不清，我们除了沉默别无选择。）界限就此画清：确认已知可以，代解未明不行。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 混 淆</div>
+      <p class="txt">已知的可确认，未明的不代解——沉默不是无礼，是自由意志的护栏。</p>
+      <p class="cor">一个 No 不是没有答案，是把答题权还给你。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>四 · 塔罗还原：删什么，留什么</h2>
+    <p class="arc">沉默的边界既然看清了，就回到要紧的正事：重绘塔罗，删掉 Ra 最初给予之后添上的东西。删与留，每一步都要过问——顺带，还会撞上一回「请重新提问」。</p>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>我的方案：牌缘字母全删（编号除外）、星星全删、第一号牌的魔杖也删——球体留下，它该在哪里？ <span class="fn">96.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>四项裁决一路放行：字母可删、星星在所有情况下可删、魔杖移除是合适的。至于球体的位置——<b class="en">the sphere may be seen to be held by the thumb and index and second finger.</b>（那只球，安放在拇指、食指与中指之间——由三指执住。）方案大体成立，但 Ra 同时预告了此行的天花板，见下一问。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>这样删下去，最后能得到一副「纯粹」的塔罗吗？取舍标准到底是什么？ <span class="fn">96.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>得不到。<b class="en">it is not possible to offer what you may call a pure deck, if you would use this term, of tarot due to the fact that when these images were first drawn there was already distortion in various and sundry ways, mostly cultural.</b>（一套毫无添加的「纯粹牌组」是给不出来的：这些图像落笔之初，变貌就已经在场——形式各式各样，多半来自文化土壤。）所以标准不是「零变貌」：每个概念复合体更一般的位置、阶段与特征才是重要的——移除所有变貌既不可能，在很大程度上也不重要。占星附加物去掉有好处，但别指望还原出一张从未被污染的图。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>逐牌来。第二号牌女性身前那个「似安卡而非安卡」的图形，换成真正的安卡十字？ <span class="fn">96.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这一问还得先退半步：第一次问时话说了一半，Ra 只回了「我们感知到一个不完整的询问，请重新提问」（96.16）——这是全集中少见的、发问质量本身被驳回的时刻。问句一补全，裁决立刻干脆：正确，换上真正的安卡十字（crux ansata）。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>那她头上那件说不清的物件呢？该是什么形状？ <span class="fn">96.18</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这次 Ra 不代决，反倒把问题转赠：我们将允许学生思考这一点。那顶王冠虽是占星性质的添加，以某种感觉看待时却并非完全不可接受。于是裁决变成一道选择题——<b class="en">we suggest, O student, that you choose whether to remove the crown or to name its meaning in such a way as to enhance the concept complex.</b>（所以，哦，学生，这道题留给你：要么摘下王冠，要么替它取一个能撑起整个概念复合体的名字。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>第三、四号牌：光线外的小杯删不删？第四号牌的权杖也照第一号牌办吗？ <span class="fn">96.21</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>小杯：可删，一个 Yes 照准（96.20）。权杖：又回到「选择」——<b class="en">Though astrological in nature, this particular scepter has possibilities of relevancy in the originally intended concept complex.</b>（它虽是占星出身，却未必只是赘笔——放在原本构想的概念复合体里，这根权杖仍有被用上的可能。）删与留的分寸由此浮出：占星出身不必然是赘笔，关键看它能否增进原初的概念。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 取 舍</div>
+      <p class="txt">附加物可删，变貌删不尽；要还原的是概念复合体的位置、阶段与特征，不是一张零污染的图。</p>
+      <p class="cor">王冠的去留 Ra 都不代笔——原型工程里，也有学生的自由意志。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>五 · 时辰：谜与伤各自熟成</h2>
+    <p class="arc">逐牌裁完，只剩安卡十字的尺寸悬着——这一问被拒过，Ra 却在收尾时破例主动补话；随后，是把照顾还给器皿。</p>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>塔罗问完了，把被拒过的那问再递一次：安卡十字的尺寸、比例、形状——现在能说了吗？ <span class="fn">96.19</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>答案仍是一个字：No——与 96.19 分毫不差。但通讯收尾时，Ra 破例主动把这话补完：尺寸「在许多地方都有给出」，选哪种画法须自行决定；<b class="en">We may, of course, suggest viewing the so-called Great Pyramid if the puzzle is desired. We do not wish to work this puzzle. It was designed in order that in its own time it be deciphered.</b>（真想追这个谜，路标是那座所谓的大金字塔；但我们无意代劳——这座谜被设计成，要在属于它自己的时辰里被人解开。）谜面的持有权，Ra 交还给时间。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>集会该收了。器皿刚扛过这一切——我们能做点什么让她舒服些？ <span class="fn">96.22</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>老四样，一字不易：<b class="en">Continue in harmony, communication, praise, and thanksgiving.</b>（答案还是那四味老药：和谐、沟通、赞美、感恩——一样不少，继续服用。）具体叮嘱也给了：一两个白昼内少说话；像跑步这类会引起急促呼吸的活动，也不建议。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>这些后遗症，会跟着她很久吗？ <span class="fn">96.22</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不一定长期。但此刻她颅骨前部区域的一些血管严重肿胀，又有链球菌感染在身——<b class="en">it is best to be full of care for a short period in order that the distortions do not catapult the entity into longer-term after-effects.</b>（这几天请格外当心：别让眼下的种种不适，把这位实体一路弹进长期的病名单里。）随后 Ra 确认：一切安好，排列令人满意；以惯常的祝福与 Adonai 收束本集。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 时 辰</div>
+      <p class="txt">谜有谜的时辰，伤有伤的时辰：不代解，不硬撑，各自熟成。</p>
+      <p class="cor">小症不养——肿胀与链球菌齐备时，「满怀小心」是字面意思。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q24">
+      <button class="q"><span class="mark">问 24</span>好吧——机制你不讲，第三号牌你也不认。那我把自己的分析一条条摆出来，请你评论，总行了吧？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它只等六天——1982 年 9 月 15 日，第 97 次集会：发问者果真带着他对第三号牌之鸟的完整分析回来了。 <span class="fn">→ 97.3</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">例行问答从简：开场器皿状态（96.1）——物理能量赤字显著增大、生命能量实质减少，但维持正常心智/情绪所需的能量仍可用。答案忠于 96.0–96.22 原文；英文引文逐字摘录，中文释义自拟。—— Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-096';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

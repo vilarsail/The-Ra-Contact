@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 58 次集会 · 漏斗里的光 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>漏斗里的光</h1>
+    <div class="sub">《一的法则》第 58 次集会 · 1981 年 6 月 16 日 · 卷三 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <section class="chapter">
+    <h2>一 · 摆锤先于钻石：先练眼，再动刀</h2>
+    <p class="arc">本集照例以器皿状况开题，答案却比往常沉：变貌在加重。关心一动，工具就递到手边——只差一步：你配用吗？</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>例行第一问：今天的器皿怎么样？ <span class="fn">58.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>状况如前，只是物理变貌有所增加——也就是你们所说的关节炎。Ra 把这病的脾气交代得很直白：<b class="en">Once begun, the distortion will unpredictably remain and unpredictably worsen or lessen.</b>（一旦开始，这变貌便会一直存在、时轻时重，全无规律可循。）记住这个「不可预测」：它是本集所有焦急的背景音。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>那就别干看着——我用水晶钻试试。把水晶垂在右手下方一两厘米、正对手腕上方，这样给它做疗愈，路子对吗？ <span class="fn">58.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 不评手法，先评资格：以你现在的感知，还读不出精微身体的磁通量，而——<b class="en">To work with a powerful crystal such as you have, while unable to perceive the magnetic flux of the subtle bodies, is perhaps the same as recommending that the beginner, with saw and nail, create the Vatican.</b>（拿你手中这么强的水晶、却读不出精微身体的磁通量，就好比叫一个初学者用锯子和钉子去造一座梵蒂冈。）锯子没错，梵蒂冈也没错——错的是次第。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>好吧，初学者先不碰梵蒂冈。那练感知该用什么家伙？ <span class="fn">58.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>入门工具出乎意料地随便：<b class="en">You may use any dangling weight of symmetrical form, for your purpose is not to disturb or manipulate these energy centers but merely to locate them…</b>（你可以用任何对称形状的悬挂重物——因为你的目的不是去搅动或操纵这些能量中心，而只是把它们定位出来……）路线是先用钝器认清物理的主要、次要与第三级能量中心，再去找对应的精微身体能量中心——由此激活内在视觉。练的是眼睛，不是家伙。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>明白了，练定位。那手法呢：重物悬在身体上方，顺时针转就是能量中心通畅？还有，绳子悬多远有讲究吗？ <span class="fn">58.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>距离随你，判定只认一件事：<b class="en">The circular motion shows an unblocked energy center.</b>（圆周运动表明这个能量中心是通畅的。）但先别急着把「顺时针」当公理——<b class="en">However, some entities are polarized the reverse of others, and, therefore, it is well to test the form of normal energy spirals before beginning the procedure.</b>（然而，有些实体的极化方向与别人正好相反，所以动手之前，最好先测一测正常能量螺旋该是什么样。）怎么测？先悬在自己手上方，看清你自己的螺旋；再换其他自我的手，重复一遍。转圈即通——但「哪边算正常」，得先对表。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>方向也对过表了。那就说正事——直接测器皿手和腕的能量中心，开工，对吧？ <span class="fn">58.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>恰恰在这里，Ra 停住了。一般原理都肯给，器皿的状况也早已说明，但再往个案里走——<b class="en">There is a line beyond which information is an intrusion upon the Law of Confusion.</b>（有一条界线，一旦越过，提供信息就是对混淆法则的侵犯了。）接着是本集最长的沉默：八十二秒。个案的门，不开。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 次 第</div>
+      <p class="txt">感知未开，强力即凶器：先用最钝的对称重物把眼睛养出来，才轮到钻石动刀。</p>
+      <p class="cor">八十二秒的沉默，也是回答的一部分。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>二 · 朝向与正反：塔收的是光</h2>
+    <p class="arc">个案的门关上了，那就退回一般原理：不问人，问形状。发问者换了打法——我陈述，你来纠正。</p>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>先来第一条陈述：金字塔不管怎么摆都能聚焦一点螺旋能量，但只要一面精确平行磁北，聚焦就最强。对吗？ <span class="fn">58.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>基本正确，只补一条：<b class="en">If one corner is oriented to the magnetic north, the energy will be enhanced in its focus also.</b>（若把一个角对准磁北，能量的聚焦也会随之增强。）一面朝北是正解，一角朝北是加成。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>等一下——「一个角朝向磁北」？那不就是让底面两个对角的连线指向磁北，跟一面朝北正好差四十五度？这两种摆法效果一样？ <span class="fn">58.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>排出座次来：完全不对齐最差，对角线对北居中，一面朝北最好。Ra 的裁定是——<b class="en">It would work much better than if the pyramid shape were quite unaligned. It would not work quite as efficiently as the aforementioned configuration.</b>（它会比金字塔完全不对准时好得多，但不会像前一种摆法那样高效。）四十五度的差，不是白差的。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>那我再狠一点：把整个金字塔倒过来、尖朝下，对准不变——总还是同一个形状吧？ <span class="fn">58.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这个怪问题让 Ra 先承认没听懂，然后自己把答案补齐了：倒转的形状，效果也随之倒转。尖朝下的塔照常工作的唯一情形是——<b class="en">It would only work thusly if an entity’s polarity were, for some reason, reversed.</b>（只有当某个实体的极性因某种缘故被颠倒过来时，它才会那样运作。）形状有正反，极性也有正反。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>行，倒装是极性的事。那这股被收进塔里的能量，本身是从哪儿来的——地心往外辐射的？ <span class="fn">58.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>来路比想象的高。金字塔是个收集器——<b class="en">The pyramid shape is a collector which draws the instreaming energy from what you would term the bottom, or base, and allows this energy to spiral upward in a line with the apex of this shape.</b>（金字塔这个形状是一个收集器：它把从你们所说的底部、也就是基底流进的能量收拢，让这股能量沿着与顶点相合的线向上盘旋。）而它的源头不是大地——<b class="en">The energy is not earth energy, as we understand your question, but is light energy which is omni-present.</b>（照我们对你们问题的理解，这能量不是地球的能量，而是无所不在的光之能量。）不是地心往上顶，是四周往里收。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 朝 向</div>
+      <p class="txt">塔收的不是地气，是无所不在的光：朝向定聚焦的强弱，正反倒转定效果的正反。</p>
+      <p class="cor">「对角线对北」与「一面朝北」之间，隔着整整四十五度。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>三 · 实心还是空架：光认场，不认墙</h2>
+    <p class="arc">光既然无处不在，收光的「形」要造得多实，就成了新问题：四面墙，还是几根棍子？</p>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>来源清楚了。那造塔有讲究吗：实心的，还是四个薄面一拼就行？ <span class="fn">58.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>作为能量收集器，<b class="en">As an energy collector the shape itself is the only requirement.</b>（作为能量收集器，形状本身就是唯一的条件。）实心与否只关乎实用：要住进去冥想，才需要实心的墙面，好把噪音风雨挡在外面。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>也就是说，实心只是给住的人用的？那我干脆搭个四根铁丝的空架子，完全敞开——照样聚焦？ <span class="fn">58.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>概念上等同，材料上挑剔。不少金属不适合冥想塔，而 Ra 推荐的那几种并不便宜——<b class="en">Those that are recommended are, in your system of barter, what you call expensive.</b>（被推荐的那几种，用你们的交易体系来说，就是你们所称的「昂贵」。）不想破费也行：<b class="en">The wood, or other natural materials, or the man-made plastic rods will also be of service.</b>（木料，或其他天然材料，或者人造的塑料棒，也一样管用。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>你别嫌我笨，可我还是想不通：四根顶着角的木棒，明明白什么都没「挡」，凭什么能聚焦光？ <span class="fn">58.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 给了一个能带走的图像：<b class="en">If you pictured light in the metaphysical sense as water, and the pyramid shape as a funnel, this concept might become self-evident.</b>（如果你把形而上意义上的光想成水，把金字塔这个形状想成漏斗，这个道理也许就不点自明了。）漏斗聚水，靠的不是挡住大海，靠的是形。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>水和漏斗，这个比喻我收下了。可实心漏斗跟空架子总归是两样东西——凭什么说它们等效？ <span class="fn">58.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>要分两本账。空间/时间里它们确实不等同——实心的能挡风遮雨，实用上 Ra 也推荐实心。但时间/空间里算的是另一笔：<b class="en">An equivalent field is produced by the solid and the open shape. Light is influenced metaphysically by this field rather than by visible shapes.</b>（实心与敞开两种形状，产生的是等效的场；光在形而上层面受这场的左右，而不受可见形状的左右。）眼睛看的是墙，光认的是场。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 场</div>
+      <p class="txt">光在形而上层面认场不认形：空间/时间里实心与空架有别，时间/空间里两者生出的是等效的场。</p>
+      <p class="cor">所以漏斗不必密封——要屋顶，是为了坐在里面冥想的人。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>四 · 冻结之光与弯勺子的人</h2>
+    <p class="arc">形、场、光的线头收拢了。发问者这才交底：绕这一大圈，不是为了盖塔——是想借塔看清光本身，第三变貌。</p>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>先认个错：刚才那些问题，问得太外行了。其实我是想弄明白光到底怎么运作、万物怎么协同——第三变貌。这么看的话，金字塔像个漏斗，把能量密度提上去，让人接触到更强的第三变貌。对吗？ <span class="fn">58.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>绕了半集，谜底摊开，Ra 的确认只有五个词：<b class="en">In general, this is correct.</b>（大体上，这是正确的。）金字塔不是法器，是放大镜——把本来就无处不在的光聚到够浓，好让人淋到更强的第三变貌。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>那顺着这个思路问下去：钻石——你说过它是「冻结之光」——是不是就是第三变貌在第三密度里的一个窗口？ <span class="fn">58.18</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>基本正确，但少一半：<b class="en">only the will of the crystallized entity may cause interdimensional light to flow through this material. The more regularized the entity and the more regularized the crystal, the more profound the effect.</b>（唯有结晶化实体的意志，才能让跨维度的光流经这种材料；实体越规律化，水晶越规律化，效果就越深远。）窗是死的——光，要靠人的意志推。器物与使用者，两端都得磨。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>说到「意志让光流动」——那现在好多人在那儿用意念弯勺子、弯金属，他们到底在干什么？ <span class="fn">58.19</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>他们在徒手干金字塔的活。Ra 把这现象比作调用塔中第二股螺旋——它冲着顶点汇聚，到顶时——<b class="en">As this second spiral ends at the apex, the light may be likened unto a laser beam in the metaphysical sense…</b>（当这第二股螺旋在顶点终结时，这光在形而上意义上好比一道激光……）被智能地引导，就能造成弯曲。而这一切的接入口在靛蓝：<b class="en">This is made possible through contact in indigo ray with intelligent energy.</b>（这是靠靛蓝光芒与智能能量的接触才成为可能的。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>可这些人没受过任何训练啊，他们「就是会」。凭什么？ <span class="fn">58.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>因为那门训练早就在他们里面：<b class="en">They remember the disciplines necessary for this activity which is merely useful upon other true-color vibratory experiential nexi.</b>（他们忆起了这项活动所需的种种训练——而这活动，只有在其他真实颜色振动的体验联结里才派得上用场。）不是学会的，是想起来的——别的密度里练过的旧本事。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>那这本事放在咱们这密度里没用，我听懂了。等本行星进入第四密度呢？ <span class="fn">58.21</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>用途得摆正——这种能量聚焦的归宿是建造，不是摧毁：<b class="en">The end of such energy focusing is to build, not to destroy, and it does become quite useful as, shall we say, an alternative to third-density building methods.</b>（这种能量聚焦的归宿是建造、不是毁灭；它确实会变得相当有用——可以说，是第三密度建造法之外的一条替代之路。）在本行星临近的第四密度，它就会派上这个用场。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>造桥盖楼用得上——那疗愈呢？能拿它疗愈吗？ <span class="fn">58.22</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 的回答只有一个词：<b class="en">I am Ra. No.</b>（我是 Ra。不。）没有解释，没有例外——这道分界线，它在最后一问里才亲自画清。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 意 志</div>
+      <p class="txt">器物是窗，意志是光：唯有结晶化实体的意志能让跨维度之光流经材料——实体与水晶，两端都要磨得规律。</p>
+      <p class="cor">弯勺子不是神通，是靛蓝光芒接通了智能能量。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>五 · 三股螺旋：做了什么，不如是什么</h2>
+    <p class="arc">一个「不」字收了尾，Ra 顺势宣布：这是本次工作最后一个完整询问。清账时刻到了——从「能做什么」，转向「是什么」。</p>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>收尾前把账清一清：你前面张口就是「第二股螺旋」——金字塔里到底有几股？ <span class="fn">58.23</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>恰好，这正是 Ra 在本次工作最后一个完整询问里先做的事：摆总纲。金字塔示范了三股光能螺旋——<b class="en">Firstly, the fundamental spiral which is used for study and for healing. Second, the spiral to the apex which is used for building. Thirdly, the spiral spreading from the apex which is used for energizing.</b>（第一，是用于学习与疗愈的基本螺旋；第二，是通向顶点、用于建造的螺旋；第三，是从顶点散开、用于充能的螺旋。）第一股疗愈，第二股建造——上一问那道分界线，原来早画在螺旋里。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>那正题来了：弯金属这类显化，到底算不算一个实体靛蓝发展的路标？ <span class="fn">58.23</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 的回答出人意料地宽：靛蓝接触不必然以任何特定天赋显现。有人是纯粹的存在——<b class="en">There are some whose indigo energy is that of pure being and never is manifested, yet all are aware of such an entity’s progress.</b>（有些实体的靛蓝能量是纯粹的存在，从不显化，然而所有人都觉察得到这样一个实体的进展。）有人以教导与分享显化，有人保持未显化、径直寻求智能无限。所以——<b class="en">Thus the manifestation is a lesser signpost than that which is sensed, or intuited, about a mind/body/spirit complex. This violet-ray beingness is far more indicative of true self.</b>（所以，就一个心/身/灵复合体而言，显化是比「被感知到、被直觉到的东西」更次要的路标；这种紫罗兰光芒的存在状态，远更能指示真正的自我。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>第三股——「从顶点散开」的那股——它到底长什么样？ <span class="fn">58.24</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 给了全篇最温柔的一句：<b class="en">If you picture the candle flame, you may see the third spiral.</b>（如果你想象蜡烛的火焰，你就能看见第三螺旋。）火苗从烛芯的收拢处升起，到顶端散作光——第三股螺旋的形象，就是它。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>好，都清楚了。最后例行一问：器皿这边、这次通讯，还有什么要改进的吗？ <span class="fn">58.24</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不用改——<b class="en">This instrument is well balanced. The accoutrements are aligned well. You are conscientious.</b>（这个器皿平衡良好；装备都摆放妥当；你们是尽心的。）本集 Ra 唯一的称赞，给了照料本身。随后是惯常的告别：在太一无限造物主的爱与光中离开——向前去，欢欣。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 存 在</div>
+      <p class="txt">显化是较次要的路标，紫罗兰光芒的存在状态远更能指示真我——做了什么，不如是什么。</p>
+      <p class="cor">烛火从不宣布自己在燃烧——它只是亮着。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q24">
+      <button class="q"><span class="mark">问 24</span>Ra 夸了器皿平衡良好、你们尽心——可开场时也说了：关节炎一旦开始，轻重去留全无规律。那么，这一周她为什么越来越累？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在九天之后——1981 年 6 月 25 日，第 59 次集会的开篇第一问。那一次 Ra 只答了前半句；后半句，被自由意志轻轻挡下。 <span class="fn">→ 59.1</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 58.0 – 58.24 原文；英文引文逐字摘录，中文释义为自拟。例行问答从简：开场器皿状况如前、物理变貌有所增加（58.1–58.2）；收尾 Ra 确认器皿平衡、装备对齐、团队尽责（58.24）——Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-058';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

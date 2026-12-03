@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 90 次集会 · 理则的图纸 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>理则的图纸</h1>
+    <div class="sub">《一的法则》第 90 次集会 · 1982 年 6 月 19 日 · 卷四 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <!-- ============ 节一 ============ -->
+  <section class="chapter">
+    <h2>一 · 呼求：门为什么开着</h2>
+    <p class="arc">集会开场照例问过同伴现状，发问者却顺杆追了下去——那些高密度「同伴」究竟凭什么靠近？先清外围，再入图纸。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>第四、第五密度的这两位「同伴」，现在各自都在做什么？ <span class="fn">90.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>都在，但角色分得很清：<b class="en">The fourth-density league of companions accompanies your group. The fifth-density friend, at this space/time nexus, works within its own density exclusively.</b>（第四密度的同伴联盟陪伴着你们的团体；第五密度的朋友在此空间/时间当下，只在它自身密度内工作。）贴身环绕你们的是第四密度那层联盟；第五密度朋友此刻退回自己的密度里工作。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>陪伴归陪伴——第四密度这些实体凭什么能靠近一个受隔离保护的团体？ <span class="fn">90.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>凭呼求，而且呼求不止一种。最直接的一种：<b class="en">When a distortion which may be negatively connotated is effected, this calling occurs.</b>（当一个可能被负面解读的变貌被实现时，这个呼求就发生了。）第二种是清晰的服务他人之尝试所发出的光——它代表需要以诱惑来平衡的东西；第三种，是第五密度朋友向团体成员的心/身/灵复合体开通的某些路径。三扇门，都从你们这一侧打开。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>门开了，它们又是怎么「过来」的？总不至于一路飞过来吧。 <span class="fn">90.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>几乎不「走」。在呼求机制里，应召实体本就在你们行星影响范围内、已穿过隔离网，自由应答即可；供应诱惑的那些「黑暗天使」与正面天使相仿，在内在层面以思想移动，从时间/空间到空间/时间。真正跨密度而来的那一位则不同：<b class="en">The mechanism of the fifth-density entity is from density to density and is magical in nature. The fourth density, of itself, is not capable of building the highway into the energy web.</b>（第五密度实体的机制是从密度到密度，且本质上是魔法性的；第四密度凭自身无力建造通往能量网的公路。）第四密度只能使用被留下完好的通道——那又是猎户座的第四密度实体。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 呼 求</div>
+      <p class="txt">负面实体从不破门——门由变貌、由服务之光、由朋友开通的路径打开；靠近必先应答。</p>
+      <p class="cor">推论：与其问「它们为什么来」，不如问「我开了哪扇门」。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节二 ============ -->
+  <section class="chapter">
+    <h2>二 · 形貌：地球人为何「长得超前」</h2>
+    <p class="arc">既然靠近我们的第四密度实体形貌各异，那么——它们究竟长什么样？又为什么偏偏不像我们？</p>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>那给我描述一下第四密度实体——为什么它们不像地球人？ <span class="fn">90.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>描述得先在混淆法则下打折扣，但缘由可以说清：载具形态的多样性，是第二密度载具遗传多样性的延续，物理进化一直延续进第四密度。<b class="en">Only when the Ways of Wisdom have begun to refine the power of what you may loosely call thought is the form of the physical complex manifestation more nearly under the direction of the consciousness.</b>（只有当智慧之道开始精炼你可松散地称为「思想」的力量时，肉体复合体显化的形态才更接近于受意识的引导。）第四密度还走在进化途中，远没到「相由心生」的阶段。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>等等，可第五密度反而像我们。照这么说，这颗星球是在形貌上超前了自己？ <span class="fn">90.6 – 90.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 一眼点破：这个询问建立在误解之上。误解在方向——不是地球人碰巧长得像第五密度，而是<b class="en">In fifth density the manifestation of the physical complex is more and more under the control of the conscious mind complex.</b>（在第五密度，肉体复合体的显化愈来愈受意识心智复合体的控制。）这样的实体可以溶解一种显化、再造另一种；凡愿与你们交流者，便自选了你们黄色光芒载具的模样。不是星球超前，是第五密度能「选装」。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>量化一下：随便从宇宙里搬个第三密度实体来，多大比例能混进地球人群不露馅？ <span class="fn">90.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">Perhaps five percent.</b>（大约百分之五。）Ra 给了一个干脆的数。也就是说，宇宙中约九成五的第三密度载具一上街就会被认出「不是人」——形貌的多样远超地球人的想象。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>那放宽标准呢——只要「会被我们当成人类」就行？ <span class="fn">90.9 – 90.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>也不过百分之十三到十五。Ra 随即提醒一个巨大的理论距离：要求无限造物的生物与你难以分辨，与观察那些可称为「人」的标志，是两回事。真正被观察到的是<b class="en">behavior indicating self-consciousness and purposeful interaction with a sentient ambiance about the entity</b>（表明自我意识、以及与周遭有感知环境作目的性互动的行为），而非那些让你们族群觉得「像人」的长相。结对、社群、种族、用自我意识探寻处境的意义——这些才是「人」。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 形 貌</div>
+      <p class="txt">「人」的标志不是长相，是自我意识的行为；形貌只是第二密度遗产的延续，而第五密度可以自选外形。</p>
+      <p class="cor">推论：以貌取「人」，在宇宙尺度上九成五会看走眼。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节三 ============ -->
+  <section class="chapter">
+    <h2>三 · 图纸：形态先于原型</h2>
+    <p class="arc">形貌出自设计，设计出自理则。于是现在回到发问者真正想挖的地方——理则画这张图纸时，先画的究竟是形态，还是原型？</p>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>理则在创造第一密度之前，选定的原型系统里就预先画好了将要进化的形态、尤其是人形吗？ <span class="fn">90.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>顺序正好相反。<b class="en">The choice of form is prior to the formation of the archetypical mind. As the Logos creates Its plan for evolution, then the chosen form is invested.</b>（形态的选择先于原型心智的形成；当理则制定其进化计划时，所选定的形态才被赋予。）先有身体，后画原型——原型是照着已选定的形态生长出来的。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>那为什么偏偏选了双足直立的猿？总该有个理由吧。 <span class="fn">90.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>有——但 Ra 先自降一格：<b class="en">It has been our supposition—which we share with you as long as you are aware that this is mere opinion—that our Logos was interested in, shall we say, further intensifying the veiling process</b>（这一直是我们的推测——我们与你们分享，只要你们明白这仅是意见——我们的理则有意进一步强化面纱过程）。手段有二：让语言的发展几乎完全压过概念交流或心电感应；再借可对握的拇指，把实体引向制造、持有并使用物理工具，而非重新发现心智的力量。语言与工具，是两副加深遗忘的眼罩。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>所以原型系统，就是接着这些原则往下扩展出来的？ <span class="fn">90.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>措辞有误，方向却对了：<b class="en">the images of the archetypical mind are the children of the third-density physical manifestations of form of the Logos which has created the particular evolutionary opportunity</b>（原型心智的图像，是创造了这一特定进化机会的理则之第三密度物理显化形态的子代——理则先选了形，画像便长得像那形）。不是「扩展原则」，是「形似其形」。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>那原型心智到底是个什么东西？又从什么时候起开始管到我们头上？ <span class="fn">90.14 – 90.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>先说它是什么：本理则对宇宙全一心所作精炼的储存库，仅为此理则所特有——是心智的根源之一（不是最深，却最具信息量），另一根源是种族或行星心智。再说时机：<b class="en">Thusly random activation of the archetypical resonances begins almost immediately in third-density experience.</b>（如此，原型共振的随机激活几乎在第三密度体验一开始便出现了。）而有纪律地使用这件进化工具，则要晚得多——你每天都在无意间拨动原型，只是尚未真正「用它」。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 先 后</div>
+      <p class="txt">先选形态，后成原型；原型的图像是形态的孩子，而猿形与拇指，皆是为加深面纱而选。</p>
+      <p class="cor">推论：连 Ra 都自标「仅是意见」——图纸上也有绘图者自己只能猜的地方。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节四 ============ -->
+  <section class="chapter">
+    <h2>四 · 孔雀与战争</h2>
+    <p class="arc">图纸、形态、原型都齐了，于是剩下那个令人不安的问题：这份设计里，连战争也算好了吗？</p>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>设计原型心智，理则究竟图什么？ <span class="fn">90.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>图「雄辩」。每个理则都渴望创造造物主经由造物主自身的更雄辩的体验表达；原型心智正为此设——<b class="en">The archetypical mind is intended to heighten this ability to express the Creator in patterns more like the fanned peacock’s tail: each facet of the Creator vivid, upright, and shining with articulated beauty.</b>（原型心智旨在提升这种表达造物主的能力，其模式更像孔雀开屏：造物主的每个面向都生动、挺立，以明晰之美闪耀。）孔雀开屏，每根羽毛都被照亮——这就是「雄辩」的样子。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>那别的理则的原型，我们认得出来吗？ <span class="fn">90.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>极难。Ra 中有实体曾作远距流浪者去服侍别的理则，回来形容那体验令智识与直觉双双为之震撼——<b class="en">each Logos sets up an experiment enough at variance from all others that the subtleties of the archetypical mind of another Logos are most murky to the resonating mind, body, and spirit complexes of this Logos</b>（每个理则设立的实验都与其他理则足够不同，以致另一个理则原型心智的微妙之处，对这个理则共振的心、身、灵复合体而言极其模糊）。孔雀各有各的开法，隔屏难认。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>可这份「设计」是不是连战争都算好了？马尔戴克、火星、地球——金星倒像个例外。 <span class="fn">90.18</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>算的是极化，不是战争。理则设计的确实是第三密度最大可能的极化机会；但你们所经历的这类战争并非理则所计划——<b class="en">This form of expression of hostility is an interesting result which is apparently concomitant with the tool-making ability. The choice of the Logos to use the life-form with the grasping thumb is the decision to which this type of warfare may be traced.</b>（这种形式的敌意表达是一个有趣的结果，显然与工具制造能力相伴而生；理则选用带抓握拇指的生命形式，才是这类战争可以追溯到的决定。）图纸上写的是「极化的舞台」，不是「战争的剧本」；拇指给了你锤子，怎么抡是你与它的合谋。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>那么原型地基里，是不是就埋着正负两路极化的机制——每个密度都同时长出正负收割？ <span class="fn">90.19 – 90.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>对「理则是否期望从第三到第六密度都有正负收割」，Ra 只给了一个字：<b class="en">I am Ra. Yes.</b>（我是 Ra。是的。）随后才确认机制：<b class="en">You will notice the many inborn biases which hint to the possibility of one path’s being more efficient than the other. This was the design of the Logos.</b>（你会注意到许多与生俱来的偏见，它们暗示一条道途可能比另一条更高效；这是理则的设计。）路标在出厂时，就被装进了心里。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>那条「更高效的路」——你暗示的是服务他人，对吗？ <span class="fn">90.21 – 90.22</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>先接两次纠正。其一：你的转述本身成立，但不是我的原话——偏置放在每个实体的体验结点、第二密度环境与心智根源里，向警觉的眼睛指示两条路中更高效的那条。其二：我从未说哪条路更高效。但 Ra 补了一句近乎坦白的收尾：<b class="en">Let us say, for want of a more precise adjective, that this Logos has a bias towards kindness.</b>（让我们说，由于找不到更精确的形容词，这个理则有一种偏向善良的偏见。）路标没写地名，只写了风向。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 偏 置</div>
+      <p class="txt">战争不在图纸上，它是拇指的副产品；图纸上写的是内置偏置——而这一位理则的偏置，偏向善良。</p>
+      <p class="cor">推论：偏置不选边，只标风向——认路的，仍是走向路标的你。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节五 ============ -->
+  <section class="chapter">
+    <h2>五 · 门槛与渗透</h2>
+    <p class="arc">偏向善良的偏见令人安心，但发问者立刻追问它的边界——偏见能改变收割的账目吗？</p>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>有没有偏得更狠、负收割比例更高的理则？这偏见能抬高正面收割率吗？ <span class="fn">90.23</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>两问都答得干脆：确实存在负收割比例更高的理则；但<b class="en">the biasing mechanisms cannot change the requirements for achieving harvestability either in the positive or in the negative sense.</b>（偏置机制无法改变在正面或负面任一意义上达成可收割性的要求。）有的理则提供中性的极化背景，这一位却不——它选择让无限造物主更多的爱与光，在内在外在都可见、可感。偏见改得了风向，改不了门槛。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>那这张图纸，还有我们没盘到的项目吗？ <span class="fn">90.24 – 90.25</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>有一项，而且是最后一项。问「还有吗」，Ra 答 Yes；追问是什么，才给出——密度的可渗透性：<b class="en">the permeability of the densities so that there may be communication from density to density and from plane to plane or sub-density to sub-density</b>（密度的可渗透性，使得从密度到密度、从层面到层面或从子密度到子密度的通讯得以进行）。层次之间不是铁板一块，声音可以渗过去。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>让我把整个计划串一遍：尽可能生动的体验＋可知晓造物主＋凭意志借渗透性加速——齐了吗？ <span class="fn">90.26</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>相当全面——但 Ra 当场补上两个例外条款：<b class="en">Excepting the actions of the unmanifested self and the actions of self with other-self, you have been reasonably thorough.</b>（除了未显化自我的行动、以及自我与其他自我的行动之外，你已相当全面。）这两项恰恰是任何图纸都框不住的：你独处时做什么，你如何对待眼前这个具体的人——那是计划的留白，也是全部考题所在。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>那原型心智在这一切里占大头吧？给个百分比。 <span class="fn">90.27 – 90.28</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这个问题问不出去。第一步 Ra 只说「这些资源是你所指的一部分」；再追比例，Ra 直接请求重新提问——原型心智只是深层心智的一部分，深层心智另有数个部分，<b class="en">To call the archetypical mind the foundation of experience is to oversimplify the activities of the mind/body/spirit complex.</b>（把原型心智称为体验的基础，是过于简化了心/身/灵复合体的活动。）发问者也认账：反正那本来就算不得好问题。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 渗 透</div>
+      <p class="txt">密度之间可渗透，凭意志可加速；但心智不是一张能折算百分比的账单——深层之下，另有层数。</p>
+      <p class="cor">推论：拒答也是一种回答——分层的心智，容不下一个百分比。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节六 ============ -->
+  <section class="chapter">
+    <h2>六 · 埃及与基座</h2>
+    <p class="arc">百分比问不动了，发问者掉头去问 Ra 自己的历史——当初你们来埃及，究竟想教给埃及人什么？</p>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>当初 Ra 计划帮助埃及人进化时，带的「教学大纲」是什么？ <span class="fn">90.29</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>没有大纲。Ra 来到你们人群，是为了阐述一的法则，并给愿意学习合一的人留下一个印象：<b class="en">in unity all paradoxes are resolved; all that is broken is healed; all that is forgotten is brought to light</b>（在合一中，一切悖论都被消解；一切破碎的都被治愈；一切被遗忘的都被带到光中）。行走在你们中间时，他们只显化那些学习/教导者所请求的东西——不设课表，只应呼唤。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>那为什么不干脆替我把这些概念的重要性排好次序？ <span class="fn">90.29</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>因为不能代学。Ra 点破发问者一路都在试图为原型概念排定相对重要性而未成，随后明说：<b class="en">We cannot learn/teach for any, nor would we take this opportunity from the questioner.</b>（我们不能替任何人学习/教导，也不会从发问者那里拿走这个机会。）评论可以，代劳不行。真正的次第是：行家已在红、橙、黄、绿工作良多，且已开启蓝与靛；至此原型才像雕像的巨大基座，让心智复合体保持平稳、随时可调用——行家起身之处，正是有意识地考量原型开始有用的地方。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>那就从一号原型开课——Jim 已经写好了整段观察，我念给你听。 <span class="fn">90.30</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>被按下了暂停键。器皿已见疲倦，Ra 请求下次工作开头重读这段观察，并建议逐个概念、或成对关联地讨论——<b class="en">This is slow work but shall make the eventual building of the concept complexes more smoothly accomplished.</b>（这是缓慢的工作，但将使概念复合体最终的构建更顺利地完成。）若当场作答，理清各种概念所花的时间，将与建立那些深思熟虑的洞见一样多。正课已排期：下次集会开场即上。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 六 律 · 合 一</div>
+      <p class="txt">没有课表，只有一的法则：在合一中悖论消解、破碎得愈、遗忘被照亮；原型是基座，行家起身处才是正课。</p>
+      <p class="cor">推论：Ra 连「替你排序」的机会都不肯拿走——合一这门课，只能自己修。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q24">
+      <button class="q"><span class="mark">问 24</span>你说原型心智只是深层心智的一部分、深层心智另有数个部分——那这几层心智，究竟是怎样一层层排下去的？ <span class="fn">91.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在七天之后——1982 年 6 月 26 日，第 91 次集会开场：正课之前，发问者先摊开一张列好的心智清单，从「宇宙心智是否对所有子理则都相同」问起。 → 91.2</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">例行问答从简：器皿肉体能量因持续的疼痛变貌而略增，生命能量如前、小幅波动（90.1）；第四密度同伴联盟在侧，第五密度朋友此番仅在其自身密度内工作（90.2）；散会时 Ra 叮嘱对器皿臂部趋向疾病的变貌保持持续警惕（90.31）。愿你在力量与和平中欢喜前行。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-090';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

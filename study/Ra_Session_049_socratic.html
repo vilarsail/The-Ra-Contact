@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 49 次集会 · 蛇的高度 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>蛇的高度</h1>
+    <div class="sub">《一的法则》第 49 次集会 · 1981 年 4 月 27 日 · 卷二倒数第二集 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <!-- ============ 节一 ============ -->
+  <section class="chapter">
+    <h2>一 · 大脑的高潮：额叶体验是什么</h2>
+    <p class="arc">本集不以宇宙开题，先接一封来自 Jim 的私人问题——九年、逾两百次的「额叶体验」。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>Jim 九年来在早晨将醒未醒时，总有一股从额叶开始、像高潮一样脉冲扩散到全脑的愉悦与压力，常伴幻视幻听——这到底是什么？ <span class="fn">49.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先扫描了这位发问者，然后把现象放回光芒系统上定位：这是专注开启靛蓝色门户的心智复合体之后可被体验到的「精炼」，圣事性的紫罗兰光芒体验由此才得以发生。<b class="en">These experiences are the beginnings of that which—as the body, the mind, and the spirit become integrated at the gateway, or indigo, level—may then yield not only the experience of joy but the comprehension of intelligent infinity which accompanies it.</b>（这些体验只是一个开端——当身、心、灵在门户、即靛蓝色的层次完成整合时，它最终不仅会产出喜悦的体验，还会产出与喜悦相伴而来的对智能无限的领悟。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>听起来是身体的快感——那身体的高潮与心智的高潮，整合之后会变成什么？ <span class="fn">49.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 说得直接：两者整合之后，将为灵性复合体的整合设立正确的门户，而灵性复合体将作为穿梭载具，承载那场最终的圣事。<b class="en">Thus the body complex orgasm and mind complex orgasm, becoming integrated, may then set forth the proper gateway for the spiritual complex integration and its use as a shuttle for the sacrament of the fully experienced presence of the One Infinite Creator.</b>（因此，身体复合体的高潮与心智复合体的高潮在整合之后，可以为灵性复合体的整合设立正确的门户，并让灵性复合体作为穿梭载具，用于太一无限造物主完全临在的圣事体验。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>说人话——这对 Jim 本人意味着什么？ <span class="fn">49.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 的收束只有一句：<b class="en">Thus there is much to which the questioner may look forward.</b>（因此，这位发问者面前还有许多值得期待的东西。）两百次体验不是终点，是门在缓慢打开的声音。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 精 炼</div>
+      <p class="txt">身体的极乐只是门槛现象：靛蓝之门开了，紫罗兰的圣事才谈得上开始。</p>
+      <p class="cor">彩蛋——Ra 给「大脑高潮」的判词不是危险，而是：值得期待的还在后面。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节二 ============ -->
+  <section class="chapter">
+    <h2>二 · 左右脑：极性不写在器官上</h2>
+    <p class="arc">既然这份体验出在大脑里，发问者顺势想起先前提过的左右耳音调——左右脑，会不会就对应服务自我与服务他人两极？</p>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>左脑理性、右脑直觉——是不是一边天然服务自我、一边天然服务他人？ <span class="fn">49.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 把这个等式拆掉了。两个脑叶在使用弱电能上完全一样；由直觉和冲动支配的实体，与由理性分析支配的实体，在极性天平上平等。<b class="en">The lobes may both be used for service to self or service to others.</b>（两个脑叶既可以用于服务自我，也可以用于服务他人。）极性不写在器官上。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>那总有一个头脑更占便宜吧？理性的头脑是不是更容易滑向负面？ <span class="fn">49.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>看似如此，Ra 也交代了原因——在 Ra 的理解里，<b class="en">too much order is, by its essence, negative</b>（过多的秩序在本质上是负面的）。但同一把刀双刃：构建抽象概念、分析经验数据的能力，同样可以是快速正面极化的钥匙——可以说，分析能力占主导的实体，在极化这件事上反而有更多可资运用的素材。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>那直觉型的人是不是就天然更「正面」？ <span class="fn">49.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>也不是。<b class="en">The function of intuition is to inform intelligence.</b>（直觉的功能是告知智力。）但在你们的幻象中，直觉无节制的主导会因感知的变幻无常，把实体拖离更大的极化。所以两种脑结构必须平衡：理性若不接纳直觉的价值，那些有助于启蒙的创造性会先被扼杀。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>那当初的左右耳音调，含义到底从哪来？ <span class="fn">49.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>来自全书中唯一一处左右与正负的对应——不在脑叶，而在环绕身体的能量网络里：<b class="en">The left area of the head and upper shoulder is most generally seen to be of a negative polarization, whereas the right is of positive polarization, magnetically speaking.</b>（就磁性而言，头部与上肩的左侧区域通常被看作负面极化，而右侧则是正面极化。）耳侧音调的意义由此而来。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 平 衡</div>
+      <p class="txt">极性不写在脑叶上；理性与直觉必须互认价值，否则启蒙的创造性先被扼杀。</p>
+      <p class="cor">推论——分析力强的人极化素材更多，但快刀也需直觉掌鞘。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节三 ============ -->
+  <section class="chapter">
+    <h2>三 · 磁力线：人与行星同一张网</h2>
+    <p class="arc">极性不在脑叶里，却在头肩的能量网上分了正负——那么把镜头拉远：一个人的能量场，乃至一颗行星，磁性极化是什么图景？</p>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>人体和行星尺度差这么远，能量场真有关联？ <span class="fn">49.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>有关联，而且是构造层面的——<b class="en">all material is constructed by means of the dynamic tension of the magnetic field</b>（一切物质都是由磁场的动态张力所构建的）。两种情况下的力线都像编发辫的交织螺旋：正与负在人与行星的能量场里缠绕交织，形成几何关系。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>正负怎么定位？除了七个主中心，还有别的节点吗？ <span class="fn">49.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>负极是南极、下极；北极、上极是正极。螺旋能量的交叉形成初级、次级、第三级能量中心——黄光芒中心的次级点在肘、在膝，还在肚脐周围排成钻石形。有人拿这些点做工，称之为针灸；但 Ra 立刻划界：<b class="en">Like most scientific attempts at precision, it fails to take into account the unique qualities of each creation.</b>（如同大多数追求精确的科学尝试，它未能把每个造物的独特品质考虑在内。）能量中心的位置常有异常，图纸因人而异。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>那关于能量场，最该记住的概念是哪一个？ <span class="fn">49.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>方向感：下极把宇宙能量从宇宙吸入自身，能量向上走，与自内向下运行的正向螺旋能量相遇、反应。而光芒活动水平的量尺恰恰就在相遇处——<b class="en">The measure of an entity’s level of ray activity is the locus wherein the south pole outer energy has been met by the inner spiraling positive energy.</b>（一个实体光芒活动水平的量尺，就是南极的外部能量与自内向下运行的正向螺旋能量相遇的位置。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>这个随极化上移的相遇点——就是传说中的昆达里尼吧？ <span class="fn">49.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>名字是你们的人起的——<b class="en">This phenomenon has been called by your peoples the kundalini.</b>（这个现象被你们的人称为昆达里尼。）但 Ra 说，它最好被理解为宇宙与内在振动理解的交汇点，并给了一个硬警告：<b class="en">To attempt to raise the locus of this meeting without realizing the metaphysical principles of magnetism upon which this depends is to invite great imbalance.</b>（试图在尚未领悟其所依赖的磁性形而上原理之前，就去提升这个交汇点的位置，等于招致巨大的失衡。）</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 量 尺</div>
+      <p class="txt">你的光芒高度，不在吸入了多少宇宙能量，而在内外两股能量在哪里相遇。</p>
+      <p class="cor">推论——未解磁性形而上就硬拉位置，是招失衡，不是修行。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节四 ============ -->
+  <section class="chapter">
+    <h2>四 · 蛇的高度：两条上移之路</h2>
+    <p class="arc">交汇点既然是量尺，问题立刻逼到眼前：怎样让它正确上移——「唤醒昆达里尼」到底该怎么做？</p>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>那就请直接给方法：正确唤醒昆达里尼的推荐过程是什么？ <span class="fn">49.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先给隐喻背书——<b class="en">The metaphor of the coiled serpent being called upwards is vastly appropriate for consideration by your peoples.</b>（盘绕之蛇被向上召唤的隐喻，非常适合你们的人去思考。）这正是你们寻求时所尝试的事。但 Ra 同时声明：关于这个隐喻及其目标的本质存在巨大误解；且每个实体独特，Ra 只能概括——概括会使所分享内容的用处大打折扣。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>概括也行。第一条路是什么？ <span class="fn">49.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>从南极侧下手——安置体验。凡经南极被吸引到实体的体验，都要走完同一道工序：<b class="en">Each experience will need to be observed, experienced, balanced, accepted, and seated within the individual.</b>（每个体验都需要被观察、被经历、被平衡、被接纳，并安置于个体之内。）随着自我接纳与对催化剂的觉知成长，这些体验安放得舒适的位置，会自行上升到新的真实颜色——而无论什么体验，都先安置在红光芒里，按生存内容来理解。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>「依次理解」——一份体验到底要被理解几遍？ <span class="fn">49.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>七遍，逐层而上。<b class="en">Each experience will be sequentially understood by the growing and seeking mind/body/spirit complex in terms of survival, then in terms of personal identity, then in terms of social relations, then in terms of universal love, then in terms of how the experience may beget free communication, then in terms of how the experience may be linked to universal energies, and finally in terms of the sacramental nature of each experience.</b>（每个体验将被成长与寻求中的心/身/灵复合体依次理解：先是生存，再是个人身份，然后是社会关系，再是普世之爱，接着是这个体验如何带来自由的沟通，再是这个体验如何与宇宙能量相连，最终是每个体验的圣事性本质。）同一份经历，七种读法——读到第七种，红光芒里的事件就成了紫罗兰里的圣事。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>那第二条路呢？也要这样一层层往上爬吗？ <span class="fn">49.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>第二条路不从爬开始，因为它不在山脚。<b class="en">In the north pole the crown is already upon the head and the entity is potentially a god.</b>（在北极，王冠已经戴在头上，这个实体潜在地就是一位神。）造物主居于内在；这股能量靠谦卑而信任的接纳被带入运作——经由对自我与造物主的冥想与沉思。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>一条向外流入、一条自内下行——两路的会合点意味着什么？ <span class="fn">49.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>会合即高度：<b class="en">Where these energies meet is where the serpent will have achieved its height.</b>（这些能量在哪里相遇，蛇就在哪里达到它的高度。）而终点有明确的标志——<b class="en">When this uncoiled energy approaches universal love and radiant being the entity is in a state whereby the harvestability of the entity comes nigh.</b>（当这条展开的能量接近普世之爱与光辉四射的存在时，这个实体就处在一种状态——它的可收割性已经临近。）</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 两 路</div>
+      <p class="txt">体验向下逐层安放，王冠向上本已在顶；蛇的高度，是两路相遇之处。</p>
+      <p class="cor">彩蛋——蛇不是被硬拉上去的，是被一份份安放好的体验托上去的。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节五 ============ -->
+  <section class="chapter">
+    <h2>五 · 冥想：一个「不」与三种用途</h2>
+    <p class="arc">两条上移之路都落在冥想与沉思上，于是有了本集最后一个请求——推荐一种冥想技巧。Ra 的第一个回答只有一个字。</p>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>「你会推荐一种冥想技巧吗？」——Ra 答了什么？ <span class="fn">49.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>一个词：不。没有技巧可荐，也没有门派可入——Ra 拒绝把活路折算成配方。发问者随即换了问法：不问「哪种最好」，问「各自为何有用」——Ra 这才开口。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>那让心智一片空白好，还是盯住一个对象好？ <span class="fn">49.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>各有特定用途。被动冥想清空心智惯常的混乱，对目标明确的人有效——<b class="en">The passive meditation involving the clearing of the mind … is efficacious for those whose goal is to achieve an inner silence as a base from which to listen to the Creator.</b>（被动冥想，即清空心智的做法，对那些以达成内在静默、作为聆听造物主之基础为目标的人，是有效的。）Ra 补一句：比起沉思或祈祷，这是迄今为止最普遍有用的类型。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>那观想呢？画面本身有什么用？ <span class="fn">49.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">Visualization is the tool of the adept.</b>（观想是行家的工具。）它的目标不在冥想内容本身，而在练出一种能超越无聊与不适的内在专注力。<b class="en">When this ability has become crystallized in an adept, the adept may then do polarizing in consciousness without external action which can affect the planetary consciousness.</b>（当这种能力在行家身上结晶之后，行家便可以在意识中进行极化，无需外在行动，却能影响行星的意识。）<b class="en">This is the reason for existence of the so-called white magician.</b>（这就是所谓白色魔法师存在的原因。）只有想有意识地提升行星振动的人，才会觉得观想特别令人满足。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>那沉思和祈祷呢？也算数吗？ <span class="fn">49.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>在冥想状态中思考一个启发性的意象或文本，极有用；祈祷——被称作意志的官能——也潜在有益，但判据完全在人身上：<b class="en">Whether it is, indeed, an helpful activity depends quite totally upon the intentions and objects of the one who prays.</b>（它是否真是一项有益的活动，完全取决于祈祷者的意图与对象。）</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 用 途</div>
+      <p class="txt">Ra 不推荐技巧，只分辨用途：静默给聆听者，观想给行家，祈祷看意图。</p>
+      <p class="cor">彩蛋——问「哪种最好」没有答案，问「各自为何有用」才有。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>蛇要上行，先得有体验流入。可 Ra 说体验是「通过南极被吸引到实体」的——体验又不是铁屑，为什么会像遇到磁石一样被「吸引」？南极凭什么拉？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在九天之后——1981 年 5 月 6 日，第 50 次集会的开篇第二问：Ra 将从「吸引之极」讲起。 <span class="fn">→ 50.2</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 49.0 – 49.9 原文；英文引文逐字摘录，中文为自拟。器皿例行问答（49.1、49.9）按惯例从简——颈托的放置请多加小心；也记下 Ra 的称赞：察觉圈内疲劳时宁可停工，等众人在爱、和谐与生命能量中合为一体再开始。Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-049';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

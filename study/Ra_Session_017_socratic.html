@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 17 次集会 · 无名的流浪者 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>无名的流浪者</h1>
+    <div class="sub">《一的法则》第 17 次集会 · 1981 年 2 月 3 日 · 卷一 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <section class="chapter">
+    <h2>一 · 拨准的钟：第四密度正在路上</h2>
+    <p class="arc">开场没有寒暄，先认错——Ra 主动更正了上一批信息里的日期。钟拨准之后，低头看脚下的地球：换挡进行到哪一步了？</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>集会开场就先认个错——这算怎么回事？ <span class="fn">17.0</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 更正了两处旧数据：猎户集团进入地球影响圈不是两千六百年前，而是三千六百年前；联邦使者的相应抵达则为三千三百年前。它坦白自己在处理你们的时间/空间上有困难，欢迎随时质询重算。<b class="en">We have difficulty dealing with your time/space. There may again be errors of this type.</b>（我们在处理你们的时间/空间上有困难，可能还会再出现这类错误。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>那么第四密度的到来，未来三十年我们会亲眼看见什么？ <span class="fn">17.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>第四密度是一个振动频谱，时间/空间连续体已把地球螺旋带入这个振动；行星将电磁性重排接收宇宙力量的漩涡，<b class="en">the earth will thus be fourth-density magnetized, as you might call it.</b>（地球便如你们所称，被第四密度磁化。）代价是有的：人群思想形态的能量扰乱了地球能量螺旋的秩序，熵与无用的热随之增加，<b class="en">This will cause your planetary sphere to have some ruptures in its outer garment while making itself appropriately magnetized for fourth density.</b>（这将使你们的行星球体在外层外衣上出现一些破裂，同时把自己恰当地磁化为第四密度。）——这就是所谓的行星调整。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>地在换挡，那人呢？人口上会有什么变化？ <span class="fn">17.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>振动潜能中带有第四密度变貌的新生儿将骤增——<b class="en">Thus there will seem to be, shall we say, a new breed.</b>（如此，可以说，将会出现一个新品种。）他们是为第四密度的工作而投生的。与此同时，第四密度特征与第三密度服务自我取向的界线越分明，极化条件越强烈，短期内的负面导向者也会急剧增加——而即便联邦竭尽全力，收割的人数仍远少于这颗行星在服务中能舒适承载的容量。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 磁 化 律</div>
+      <p class="txt">行星换挡不问民意：第四密度的到来是磁化的过程，先有震动，后有秩序。</p>
+      <p class="cor">人群的思想形态在给地球添熵，破裂是寄给外衣的账单。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>二 · 帮不上的忙：催化剂与通古斯</h2>
+    <p class="arc">名额有限、时间迫近——那么能不能直接拉一把，把最亲的人先送进第四密度？</p>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>我能不能直接帮一个实体达到第四密度？ <span class="fn">17.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不可能直接帮。唯一能做的是提供催化剂：最重要的是从自身放射出与造物主合一的领悟之光，其次才是分享信息。<b class="en">We cannot offer shortcuts to enlightenment. Enlightenment is of the moment, is an opening to intelligent infinity.</b>（我们无法提供开悟的捷径。开悟是当下的一刻，是对智能无限的敞开。）Ra 自己也不急于广传——给到三四五人已是极丰厚的报偿，<b class="en">The attempt, if it reaches one, reaches all.</b>（这份尝试，若触及一人，便触及了所有。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>发问者从冥想里带出一个具体问题：俄罗斯通古斯的那场大爆炸，坑是怎么来的？ <span class="fn">17.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">The destruction of a fission reactor caused this crater.</b>（一个裂变反应堆的毁灭造成了这个坑。）那具反应堆属于联邦派出的「无人机」，故障后被移到不会侵犯任何心/身/灵复合体意志的地方引爆。它原是来监听人类信号的——<b class="en">We were interested in determining the extent and the rapidity of your advances.</b>（我们感兴趣于确定你们进展的程度与速度。）因回收的概率极其微小，便选好地点就地销毁，而非试图取回。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>那这笔账怎么算——地球的核能，要记到联邦头上吗？ <span class="fn">17.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 说这是一个无法判定何为因的问题：铺路的基础方程，来自一位献身服务行星的流浪者——该实体被命名为，声音振动复合体，Albert；它已不在你们的第三密度，说破名字无妨。方程本身并非祸源，<b class="en">That this work should have become foundation for instruments of destruction was not intended and was not given.</b>（这项工作沦为毁灭工具的基础，并非本意，也从未被如此给予。）</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 催 化 剂 律</div>
+      <p class="txt">谁也无法替另一个人开悟；你能做的，是把催化剂放在他伸手可及的地方。</p>
+      <p class="cor">通古斯那一声巨响，是「帮忙」二字的边界注脚。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>三 · 无名的流浪者：耶稣的来路与归途</h2>
+    <p class="arc">催化剂只能由自我接住——但递出催化剂的那一方，历史上确有其人。回到那个最有名的名字：拿撒勒的耶稣，投生前究竟是谁？</p>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>耶稣投生之前，是谁？ <span class="fn">17.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这个问法一度让 Ra 为难，请发问者换一种问法。答案是：该实体没有名字，是星际联邦来源的第四密度流浪者；<b class="en">This entity was desirous of entering this planetary sphere in order to share the love vibration in as pure a manner as possible.</b>（该实体渴望进入这个行星球体，以尽可能纯粹的方式分享爱的振动。）Ra 起初误称其为第五密度，随即改口——它是爱之振动最高子八度的存有，<b class="en">This entity could have gone on to the fifth but chose instead to return to third for this particular mission.</b>（该实体本可继续进入第五密度，却选择为这个特定使命返回第三密度。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>树大招风——猎户集团对他下过手吗？ <span class="fn">17.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>下过。手法是在既有负面信息上层层叠加：那些信息出自你们称为耶和华者，满是对行为的戒律与对第三密度权力的许诺，被灌输给本就倾向如此思想的人。最终引出了犹大——他自认在做对的事：把耶稣逼入绝境，迫他动用智能无限之力统治他人。<b class="en">The one you call Judas was mistaken in this estimation of the reaction of the entity, Jesus, whose teach/learning was not oriented towards this distortion.</b>（你们称为犹大的那位，对耶稣实体的反应估计错了——耶稣的教/学并不朝向这个变貌。）结果，是那位耶稣身体复合体的毁灭。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>围猎以肉身告终。可回到生前的他——凭什么成了那样出色的疗愈者？ <span class="fn">17.18</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>凭的不是密度：凡有灵性意识的密度，从第三到第七，都能出疗愈者，只是第三密度要穿的幻象最多。他先知晓心智与身体，再整合灵性，开启了通往智能无限之门。而真正的疗愈，<b class="en">True healing is simply the radiance of the self causing an environment in which a catalyst may occur which initiates the recognition of self, by self, of the self-healing properties of the self.</b>（真正的疗愈只是自我的光芒——它造出一种环境，让催化剂得以发生，启动自我由自己认出自身的自愈属性。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>这能力他是怎么学会的？总不会有人给他上课吧？ <span class="fn">17.19</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>确实没有老师——那是极年幼时一种自然的忆起。不幸的是，他第一次发现自己能穿透智能无限，竟是因对一个玩伴动了怒：那一触碰，是致命的。<b class="en">Thus the one known as Jesus became aware that there dwelt in him a terrible potential. This entity determined to discover how to use this energy for the good, not for the negative.</b>（于是这位存有意识到自己内里潜藏着一种可怕的可能，遂决心学会把这能量用于善，而非用于负面。）他极度正面极化，也比多数流浪者记得更多。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>误伤玩伴之后，他这一辈子怎么走的？ <span class="fn">17.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">The entity you call Jesus was galvanized by this experience and began a lifetime of seeking and searching.</b>（你们称为耶稣的实体被这次经历深深激荡，开始了一生的寻求与探索。）他先在自身的宗教构造——犹太教——里日夜研习，年少已成拉比；约十三岁半离家游历，寻访信息直至约二十五岁，归家学习并实践尘世父亲的手艺；待能整合全部经验，便开始向其他自我教导/学习他多年所感的东西。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>那笔致命的业债——一条人命——最后是怎么清的？ <span class="fn">17.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>在生命的最后阶段，他在你们称为十字架的东西上说：「父啊，赦免他们，因为他们所做的，他们不晓得。」由此在业力上获赦。<b class="en">In forgiveness lies the stoppage of the wheel of action, or what you call karma.</b>（在宽恕之中，存在着行动之轮——你们称为业力——的止息。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>所以「他必再来」呢？信徒等了两千年。 <span class="fn">17.22</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>作为那个特定的心/身/灵复合体，他不会再来——如今他在第五密度学习智慧、也就是光的振动，至多偶尔作为联邦成员透过管道说话。Ra 说「回归」另有所指：<b class="en">However, there are others of the identical congruency of consciousness that will welcome those to the fourth density. This is the meaning of the returning.</b>（然而，还有其他与他意识完全同质的存有，将迎接那些人进入第四密度。这就是「回归」的意义。）</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 宽 恕 律</div>
+      <p class="txt">业力不是罚单，是转轮；宽恕是让轮子停下的那只手。</p>
+      <p class="cor">最深的业债，用一句「他们不晓得」结清。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>四 · 两把钥匙：51% 与 95%</h2>
+    <p class="arc">他不再以那个身份回来；收割时前来迎接的，是别的同质存有。那么这一轮收割，究竟谁够格——一个不信任何宗教的人，有机会吗？</p>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>完全不属任何宗教、也不了解一的法则的人，也能被收割？ <span class="fn">17.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>能——收割只看振动，不看教籍。不过 Ra 补了一句：<b class="en">you will find few who are harvestable whose radiance does not cause others to be aware of their, what you may call, spirituality…</b>（你会发现，很少有可收割者的光芒，不让旁人察觉到他们所谓的灵性……）换句话说，真到了那个振动，熟人多半早就看出来了——不管他挂着哪块招牌。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>地球的新闻里全是负面事件，凭什么说周期结束后她是正面第四密度？ <span class="fn">17.23</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>「看似」负面，是因为善的、正面导向的存有对当下之事怀有一种静默的恐惧——那才是普遍的变貌。实情是：<b class="en">However, those oriented and harvestable in the ways of service to others greatly outnumber those whose orientation towards service to self has become that of harvestable quality.</b>（然而，在服务他人之道上导向且可收割者，远远超过那些服务自我导向已达可收割品质者。）只是也别盲目乐观——<b class="en">The great majority of your peoples will repeat third density.</b>（你们人群的绝大多数将重复第三密度。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>那成吉思汗、拉斯普京这些负面角色，怎么反倒提前「毕业」了？ <span class="fn">17.25</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>靠的不是侥幸——<b class="en">It is the right/privilege/duty of those opening consciously the gate to intelligent infinity to choose the manner of their leaving of the density.</b>（凡有意识地开启智能无限之门者，握有选择以何种方式离开该密度的权利/特权/义务。）负面而达成此权者，多半选择在服务自我的学习/教导中继续前进——提前离场，是去更深的负面课堂接着修。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>这两条路，门槛各是多少？ <span class="fn">17.31</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>发问者引《Oahspe》问「服务他人过半即收割」，Ra 确认：若指正面第四密度，正确。负面则严苛得多——<b class="en">The entity who wishes to pursue the path of service to self must attain a grade of five—that is five percent service to others, ninety-five percent service to self.</b>（想走服务自我之路的实体必须达到「五级」：即百分之五服务他人，百分之九十五服务自我。）且须近乎全然——负面之路极难达成可收割性，需要极大的奉献。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>等等——负面要求 95%，怎么反倒说负面更难？ <span class="fn">17.33</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>因为窄。一的法则的一个变貌规定，通往智能无限之门立在一条又直又窄的路尽头：<b class="en">To attain fifty-one percent dedication to the welfare of other-selves is as difficult as attaining a grade of five percent dedication to other-selves. The, shall we say, sinkhole of indifference is between those two.</b>（达到百分之五十一奉献于其他自我的福祉，与达到百分之五奉献于其他自我，难度相同。可以说，冷漠的沉陷坑就在这两者之间。）难的不是够狠或够善——是大多数人根本没在极化，正卡在坑底。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>那在第三密度，服务他人的「最佳方式」到底是什么？ <span class="fn">17.30</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>通用原则只有一条：持续尝试分享内我所知的造物主之爱——这涉及自知，以及毫不犹豫地向其他自我敞开。但就每个具体的人而言，最佳方式独一无二：<b class="en">There is no best. There is no generalization. Nothing is known.</b>（没有最佳。没有普遍性。没有什么是已知的。）答案不在任何手册里，得向内寻求自己辨识力的智慧。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 窄 路 律</div>
+      <p class="txt">51% 与 95% 一样难；真正的关卡不是够狠或够善，是中间那口冷漠的沉陷坑。</p>
+      <p class="cor">绝大多数人不会下地狱，只是重读第三年级。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>五 · 看不见的阶梯：层面与资历</h2>
+    <p class="arc">没有通则，没有最佳——但梯子本身是真的。现在回到这架梯子：我们脚下的第三密度，究竟长什么样？</p>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>第三密度本身有多少层？人说的「七重星光层、七重天界层」又是怎么回事？ <span class="fn">17.35</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>第三密度有无限数量的层次；七与七，只是你们内在层面里较大的几处区分。星光层从低端的思想形态，到高位上致力于教导/学习的开悟存有；天界层中的振动则更接近爱/光的原初变貌。你们称作「物质」的这一层同样有七个子层面；<b class="en">The invisible, or inner, third-density planes are inhabited by those who are not of body complex natures such as yours…</b>（不可见的、内在的第三密度层面，由那些不具有你们这般身体复合体性质的存有居住……）他们不聚化学身体，被分作梦中梦般的层级；越高处，向下传话的欲望越淡。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>那从物质层往上走，必须一层一层爬吗？ <span class="fn">17.39</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不必——经验上有人一次穿透数层，有人缓慢推进。危险的是急性子：在未透所谓较低、更基本的能量之前先去够高层，会造成能量失衡。<b class="en">You will find ill health, as you call this distortion, to frequently be the result of a subtle mismatch of energies…</b>（你们会发现，你们称为疾病的这个变貌，常常是能量微妙错配的结果……）——高层被意识强启，低层却还没走完，身体先替你记账。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>那有没有最好的冥想方式，好让人不至于走错？ <span class="fn">17.40</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 的回答是一个字：<b class="en">I am Ra. No.</b>（我是 Ra。没有。）与服务他人一样，冥想没有最佳公式——省下的字，本身就是答案。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>连冥想都没有标准答案。那么临近收割，投生的名额又是怎么分配的？ <span class="fn">17.43</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>按资历——但不是年资，是振动。急需关键经验以变得可收割的实体，优先于那些几乎注定要重读本密度者投生。<b class="en">The seniority by vibration is the preferential treatment, shall we say, which follows the ways of the Law of One which encourages harvestable individuals.</b>（「振动资历」是一种优先待遇，可以说，它遵循一的法则之道，鼓励那些可收割的个体。）这套制度自第一个个体意识到自己需要学习本密度课程起，就已开始。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 次 第 律</div>
+      <p class="txt">层面无限，登高不许跳级；底层未透而强启高层，身体先替你记账。</p>
+      <p class="cor">振动资历：想毕业的，先进教室。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q24">
+      <button class="q"><span class="mark">问 24</span>这一集里，你开场认了时间上的错，中段又改了耶稣的密度——那么，第一变貌（自由意志）会不会让你们在传递的真信息里，也掺进错误的数据？你们是有意的吗？ <span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在一天之后——1981 年 2 月 4 日，第 18 次集会的开篇第一问。 <span class="fn">→ 18.1</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">例行问答从简：本集器皿生命能偏低，Ra 依其能量估计提前收束，只叮嘱为脚部添衣保暖——随后在太一无限造物主的爱与光中作别。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-017';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

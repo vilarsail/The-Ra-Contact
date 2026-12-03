@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 71 次集会 · 入口是魔法 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>入口是魔法</h1>
+    <div class="sub">《一的法则》第 71 次集会 · 1981 年 9 月 18 日 · 卷三 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <section class="chapter">
+    <h2>一 · 绑定与解耦：极化能否绕开收割</h2>
+    <p class="arc">开场摊牌。发问者宣布本集要换一种问法——拿几类试探性的问题四处敲打，找一个能产生成果的调查入口。第一锤，敲向极化与收割的关系。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>本次集会我想换个问法：用几个不同类型的问题四处试探，为新的调查找一个能产生成果的切入点。那第一问就选这里——能不能做到增加极性，却不增加可收割性？ <span class="fn">71.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先给这一问定了分量：极性与可收割性的关联，在第三密度收割中最为重要。想绕开？几乎不行——<b class="en">Thus, in this density, we may say, it is hardly possible to polarize without increasing in harvestability.</b>（所以我们可以说：在这个密度里，想只增加极性而不增加可收割性，几乎办不到。）勘探的第一个入口就撞上一堵墙——但墙本身也是信息。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>为什么绑得这么死？极化到底改变的是什么，让「毕业资格」跟着水涨船高？ <span class="fn">71.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>因为极化的实义就是承受光的能力。在这个密度，服务他人或服务自我的增长，带来的正是——<b class="en">an increase in the serving of others, or the serving of self, will almost inevitably increase the ability of an entity to enjoy an higher intensity of light.</b>（服务他人或服务自我的增长，几乎不可避免地提升一个实体享受更高强度之光的能力。）可收割性量的正是「你能敞开多少光」：极化一分，能享的光就亮一分——二者是同一件事的两面。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>那这根绳子是第三密度的专利吧？等到了第五密度收割，还这么铁吗？ <span class="fn">71.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不铁了。Ra 只留下一句、不再解释：<b class="en">In fifth-density harvest, polarization has very little to do with harvestability.</b>（到了第五密度的收割，极化与可收割性之间几乎已没有关系。）到那时这门课已交卷，收割另有一套量法。发问者于是放下「如何极化」的算计，沉向一个更底层的问题。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 绑 定</div>
+      <p class="txt">第三密度里，极化几乎必然增加可收割性——极化的实义，就是能享受更高强度的光。</p>
+      <p class="cor">所以「只极化不毕业」在本密度近乎伪问题；解绑要等到第五密度。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>二 · 未显化存有：无需观众的那部分你</h2>
+    <p class="arc">既然极化在第三密度绕不开收割的舞台，那就问一个不在舞台上演出的问题：有没有一种工作，本就不借助任何其他自我进行？发问者抛出「与未显化存有合作以创造进化」。</p>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>那请你解释这个概念——在第三密度中，「与未显化存有合作以创造进化」是怎么回事？ <span class="fn">71.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 却先退了半步：这题层次太多，想揭开哪一层纹理尚有疑问——<b class="en">This is a many-layered question, and which stria we wish to expose is questionable.</b>（这是一个多层次的问题，我们希望揭开哪一层纹理尚有疑问。）请发问者补充信息深度、重述一遍。这不是拒绝，是邀请把问题磨得更准。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>那就磨到底。请先给定义：所谓「未显化存有」，究竟指什么？ <span class="fn">71.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 应声钻到外在教导之下：所谓未显化存有——我们先前说过——是那份存在并运作时无须参照、也无须借助其他自我的存有：<b class="en">The unmanifested being is, as we have said, that being which exists and does its work without reference to, or aid from, other-selves.</b>（所谓未显化存有，正如我们曾说过的，是那种存在并运作时既不参照、也不借助任何其他自我的存有。）它不办对外业务：无需观众，无需协作者，甚至无需显化的舞台。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>一个不借助任何其他自我的存有，总不能只是干待着吧？它平时做什么？ <span class="fn">71.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>做的全是向内的功课——<b class="en">The activities of meditation, contemplation, and what may be called the internal balancing of thoughts and reactions are those activities of the unmanifested self more closely aligned with the metaphysical self.</b>（冥想、沉思，还有那可称为思想与反应之内部平衡的功夫——这些便是未显化自我当中，最贴近形而上自我的活动。）关键的连接在此：这类活动对齐的正是你的形而上对应物——时间/空间中的自我。下一站，就顺着这条路走进去。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 未 显 化</div>
+      <p class="txt">未显化存有：存在并运作而不参照、不借助其他自我的那部分你——它对齐的是形而上自我。</p>
+      <p class="cor">冥想、沉思、思想的内部平衡，全是不需要观众的功课。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>三 · 死后那站：时间/空间里的疗愈</h2>
+    <p class="arc">未显化自我的活动最贴近形而上自我，而形而上自我住在时间/空间。于是镜头顺势挪到每个人都终将抵达的那一站——死后。</p>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>那就顺着走。实体在第三密度走完死亡、进入时间/空间，那一侧究竟是什么样子？ <span class="fn">71.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先声明语言所限、尽力而为，然后给出标志——时间/空间的标志，就在于时间与空间之间的这种不平等：<b class="en">The hallmark of time/space is the inequity between time and space.</b>（时间/空间的标志，就在于时间与空间之间的这种不平等。）在空间/时间，是空间取向撑起有形的幻象框架；在时间/空间，担纲的换成了时间，实体与体验因此变得相对无形。每个粒子以接近光速的速度从超光速方向运动——那里的「地形」极度流动。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>实体在那边被安放在什么状态里？所谓「投生体验的疗愈」，具体是怎么完成的？ <span class="fn">71.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>形态制造者与高我把实体安置在一个相对静止的位置——就像你在空间/时间中被固定在时间里一样——使其处于适合学习/教导的配置。疗愈分四步：<b class="en">The process involves seeing in full the experience, seeing it against the backdrop of the mind/body/spirit complex total experience, forgiving the self for all missteps as regards the missed guideposts during the incarnation and, finally, the careful assessment of the next necessities for learning.</b>（该过程包括：完整地看见这次体验；把它放到心/身/灵复合体全部体验的背景前审视；为投生期间所有错过路标的失足宽恕自己；最后，仔细评估接下来所需的学习。）四步全程由高我主持，直到实体在空间/时间中自觉到灵性进化的过程与手段，才开始亲自参与所有决定。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>等等——宽恕自己，不正是活着的人也天天在做的事吗？那两侧到底怎么分工？ <span class="fn">71.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>问得准：两侧的过程性质类似，权限却相反。空间/时间一侧动不了事件的总谱，却能在当下修正失衡；时间/空间一侧恰恰相反——无法纠正任何不平衡的行为，能做的是把失衡看清楚、宽恕自己之所是，再为未来的投生布下纠正的或然率。Ra 用两句对仗收束：<b class="en">The advantage of time/space is that of the fluidity of the grand overview. The advantage of space/time is that, working in darkness with a tiny candle, one may correct imbalances.</b>（时间/空间的长处，是那宏大全景的流动；空间/时间的长处是：纵使在黑暗里只持有一支小蜡烛，人仍能纠正失衡。）全景负责看清，蜡烛负责动手。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>最后一问务必问清：选了负面极化的实体，死后也走同一套疗愈与回顾？ <span class="fn">71.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 的确认短到不能再短，却一视同仁：<b class="en">I am Ra. This is correct.</b>（我是 Ra。所言正确。）负面路径的疗愈与回顾，流程与此相似——分出两侧的，不是手续，而是被看清的内容与被选定的方向。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 蜡 烛</div>
+      <p class="txt">时间/空间负责看清与宽恕，空间/时间负责动手纠正——全景与蜡烛，各司其职。</p>
+      <p class="cor">别嫌手里那支蜡烛小：黑暗里能纠正不平衡的，恰恰是它。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>四 · 同一张蓝图：宇宙尺度的功课</h2>
+    <p class="arc">疗愈的分工看清了，发问者忽然把镜头拉到最远：这套生死功课，是本地的课程表，还是全宇宙的设置？</p>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>我们谈的这些过程——死亡、回顾、疗愈——是银河系里许多行星都有，还是所有行星，还是只占个百分比？ <span class="fn">71.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>是普遍设置，且数字随口就给：<b class="en">These processes occur upon all planets which have given birth to sub-Logoi such as yourselves. The percentage of inhabited planets is approximately 10%.</b>（这些过程发生在每一颗诞生了如你们这般子理则的行星上；约有 10% 的行星有居民居住。）凡有子理则降生之地，同一套进化流程就在运转——地球不是特例。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>那「行星」本身普及吗？恒星里有多少真正带着行星系统？ <span class="fn">71.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 给数之前先打了免责声明：<b class="en">This is unimportant information but harmless.</b>（这信息无关紧要，倒也无害。）随后才答：约 32% 的恒星拥有你们所知的行星，另有 6% 拥有某种聚集物质，在某些密度下或可居住。发问者当场心算：粗略 3% 的恒星带住人行星——单是这个数量级，已足以令人眩晕。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>那我假定：这套进化流程在整个已知宇宙中都在使用。各处的课程表也一样吗？ <span class="fn">71.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>同一套八度，遍地方言：<b class="en">This octave of infinite knowledge of the One Creator is as it is throughout the One Infinite Creation, with variations programmed by sub-Logoi of what you call major galaxies and minor galaxies.</b>（太一造物主的这一无限知识八度，在整个太一无限造物中如其所是；各大、小星系的子理则在其中编入了各自的变貌。）变貌并不显著——好比同一概念在各地有不同的发音。总体计划也只有一个：子理则们穿过各密度成长，并在第一变貌——自由意志——之下，找到回归太一原初思想的路。对此 Ra 的确认只有一句：正确。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>既然终点只有一个，那这就像无数条道路穿过无数地方、最终汇入一个大中心——每个实体都是其中一条路。对吗？ <span class="fn">71.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>正确，但 Ra 嫌这个比喻深度不够，给出了更适用的图景——<b class="en">More applicable would be the thought that each entity contains within it all of the densities and sub-densities of the octave so that in each entity, no matter whither its choices lead it, its great internal blueprint is one with all others.</b>（更适用的想法是：每个实体之内本就包含八度的全部密度与子密度；故而无论选择把它带向何处，它那伟大的内在蓝图都与一切其他实体同为一体。）中心不在远方的终点站，而在每个实体之内。<b class="en">This is done through free will, but the materials from which choices can be made are one blueprint.</b>（旅程凭自由意志走完，可拿来选择的材料，却是同一张蓝图。）</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 蓝 图</div>
+      <p class="txt">旅程凭自由意志走完，但可供选择的材料是同一个蓝图。</p>
+      <p class="cor">「无数条路汇入一个中心」没错，只是深度不足——中心不在远方，在每个实体之内。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>五 · 两种引力：正面与负面并不对称</h2>
+    <p class="arc">蓝图处处一致、终点只有一个，一个老问题便重新浮起：Ra 曾说，纯粹的负面性像引力井，把一切拉进去——那纯粹的正面性呢？</p>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>你曾说过，纯粹的负面性像引力井把一切拉进去。我想问：纯粹的正面性，是不是有完全相同的效果？ <span class="fn">71.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 直接否了「对称」：正面性的效果要弱得多——<b class="en">Positivity has a much weaker effect due to the strong element of recognition of free will in any positivity approaching purity.</b>（正面性的效果弱得多：任何接近纯粹的正面性，都带有对自由意志的强烈体认。）正面越纯，越不敢碰别人的方向盘——拉力自然就弱了。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>那负面一侧凭什么拉力这么强？ <span class="fn">71.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>因为它根本不承认别人的自由意志：<b class="en">Thusly in a social complex whose negativity approaches purity the pull upon other-selves is constant.</b>（故而在一个负面性近乎纯粹的社会复合体里，落于其他自我身上的拉力从无一刻停歇。）正面极化接受他者的自由意志，负面极化不接受——后者志在征服，拉力便无一刻间歇。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>那把一个正面实体丢进近乎纯粹负面的环境里，会发生什么？它也逃不掉吗？ <span class="fn">71.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>细思极恐的一层在这里。满堂响亮的和谐也拦不死它：<b class="en">although the negatively oriented entity may find it difficult to polarize negatively in the midst of such resounding harmony, it will not find it impossible.</b>（负面导向的实体纵然身处满堂响亮的和谐、极难继续朝负面极化——却也不会发现此事不可能。）而正面实体的处境更被动：它愿其他自我拥有自由意志，反而因此失去行使自身自由意志的能力——<b class="en">for the free will of negatively oriented entities is bent upon conquest.</b>（只因负面导向实体的自由意志，生来便以征服为务。）尊重自由意志的人，会被不尊重自由意志的人拿捏。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 不 对 称</div>
+      <p class="txt">负面引力恒在，因其不接受他者的自由意志；正面引力较弱，因其处处认知自由意志。</p>
+      <p class="cor">在响亮的和谐里负面极化很难——但不是不可能。自由意志连这条路也留着。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>六 · 入口是魔法：机械细节与艺术</h2>
+    <p class="arc">宇宙论铺完，回到脚下。本集四处勘探的回波终于清晰：发问者开始定义魔法——这就是他找到的入口。</p>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>那就谈谈魔法。我先给定义：魔法，是随意在意识中创造变化的能力。这个定义收得下吗？ <span class="fn">71.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>收得下，而且理由很硬：它把行家该扛的担子放回了行家肩上。往深看，魔法正是前两节那个概念的实战版——<b class="en">In magic one is working with one's unmanifested self in body, in mind, and in spirit; the mixture depending upon the nature of the working.</b>（行魔法时，人是在身、心、灵三个层面与自己的未显化自我共事；三者的配比，随工作的性质而定。）勘探了一整集的「未显化存有」，在这里接上了地气。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>那这种工作靠什么促成？总有个能量上的条件吧？ <span class="fn">71.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>条件在靛蓝光芒的能量中心——它被体验滋养，但更被别的东西滋养：<b class="en">The indigo-ray energy center is fed, as are all energy centers, by experience, but far more than the others is fed by what we have called the disciplines of the personality.</b>（靛蓝光芒能量中心同一切能量中心一样以体验为食，却远胜其余——它主要靠我们所说的「人格修炼」来喂养。）魔法功底的账户，平时存的是人格修炼的定期，不是临场发挥的活期。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>具体到白色魔法：仪式的目标，是创造一个群体的意识变化，并让这变化导向服务他人、与万有合一——对吗？ <span class="fn">71.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>未必。白色魔法也可以只为改变自我、或改变工作场所而做——因为帮助自我向爱与光极化，就是帮助行星振动。而若问这一切的心脏是什么，Ra 给出了本节最重的一句：<b class="en">The heart of white magic is the experience of the joy of union with the Creator.</b>（白色魔法的心脏，是那份与造物主合一的喜悦体验。）这喜悦必然辐射进正面行家的整个生命体验，并出于必然导向服务他人——连性魔法，在最谨慎的使用中也因此在高等魔法里有一席之地。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>那总得有规矩吧。我列了六条：特设的场所、召唤魔法人格的信物、专用的服装、特定的时辰、仪式的声音振动复合体、每次的群体目标——它们背后的道理是什么？ <span class="fn">71.18</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 把这份清单比作机械师给乐队调音，然后轻轻放下：<b class="en">You will note these are mechanical details. The art does not lie herein.</b>（你将注意到：这些全是机械细节；艺术不在此处。）六条里最不重要的是一天中的特定时辰——重复带来结构，规律总有帮助，但乐器不是音乐。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>换个带私心的问题：Ra 花那么久寻找我们这个小组，就为了把一的法则传出去——到今天这份材料若出版，过去的亏欠能补齐了吗？ <span class="fn">71.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 说不指望补齐，也不以完整为目标：<b class="en">We may, however, offer our thoughts in the attempt. The attempt is far more important to us than the completeness of the result.</b>（不过，我们仍愿在这场尝试中献上我们的想法；尝试本身之于我们，重于结果的完备。）何况语言的性质摆在那里：被扭曲者无法被完全去扭曲，只能被些许照亮。寻找小组的初衷，本就一半是传达法则，一半是补偿过往天真行为启动的变貌。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>那「寻找」到底是怎么进行的？我想借这个问题看看时间与空间的幻象。 <span class="fn">71.21</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 给了一幅颜料比对图：<b class="en">We of Ra knew the needed elements for communication which had any chance of enduring. We compared our color chip to many individuals and groups over a long span of your time. Your spectrograph matches our sample.</b>（我们 Ra 早知道何种要素才可能让沟通持久；在你们时间的长跨度里，我们把自己的色卡与许多个体、群体比对。你们的光谱图与样本相合。）而这场搜索是在时间/空间中进行的——在那里，实体可被直接看作振动复合体，群体则是复合体之间的和声。至于这份通讯最重要的产物，Ra 确认：是为已觉知自身进化角色的投生者提供部分启蒙的载体——且这是一切人工制品与体验的目标，并非 Ra 或这次接触的专属。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 六 律 · 机 械 与 艺 术</div>
+      <p class="txt">场所、信物、服装、时辰、声音、目标：皆是机械细节；艺术不在乐器上。</p>
+      <p class="cor">白魔法的心脏是与造物主合一的喜悦——它自己会辐射成服务他人。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q24">
+      <button class="q"><span class="mark">问 24</span>机械细节说尽了，艺术仍悬着。那我们照着规矩新执行的驱逐仪式——净化工作场所、屏蔽我们不希望的影响——它究竟有没有效？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在将近一个月之后——1981 年 10 月 14 日，卷三第 72 次集会的开篇。那里等着的不只是一个答案，还有一位不速之客的致意。 <span class="fn">→ 72.2</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 71.0 – 71.23 原文；英文引文逐字摘录，中文释义为自拟。例行问答从简：开篇器皿状况如前、唯生命能略见改善，Ra 叮嘱勿将其耗于身体活动（71.1）；散场前提醒恢复「保留能量储备」的内在程序，并请对附属物对齐保持最严谨（71.22–71.23）——Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-071';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

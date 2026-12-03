@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 50 次集会 · 遗忘的牌局 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>遗忘的牌局</h1>
+    <div class="sub">《一的法则》第 50 次集会 · 1981 年 5 月 6 日 · 卷二终章 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <!-- ============ 节一 ============ -->
+  <section class="chapter">
+    <h2>一 · 南极：体验为什么「找上门」</h2>
+    <p class="arc">承接上集那句「体验经南极被吸引到实体」，发问者要求给出定义。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>「体验通过南极被吸引到实体」——这里的「南极」到底是什么？ <span class="fn">50.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>南极即负极、吸引之极——<b class="en">It pulls unto itself those things magnetized to it.</b>（它将被磁化到它的事物拉向自身。）心/身/灵复合体的体验流入，本质上就是这股南极流入。Ra 自己补了一句：你可以认为这是个简化陈述——简化，但方向正确。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>那「南极」在身体里有具体位置吗，还是纯粹一个比喻？ <span class="fn">50.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>有，但只在一种意义上：红色光芒——根部能量中心——是物理载具最低的中心，对任何体验拥有<b class="en">the first opportunity to react to any experience</b>（最先反应的机会）。南极的物理锚点只在这个意义上认同于根中心：在心与身的每个面向里，根部都被给予最先运作的机会。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>「最先反应的机会」——这机会具体是什么？ <span class="fn">50.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 自问自答：<b class="en">What is this opportunity but survival?</b>（这机会若非生存，又是什么？）生存是回应的根本可能性，是心与身基本功能的共同特征——而这本能是最强烈的。它若不被平衡，就像门卫一直拦着客人：体验数据到了门口，进不来。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>所以把这位「门卫」平衡掉之后，会发生什么？ <span class="fn">50.2 – 50.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>南极停止阻塞体验数据，心和身的更高能量中心才得以利用被吸引来的体验。这也回答了发问者的下一个问题——为什么说体验是「被吸来」的：<b class="en">this is the nature of the phenomenon of experiential catalyst</b>（这正是体验催化剂现象的本质）。你不是偶遇了功课，是你把它磁化来了。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 吸 引</div>
+      <p class="txt">体验不是发生在你身上，而是被吸引到你身上；根中心先接招，平衡它，楼上才开门。</p>
+      <p class="cor">推论：抱怨「为什么总是我」的人，问对了问题的一半。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节二 ============ -->
+  <section class="chapter">
+    <h2>二 · 投生前编程：谁布好了局</h2>
+    <p class="arc">既然体验是被吸引来的，那么——是谁、在何时、设定了吸引的条件？</p>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>说得抽象。能给一个实体如何设定条件、吸引特定催化剂的例子吗？ <span class="fn">50.4 – 50.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>可以——而且 Ra 做了一件全书中少见的事：<b class="en">We paused to scan this instrument's consciousness for permission</b>（先暂停，扫描器皿的意识征求许可），才拿她本人的催化剂作例子。这是一个实例，可外推到一切知晓进化过程的实体。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>她在投生前到底选了什么？ <span class="fn">50.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>她选择了「催化剂极有可能被获得」的方式：渴望<b class="en">expressing love and light without expecting any return</b>（表达爱与光而不期待任何回报），并编程努力完成灵性工作、以同伴情谊安慰自己。为此订下两类协议：与父母手足的协议，提供「付出存有之光辉而不图回报」的情境；与若干实体的协议，提供工作与同志情谊的机会。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>那生活水平、法律关系、社会氛围这些「大事」呢？也在编程之内吗？ <span class="fn">50.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>在，但只是<b class="en">possibility/probability vortices having to do with your societal culture</b>（涉及你们社会文化的可能性/概率漩涡）——换句话说，随机布景。真正被安排明白的只有一件事：这次投生被理解为将在收割时期发生的一次投生。布景随机，课程不随机。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>这套说法只适用于她这样的少数人吗？ <span class="fn">50.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>恰恰相反——这些既定条件适用于你们数百万的人：那些知晓进化、极度渴望获得爱之心与理解之光芒的实体。组织公式只有一条：<b class="en">they have to do with other-selves, not with events. They have to do with giving, not receiving</b>（课程与其他自我有关，而非与事件有关；与给予有关，而非接收）。因为爱的课程对正面与负面都是这个性质。至于课程更随机的人，也有从不停止警惕的守护者照看着——没有任何实体得不到帮助。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>等等——负面实体也上「爱的课」？分享爱难道不会耗尽负面极性吗？ <span class="fn">50.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 不能以已知存有为例（那会构成侵犯），只能泛泛而谈：负面存有同样感到自己找到了赋予存在意义的力量，与正面极化的感受一模一样；然后他把这份理解给出去——方式是形成精英与门徒，<b class="en">teaching the need and rightness of the enslavement of other-selves for their own good</b>（教导奴役其他自我是为了他们自身好处的必要性和正确性）。把奴役包装成馈赠，这就是负面版的「分享爱」。同一条公式，两份答卷。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 编 程</div>
+      <p class="txt">课程关乎其他自我而非事件，关乎给予而非接收——正面如此，负面亦如此；区别只在爱的朝向。</p>
+      <p class="cor">推论：判断极性，别看给没给，看朝向谁。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节三 ============ -->
+  <section class="chapter">
+    <h2>三 · 遗忘的牌局：为什么非要失忆</h2>
+    <p class="arc">投生前什么都安排好了——那为什么还必须忘掉这一切，进肉身里重新摸索？</p>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>既然投生之间已知道自己想做什么，为什么必须投生、失去有意识的记忆，再以「希望如此」的方式去行动？ <span class="fn">50.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 请你想象一个看得见所有扑克手牌的人：赌博成了儿戏，因为没有风险——<b class="en">the hand will be played correctly but with no interest</b>（牌会被正确打出，但没有兴趣）。这对应着时间/空间、真实颜色的绿色密度：那里所有人的牌摊开在眼前，思想、感受、困扰尽收眼底；<b class="en">There is no deception and no desire for deception.</b>（没有欺骗，也没有欺骗的欲望。）和谐中能成就许多事——但心/身/灵从中获得的极性很少。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>那把镜头拉回这一生——牌局长什么样？ <span class="fn">50.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这是你所能想象的<b class="en">the longest poker game you can imagine: a lifetime</b>（最长的扑克游戏：一生）：牌是爱、厌恶、限制、不快、快乐，被发下、再发下、不断地再发下。这一生你只能<b>开始</b>——Ra 特意强调这个词——认识自己的牌、找到内在的爱、平衡你的快乐与限制。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>连自己的牌都记不住，怎么打？对手牌总得有点线索吧？ <span class="fn">50.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>只有一条：<b class="en">your only indication of other-selves' cards is to look into the eyes</b>（你对其他自我手牌的唯一提示，就是看向他们的眼睛）。你记不住自己的牌、他们的牌，甚至可能连游戏规则都记不住——这不是事故，是配置。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>那这局牌到底怎么赢？ <span class="fn">50.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>反直觉地：<b class="en">This game can only be won by those who lose their cards in the melting influence of love</b>（这个游戏只能被那些在爱的融化影响中失去自己手牌的人赢得）。把快乐、限制、所有一切面朝上摊在桌上，内心宣告：「所有你们这些玩家，每一个其他自我，无论你们的手牌是什么，我爱你们。」赢法即输牌。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>所以这场游戏的规则到底是什么？ <span class="fn">50.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>五步：<b class="en">to know, to accept, to forgive, to balance, and to open the self in love</b>（去知晓，去接纳，去原谅，去平衡，并在爱中敞开自我）。而没有遗忘，这一切无法完成——因为在心/身/灵存有总体的生命中，它不会具有任何分量。看得见的牌，打了也不算数。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 遗 忘</div>
+      <p class="txt">看得见的牌没有分量；唯有遗忘，让「在未知中仍选择爱」成为真功课。</p>
+      <p class="cor">彩蛋：失忆不是 bug，是 feature。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节四 ============ -->
+  <section class="chapter">
+    <h2>四 · 行家：在意识里做工</h2>
+    <p class="arc">遗忘解释了普通人的极化；那么已经越过门槛的行家，靠什么继续做工？</p>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>靠「在脑中保持视觉图像」，行家怎能不出外部行动、就在意识中极化？ <span class="fn">50.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>因为行家的目标本来就更大：超越标志可收割性的绿光，不只是接入智能能量作为收割准备，而是<b class="en">tapping into both intelligent energy and intelligent infinity</b>（同时接入智能能量与智能无限），以转化行星的收割能力与意识本身。这种工作的方式在于内在。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>内在的钥匙是什么？ <span class="fn">50.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">The key is first, silence, and secondly, singleness of thought.</b>（关键是第一，静默，第二，思想的单一性。）一个视觉化能以内眼稳定保持数分钟，就是单一性增长的信号。同一能力，正面行家用于集体仪式视觉化以提升正面能量，负面行家用于增加个人力量——剑不分正邪，握剑的手分。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>保持住图像数分钟之后呢？行家具体做了什么去影响行星意识？ <span class="fn">50.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>正面行家从内在触及智能无限时，达成最强大的连接：整个心/身/灵复合体这个微宇宙与宏观宇宙的连接。这连接使时间/空间中的绿光真实颜色得以在你们的空间/时间显现——<b class="en">In green ray, thoughts are beings.</b>（在绿色光芒中，思想即是存有。）在你们的幻象中，这通常并非如此。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>「思想即是存有」之后，这股能量去了哪里？ <span class="fn">50.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>行家成为<b class="en">living channels for love and light</b>（爱与光的活管道），把光辉直接传导到行星能量节点的网络中。而仪式总以同一种方式收尾：以赞美和感恩将此能量接地，释放给行星整体。功率再大，结尾都是感恩。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 行 家</div>
+      <p class="txt">先静默，后单一；从内在触及智能无限者，思想即成存有，自身即成管道。</p>
+      <p class="cor">推论：仪式可以不辉煌，但不能不以感恩收尾。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节五 ============ -->
+  <section class="chapter">
+    <h2>五 · 头部能量：把感觉一一归位</h2>
+    <p class="arc">从行星级的行家工作，落回每个冥想者头顶上那些具体的酥麻感。</p>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>有人头戴金字塔形金属丝、密集冥想几天就能隔空弯金属——他们在做有价值的事吗？ <span class="fn">50.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 的答复全文如下：<b class="en">No. Please ask one more full query at this working.</b>（不。请在这次工作中再问一个完整的问题。）发问者铺陈了约六十字的问题，换回一个 No——本集最短的一答，也是唯一一次拒答。有些线，Ra 不陪你走。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>那金字塔形状、左右脑与能量聚焦，到底有没有关系？ <span class="fn">50.11 – 50.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>有一点，但不多：金字塔只是聚焦能量流入的形状之一，供能觉察这些流入的实体使用；物理大脑的形状作为聚焦形状并不重要。Ra 的建议干脆利落：<b class="en">Forgetting the pyramid will be of aid to you in the study of these experiences.</b>（忘记金字塔将对你们研究这些体验有所帮助。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>忘掉金字塔之后，冥想中头部各处的感觉该怎么理解？ <span class="fn">50.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>归位原则只有一条：<b class="en">The instreamings of energy are felt by the energy centers which need, and are prepared for, activation.</b>（能量的流入被需要并准备好激活的能量中心所感知。）头顶感到刺激，是紫罗兰光芒；前额双眉之间感到，是靛蓝光芒——位置即答案，以此类推。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>那刺痛感和视觉图像呢？也是激活吗？ <span class="fn">50.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>是激活遇阻的信号：正被激活的中心有<b class="en">some blockage in the energy center being activated</b>（某种阻塞），电性身体便把能量摊开，效果弥散。顺带两条边界：并非真诚请求、但灵性防御训练不足者，仍可能感到；而连潜意识都不愿经历改变的人，凭对变化的防御与武装，将一无所感。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>同时感到两种感觉——比如发问者当场报告的那样——正常吗？ <span class="fn">50.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>对行家而言，最正常的恰是这双配置：靛蓝刺激激活「通向疗愈、魔法工作、祈祷专注和存有之光辉的伟大门户」，紫罗兰刺激则是从造物主到造物主的灵性给予和获取。Ra 的评语只有一句：<b class="en">This is a desirable configuration.</b>（这是一种可取的配置。）</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 归 位</div>
+      <p class="txt">能量在它被需要的地方被感知——位置说明中心，刺痛说明阻塞，无感说明门还没敲。</p>
+      <p class="cor">彩蛋：先忘记金字塔，再谈能量。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q24">
+      <button class="q"><span class="mark">问 24</span>这一集讲透了「如何成为可收割者」——根中心的平衡、遗忘中的极化、行家的管道。那么当收割真正发生的那一刻：它是自动完成的，还是有谁在一旁看着？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它原封不动地等在七天之后——1981 年 5 月 13 日，卷三第一次集会的开篇第一问。 <span class="fn">→ 51.1</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 50.1 – 50.14 原文；英文引文逐字摘录，中文为自拟。器皿例行问答（50.1、50.14）按惯例从简——颈部支撑已注意，Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-050';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 69 次集会 · 谁能被带走 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>谁能被带走</h1>
+    <div class="sub">《一的法则》第 69 次集会 · 1981 年 8 月 29 日 · 卷三 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <section class="chapter">
+    <h2>一 · 出神的边界：危险不在名字</h2>
+    <p class="arc">上一集结在器皿的身体能量上，一个没来得及问的问题跟到了今天——它问的正是每个读者此刻的担心：出神的时候，人到底有多不设防？</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>上次集会没来得及问，只好现在接着问——出神状态，是不是一个正面的心/身/灵复合体可能被负面精通者引诱到负面时间/空间的唯一处境？ <span class="fn">69.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 开口先纠正前提：<b class="en">This is a misperceived concept. The mind/body/spirit complex which freely leaves the third-density physical complex is vulnerable when the appropriate protection is not at hand.</b>（这是一个被误解的概念：凡是自由离开第三密度物理复合体的心/身/灵复合体，只有在适当保护不在手边时，才是脆弱的。）换句话说，危险不挂在「出神」这个名字上，而挂在「自愿离体又没有适当保护」这个处境上。对多数出神者来说，真正的危险反而平凡：身体被触碰、或灵外质的召回手段被损坏，都会把离体的自己拽回去。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>那把边界推开些——死亡、意外这些更彻底的离体，保护性的朋友们也都在场吗？ <span class="fn">69.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 确认，说得干脆：<b class="en">I am Ra. This is correct.</b>（我是 Ra。这是正确的。）死亡这类出体体验里，同伴、指导灵与自我的各个部分都会提供大量保护；唯独这一场出神的工作是异常。不是朋友缺席——是来的客人不一样。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>客人不一样？为什么偏偏这项工作会招来不一样的注意力？ <span class="fn">69.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这个器皿与其他实体一样，有指导灵与天使临在，也有老师和朋友；独特的是这份工作的意图——以同伴所能达到的最高接近纯粹的尝试去服务他人。<b class="en">This has alerted a much more determined friend of negative polarity which is interested in removing this particular opportunity.</b>（这份工作惊动了一位坚决得多的负面极性朋友，它有兴趣移除这个特定的机会。）Ra 顺势交代了两句家底：器皿与支援小组是寻找了很久才找到的，若机会终结，再次寻得这种配置的概率漩涡微小——所以他们格外感激这群人的牺牲。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 名 字</div>
+      <p class="txt">危险从不附着在「出神」这个词上，只附着在「为服务他人而自愿离体」这件事上。</p>
+      <p class="cor">怕错了地方的人，守的也是错的门。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>二 · 死亡与昏迷：其他出口都锁着</h2>
+    <p class="arc">既然只有自愿的服务性离体才招险，那么最彻底的离体——死亡——岂不该是最危险的时刻？发问者把边界推到另外三个出口。</p>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>那么自然死亡、意外、甚至自杀——所有这些死，都造就同样的死后处境、都还有朋友们的保护吗？ <span class="fn">69.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先把问题替他复述准确——无论死因为何，负面朋友们都无法移走死者——然后确认：大体正确。机制在于觉察：<b class="en">the entity without the attachment to the space/time physical complex is far more aware and without the gullibility which is somewhat the hallmark of those who love wholeheartedly.</b>（因为不再依附空间/时间物理复合体的实体，觉察要敏锐得多，也没有全心全意去爱的人所常有的那种轻信。）全心全意爱着的人活在身体里时容易轻信；一旦脱离身体，这份轻信就没了着力点。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>「大体正确」？那三种死法之间还有分别吗？ <span class="fn">69.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>有，而且差别不小。自然死无疑最和谐；被谋杀者一片混乱，需要一些时间/空间来找回方向；自杀的账单最长——<b class="en">the death by suicide causing the necessity for much healing work and, shall we say, the making of a dedication to the third density for the renewed opportunity of learning the lessons set by the higher self.</b>（而自杀致死，则需要大量的疗愈工作，并且——容我们说——重新向第三密度做出奉献，以换取再次学习高我所设课程的机会。）也就是说，死后的清理成本，取决于离开时携带了多少混乱。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>那事故昏迷、医疗麻醉、药物呢？意识不在家的时候，门锁了吗？ <span class="fn">69.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>锁得很稳——只要实体不是在以「这一场工作」的方式离体服务，负面导向的实体根本无法移走任何人。危险特征 Ra 只认一条：<b class="en">is the willing of the mind/body/spirit complex outward from the physical complex of third density for the purpose of service to others.</b>（那危险的特征，是心/身/灵复合体为了服务他人的目的，从第三密度的物理复合体中被意愿出去。）除此之外的任何情形，这条规则都不生效。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 门 缝</div>
+      <p class="txt">唯一被负面盯上的离体，是为服务他人而意愿出去的那一种；昏迷与死亡都不是门缝。</p>
+      <p class="cor">轻信是爱者的徽章，也只在身体里才成了破绽。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>三 · 第一变貌管谁：一次漂亮的误判</h2>
+    <p class="arc">边界划完了，问题收紧到机制上：引诱要成立，必须经过自由意志。发问者伸手去拿手边最顺手的工具——第一变貌的平衡作用。</p>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>我猜这是第一变貌下的平衡作用——离体服务给负面一方创造了平衡的机会，于是魔法上可能被另一极性侵入？ <span class="fn">69.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 这次没接招，先请他把问题讲清楚——这是本集 Ra 少见的「没听懂」：<b class="en">Your query is somewhat opaque. Please restate for specificity.</b>（你的问题有些模糊，请重新陈述，说得具体些。）猜测要猜得准，先得说得清。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>那我重说一遍：既然心/身/灵被意愿出身体是为履行服务他人的职责，这个处境就在第一变貌下为负面服务创造了平衡机会——这样想有任何正确之处吗？ <span class="fn">69.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 只回了一个字：不。器皿的自由意志确实是猎户集团所得机会的必要部分，但<b class="en">The free will of the instrument is, indeed, a necessary part of the opportunity afforded the Orion group. However, this free will and the First Distortion applies only to the instrument.</b>（器皿的自由意志，确实是猎户集团所得机会的一个必要部分；然而，这份自由意志与第一变貌，只适用于器皿本身。）第一变貌约束的是器皿这一侧，它从不给对面授权。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>那猎户集团凭什么得手？他们的操作守则是什么？ <span class="fn">69.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>守则只有一行：<b class="en">The entire hope of the Orion group is to infringe upon free will without losing polarity.</b>（猎户集团的全部希望，是在不失去自身极性的前提下侵犯自由意志。）所以如果由一位有智慧的实体出面，它会表现得很聪明——骗，而不是抢。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>理论闭环了。那实际发生过吗——真有流浪者被这样侵犯、被放进负面时间/空间？ <span class="fn">69.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>发生过。<b class="en">There has been only one. We cannot, due to the Law of Confusion, discuss the entity.</b>（此类事件只有一例；出于困惑法则，我们不能谈论那位实体。）整个主周期里来到这颗行星的流浪者，被如此错置的只有一位——困惑法则在这里，先护住了当事人。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 边 界</div>
+      <p class="txt">第一变貌护住的是离体服务的一方；负面想赢，只能骗，不能抢。</p>
+      <p class="cor">对面那份装备清单里，最贵的一项叫「聪明」。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>四 · 归途与意外：学制没有年限</h2>
+    <p class="arc">那位仅有的被错置者，把理论压成了一个人的命运。回到上一节就埋下的问题：既然错置必须经过本人的自由意志，他的归途为什么不能原路退回？</p>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>为什么回归之路不能简单地移回同等价值的正面时间/空间？ <span class="fn">69.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>回程绕两件事。第一件是高我的不情愿——它不愿进入负面空间/时间，光这一条就占去路径长度的很大部分。第二件是学分：<b class="en">Secondly, when a positively oriented entity incarnates in a thoroughly negative environment it must needs learn/teach the lessons of the love of self thus becoming one with its other-selves.</b>（其次，正面导向的实体一旦投生到彻底负面的环境中，就必须学习并教导自我之爱的课程，从而与那些其他自我合而为一。）合一之后，实体才能选择释放势差、改变极性。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>那这个学制到底多长？ <span class="fn">69.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>没有固定年限。途中实体可能丢失大量正面导向，<b class="en">the choice of reversing polarities may be delayed until the mid-sixth density.</b>（逆转极性的选择，可能被推迟到第六密度的中期。）按你们的度量方式这非常耗时——但 Ra 补了一句：最终结果是好的。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>先坠入全然的黑暗，再由高我放进负面空间/时间、与负面极化的其他自我同处——这学习过程岂不极其创伤？ <span class="fn">69.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 拒绝「创伤」这个词的戏剧性，换了一张学籍单：<b class="en">the positively polarized individual makes a poor student of the love of self and thus spends much more time, if you will, than those native to that pattern of vibrations.</b>（正面极化的个体是自我之爱的拙劣学生，因此——如果你愿意这么说——要比原生于那种振动模式的居民，多花多得多的时间。）难的不是黑暗本身，而是让一个正面的人去修「爱自我」这门陌生的课。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>等一下——这种错置，必定以某种方式是他自己自由意志的功能？被引诱的人明明不明白自己在做什么。 <span class="fn">69.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 的确认毫不犹豫：<b class="en">This is absolutely correct.</b>（这是绝对正确的。）门确实只能从里面开。可这恰恰是困惑的起点——既然他并不情愿，自由意志又是怎么被绕过去的？</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>那就讲讲哲学原理：造物主的两个部分同等价值、极性相反，第一变貌凭什么允许引诱发生？ <span class="fn">69.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 给了两个要点。第一点是路线图：一个实体拿到标记不清、事实上错误的地图，只想到达目的地，却被错误的权威迷惑、又不熟悉地界，于是彻底迷路。自由意志从不担保计算无误——<b class="en">Although there are no mistakes, there are surprises.</b>（虽然没有错误，却有意外——自由意志并不担保计算永远不出差错。）这在生命体验的方方面面都成立。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>第二点呢？一个在地球、一个在负面时空，两边又凭什么接得上头？ <span class="fn">69.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>魔法充能——Ra 自己也嫌这个词被误解得厉害，改口叫形而上力量：<b class="en">Those who do work of power are available for communication to and from entities of roughly similar power.</b>（从事力量工作的人，可以与力量大致相当的实体进行双向通讯。）盘点双方：猎户实体没有这个群体的原生力量，却相当训练有素；而这群体——<b class="en">Each is working in consciousness, but the group has not begun a work as a group.</b>（每个人都在意识中各自工作，但这个群体尚未作为一个群体开始工作。）个体工作相互援助，但合奏还没开始。此答之后，录音里留了 48 秒的停顿。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 意 外</div>
+      <p class="txt">自由意志不担保计算无误；拿着错误路线图上路的人，走的仍是自己的路。</p>
+      <p class="cor">在 Ra 的账本上，「创伤」被改记为「学得慢」。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>五 · 三道保险与不可说：回到周日的夜晚</h2>
+    <p class="arc">形而上的盘点做完了，忧虑却是眼前的、写进日程表的：器皿每个周日晚上还要为联邦其他成员通灵——她会不会在无人守护的集会里滑进出神？</p>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>除了像今天这样受保护的工作之外，有没有办法让她在别的通灵里根本进不了出神？ <span class="fn">69.18</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 给了三道保险：<b class="en">There are three. Firstly, the instrument must needs improve the disciplined subconscious taboo against requesting Ra.</b>（有三道保险。第一，器皿必须加强那条训练有素的潜意识禁忌——不去请求 Ra。）第一道是每日功课：有意识地、认真地强化这条禁忌；第二道，暂时不再把器皿开放给问答；第三道最朴素——握住手。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>就靠握着手？这么朴素的动作，真拦得住出神？ <span class="fn">69.19</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>它拦的是那些必先于出神的冥想层次。而且万一——看似不太可能——实体仍能离体，<b class="en">the auric infringement and tactile pressure would cause the mind/body/spirit complex to refrain from leaving.</b>（光环上的侵犯与触觉的压力，会促使心/身/灵复合体打消离开的念头。）触觉是最古老的锚。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>说到练习——小组一直借《埃斯梅拉达·斯威特沃特》那本书推演：特罗斯特里克囚走太空女孩的手法，和埃斯梅拉达设计的取回仪式，这两个设计有错吗？ <span class="fn">69.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 说没有错误，只补一条提醒，还顺手纠正了一个误会——发问者以为说的是反派特罗斯特里克，Ra 指的是埃斯梅拉达：<b class="en">We only remind each that this particular character imaged forth by you was an experienced adept.</b>（我们只提醒各位：你们所想象出来的这位角色，是一位经验丰富的精通者。）想象出来的行家，也是按行家的规格被检视的。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>那最后一问：小组为自己特定用途设计的仪式，比得上金色黎明会这些老牌魔法团体传承的仪式吗？ <span class="fn">69.22</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 说无法就这个问题精确作答，只给了一份欣慰：<b class="en">we may note some gratification that the questioner has penetrated some of the gist of a formidable system of service and discipline.</b>（我们可以指出一份欣慰：发问者已经穿透了那套强大的服务与纪律体系的若干要点。）至于方法论本身——不能谈，谈了就是极大的侵犯；能确认的只有群体努力的已知部分。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 不 可 说</div>
+      <p class="txt">仪式没有专利，纪律没有捷径；方法论一旦出口，侵犯随之而来。</p>
+      <p class="cor">这一集最实用的法器，是一只握住的手。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>回到那位被错置的流浪者：他的归途第一程，绕着高我的不情愿。那么——高我为什么如此不情愿进入负面时间/空间，不情愿到宁可让心/身/灵先在负面空间/时间投生，也要等他自己找到回去的路？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它原封不动地等在十一天之后——1981 年 9 月 9 日，第 70 次集会的开篇追问。 <span class="fn">→ 70.6</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 69.3–69.22 原文；英文引文逐字摘录，中文释义自拟。器皿例行问答（69.0–69.2）按惯例从简——Ra 只请小组下次工作前把器皿天线般的头发梳理整齐；她身体能量已耗尽，靠转移来的能量支撑本次工作。Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-069';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

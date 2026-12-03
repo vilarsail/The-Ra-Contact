@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 37 次集会 · 未来的礼物 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>未来的礼物</h1>
+    <div class="sub">《一的法则》第 37 次集会 · 1981 年 3 月 12 日 · 卷二（第 27–50 次） —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <!-- ============ 节一 ============ -->
+  <section class="chapter">
+    <h2>一 · 两个字的开场：为什么是这组人</h2>
+    <p class="arc">开场不谈宇宙，谈账本——第一本书的出版努力刚落地，先问 Ra 知不知道结果。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>Ra，你熟悉我们今天为出版第一本书所做的努力的结果吗？ <span class="fn">37.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>问得像寒暄，其实是探底：书刚送出去，先看看 Ra 的「知情范围」有多大。答得干脆：<b class="en">This is correct.</b>（确是如此。）这场出版努力 Ra 一路看着——而这一问真正要引出的，是下一个更难的问题：书印出来了，怎么送进想读的人手里？</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>那能不能评论一下——把《一的法则》送到那些需要又想要它的人手上，会有多难？ <span class="fn">37.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>发问者已经预感到难度：流浪者想要这些信息，可眼下的发行系统不认这种书，恐怕得靠「附加材料」另想办法才能送到位。Ra 只回了一句：<b class="en">It is possible.</b>（这有可能。）——可能评论，不等于现在评论；两个字先吊着，看你有多想知道。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>好——那就评论吧？ <span class="fn">37.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">I am Ra. We shall.</b>（我是 Ra。我们会说的。）真正的回答这才开始，而起点出乎意料：先讲「为什么偏偏是你们这组人」，发行的事反倒排在后面。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>为什么是我们？我们到底「牺牲」了什么？ <span class="fn">37.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>选择这组人来服务他人，性质是「强烈的」——每个人都为没有有形结果的事付出了许多。牺牲的排序却出乎直觉：<b class="en">knowing that the material sacrifices are the least; the intensive commitment to blending into an harmonious group at the apex of sacrifice</b>（要知道物质上的牺牲是最小的；最重的，是在牺牲的顶点上仍全力融入一个和谐的团体）。正是在这些条件下，Ra 发现并观察到了这组人的振动——「它不会经常被看到」。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>那为了发行上的方便，你们会让步吗？还有——我们怎么做，你们才算满意？ <span class="fn">37.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不让步：<b class="en">We do not wish to puff up the pride, but we shall not chaffer with the circumstances necessary for our particular contact.</b>（我们无意助长骄傲，但这次特定接触所必需的条件，我们不会拿去讨价还价。）至于传输怎么用，完全由你们自行决定——Ra 只建议让自然的直觉流动，把「担忧」这种变貌降到最小。而「满意」连问题都不成立：<b class="en">Whatever efforts you make cannot disappoint us, for that number already exceeds one.</b>（无论你们做出何种努力都不会令我们失望，因为那个数字早已超过一。）能帮到一个就已满足，何况早已超过。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 接 触</div>
+      <p class="txt">接触靠振动选中，不靠条件交换——接触所必需的条件，绝不讨价还价。</p>
+      <p class="cor">推论：「物质牺牲是最小的」反过来读——真正的入场券，是在最难的时候仍愿意和彼此合拍。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节二 ============ -->
+  <section class="chapter">
+    <h2>二 · 纯度公式：琐碎问题的代价</h2>
+    <p class="arc">接触的条件既然不容交换，那个埋了两集的顾虑必须摆上台面：怕琐碎问题拉低接触，可传播又逼着人夹带低价值内容——两头都是真话，怎么办？</p>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>说实话，我一直不敢问某些问题——怕它们不重要、太具体，会降低接触品质。可要把心智、身体、灵性进化的信息送出去，我们社会的分发系统又似乎逼着人混进低价值的内容。这个死结，你怎么看？ <span class="fn">37.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先替他的自我判断盖章：「相当精确地正确」。然后给出公式：<b class="en">the level and purity of this contact is dependent upon the level and purity of information sought</b>（这场接触的层次与纯度，系于所寻求信息的层次与纯度）。因此，持续从这个特定来源请求具体信息，对目标的实质有害——死结没有豁免，但至少有了清晰的形状。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>你们连我收到的批评信都知道？——有人嫌我们的语言构造太晦涩。 <span class="fn">37.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>知道。Ra 扫描发问者的心智时，看到了关于打字稿文风的批评。而晦涩自有其来处：<b class="en">even the most specifically answered question would be worded by our group in such a way as to maximize the accuracy of the nuances of the answer</b>（即使是被最具体回答的问题，我们的团体也会把措辞调成让答案细微差别的准确性达到最大的样子）。措辞服务于准确，就天然撞不上「简单明晰的白话」。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>那你们能说的，到这里为止了？ <span class="fn">37.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>「我们只能说这么多了。」剩下的部分属于决定——<b class="en">What you wish to do is completely your decision, and we remain at your service in whatever way we may without breaking the Way of Confusion.</b>（想做什么，完全由你们自己决定；我们在不打破混淆法则的前提下，继续以一切可能的方式为你们效力。）观察给完，边界画下：决定权不外借。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 混 惑</div>
+      <p class="txt">Ra 只交观察，不交决定；服务延伸到混淆法则面前为止。</p>
+      <p class="cor">推论：想让答案变简单，先让问题变重要——纯度公式从两头都管用。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节三 ============ -->
+  <section class="chapter">
+    <h2>三 · 宇宙玩笑：拿 UFO 当门</h2>
+    <p class="arc">死结没有豁免，只能自己绕。发问者当场立誓，并掏出他的方案——拿 UFO 当门。</p>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>那我自己绕。第一方案：按星际联邦当年拿 UFO 做宣传的原意，以 UFO 为入口写一本书——行不行？ <span class="fn">37.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>计划是完整的：借 UFO 现象讲清这个星球上发生过的进化、以及联邦如何参与其中，书中在多处原样嵌入 Ra 材料，用来扩充与澄清书中的论点。开口先立誓：<b class="en">I personally will not cease while still incarnate to attempt to disseminate this.</b>（就我个人而言，只要还在肉身之中，我就不会停止传播它的努力。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>为什么不能干脆把录音稿直接印出来出版？ <span class="fn">37.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>因为发行。直接印录音稿做得到，却「无法很好地传播」——分发渠道不认这样的书。所以才需要一本讲 UFO 的通书做外壳，把《一的法则》的材料嵌进去，让想读的人找得到门。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>那第二方案——写一本 UFO 通书、纳入 Ra 材料——请你们评论。 <span class="fn">37.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 顺势送出一个玩笑：<b class="en">We hope that your Ra plans materialize. This is a cosmic joke.</b>（我们希望你们的「Ra 计划」能够实现。这是一个宇宙级的玩笑。）——一群 Ra 郑重祝福「Ra 计划」成真；发问者先前正索要幽默的范例，Ra 说这是一个相当合适的插入接点。玩笑之后仍是嘱咐：<b class="en">Continue with your intentions to the best of your natures and abilities. What more can be done, my friends?</b>（按你们本性与能力的最佳状态继续吧。除此之外，还能做什么呢，我的朋友们？）</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 玩 笑</div>
+      <p class="txt">幽默可以插进最严肃的接点，但嘱咐始终只有一句：以本性与能力的最佳状态继续。</p>
+      <p class="cor">推论：materialize 一语双关——实现，也是 UFO 老话里说的「显形」。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节四 ============ -->
+  <section class="chapter">
+    <h2>四 · 未来的礼物：高我从哪里来</h2>
+    <p class="arc">既然如此，我们继续上次集会的问题——话题从出版回到高我：每个第三密度实体，在第六密度都有一个高我。那么这个「未来的自己」，又是从哪里来的？</p>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>高我自己的成长史呢？它也是从第一密度一步步爬上来的吗？它上面还有没有更高级的「高我」？ <span class="fn">37.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 说要「简化这个概念」，一句话改写了问题的坐标：高我不是又一个从第一密度往上爬的学习者，而是一份礼物——<b class="en">The higher self is a manifestation given to the late sixth-density mind/body/spirit complex as a gift from its future selfness.</b>（高我是一份显化，作为礼物，由其未来自我性赠予晚期第六密度的心/身/灵复合体。）赠予者不在「更上面」，在「更后面」——时间才是方向。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>礼物是谁送的？什么时候送的？ <span class="fn">37.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>第七密度中期。在转身走向造物主之全部、获得灵性质量之前的最后一个动作，就是把它交出去：<b class="en">The mid-seventh density’s last action before turning towards the allness of the Creator and gaining spiritual mass is to give this resource to the sixth-density self, moving, as you measure time, in the stream of time.</b>（第七密度中期在转身走向造物主之全部、获取灵性质量之前的最后一个行动，就是把这份资源交给第六密度自我——以你们衡量时间的方式，在时间之流中移动。）一个存有转身走向全体之前，回头把资源递给时间下游的自己。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>那这第六密度自我，岂不是拿着两份资源干活？——它自己一生的经验，加上这份礼物？ <span class="fn">37.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>正是，而且 Ra 把它说成荣誉/职责：一手用它全部生命经验库——所体验过的思想与行动的记忆；一手用那被留下的心/身/灵复合体全体——一种无限复杂的思想形态。礼物不是纪念品，是拿来干活的第二资源。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>慢着——现在的我、高我、全体……到底哪一个才是「我」？ <span class="fn">37.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 给出收束的图景：<b class="en">In this way you may see your self, your higher self or oversoul, and your mind/body/spirit complex totality as three points in a circle. The only distinction is that of your time/space continuum. All are the same being.</b>（这样，你可以把你的自我、你的高我或超灵、你的心/身/灵复合体全体看作一个圆上的三个点。唯一的区别只在于你们的时间/空间连续体。它们全是同一个存有。）高我不是导师，是未来的你寄回给现在的你的一封信。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 同 一</div>
+      <p class="txt">圆上三点，同一存有——你、高我、全体，只隔着时间，不隔着存在。</p>
+      <p class="cor">推论：「高我上面还有没有更高」之问就此消解——礼物只有一份，因为送的人只有一个。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节五 ============ -->
+  <section class="chapter">
+    <h2>五 · 从我到我们：平方与最后一问</h2>
+    <p class="arc">同一律先落在「我」上。那么「我们」呢——当许多存有合成一个整体，这个圆还成立吗？</p>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>那总体呢？是每个实体独享一个，还是一群实体共用一个？ <span class="fn">37.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>都成立，前提是「适当的时间/空间条件」：<b class="en">Both of these statements are correct, given the appropriate time/space conditions.</b>（在适当的时间/空间条件下，两种说法都成立。）每个实体有其全体；而当一个行星实体成为社会记忆复合体时，这个联合体也拥有它的超灵与社会记忆复合体全体，作为资源。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>那把成员们的超灵加起来，就是复合体的超灵了？ <span class="fn">37.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不是加法：<b class="en">the oversoul of a social memory complex is not the sum of the oversouls of its member entities but operates upon the way of what we have called squares and what we grasp you prefer to call doubling.</b>（社会记忆复合体的超灵并非其成员实体超灵之和，而是按我们称为平方、据我们理解你们更愿意叫作倍增的方式运作。）灵性上，整体恒大于部分之和：一加一不等于二，更接近四。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>谢谢——这段数学正困扰着我，现在解了。那「灵性质量」可以定义一下吗？ <span class="fn">37.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先立界碑：<b class="en">This will be the last full question of this session.</b>（这将是本次集会最后一个完整的问题。）然后才给定义：<b class="en">Spiritual mass is that which begins to attract the out-moving and ongoing vibratory oscillations of beingness into the gravity, speaking in a spiritual sense, well of the Great Central Sun, core, or Creator of the infinite universes.</b>（灵性质量，是那开始把存在性向外行进、持续不断的振动振荡，吸引进——以灵性意义而言——伟大中央太阳、核心、或无限宇宙造物主之重力井里的东西。）上一问里「转身走向全体之前最后获得的」东西，此刻有了名字：让存在回流的引力。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>不想让器皿累着——今天还有什么可以让它更舒适、或改善接触的吗？ <span class="fn">37.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>只剩收束。<b class="en">All is well.</b>（一切都好。）Ra 在太一无限造物主的爱与光中离去，留下的最后一句话是：<b class="en">Go forth, then, rejoicing in the power and the peace of the One Infinite Creator.</b>（那么，向前去吧，在太一无限造物主的力量与平安中欢欣。）Adonai——问答的线，最终画在器皿的体力上。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 倍 增</div>
+      <p class="txt">灵性的算术不是加法：社会的超灵按平方运作，整体恒大于部分之和。</p>
+      <p class="cor">推论：而本集的最后一问不在数学里，在器皿的体力里——接触也要用人的限度来计。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>这场接触全押在一个人身上——她要是撑不住了呢？我们中间，有没有人能换上去，替她坐那个位置？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在一天之后——1981 年 3 月 13 日，第 38 次集会的开篇第一问。 <span class="fn">→ 38.1</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 37.0 – 37.9 原文；英文引文逐字摘录，中文为自拟。器皿例行问答（37.9）按惯例从简——一切安好，Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-037';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

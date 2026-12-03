@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 20 次集会 · 园丁与石像 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>园丁与石像</h1>
+    <div class="sub">《一的法则》第 20 次集会 · 1981 年 2 月 9 日 · 卷一（第 1–26 次）—— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <section class="chapter">
+    <h2>一 · 补考：没赶上收割的，重新排队</h2>
+    <p class="arc">本集沿演化史的主线往回退一步：七万五千年前收割时没赶上的二密度实体，后来去了哪里？</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>七万五千年前那场收割，总有些二密度实体没考上——他们后来怎么样了？ <span class="fn">20.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>没考上不等于出局。<b class="en">The second density is able to repeat, during third density, a portion of its cycle.</b>（第二密度能够在第三密度期间，重演其周期的一部分。）换句话说，第三密度的七万五千年同时是二密度的补考场——没赶上收割的，就在这段时间里再修一轮。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>这轮补考真有人考上吗？过去七万五千年里，留在二密度的有没有陆续升上来？ <span class="fn">20.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>有，而且越来越多。Ra 只给了一句话：<b class="en">This has been increasingly true.</b>（这已越来越成为事实。）留在二密度的实体陆续毕业进入第三密度，趋势还在加强。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>说具体的——最近最典型的毕业通道是什么？总得给个看得见的例子吧？ <span class="fn">20.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>就在你身边：这条通道叫宠物。<b class="en">Perhaps the most common occurrence of second-density graduation during third-density cycle is the so-called pet: the animal which is exposed to the individualizing influences of the bond between animal and third-density entity.</b>（第三密度周期中，二密度毕业最常见的情况，或许就是所谓的宠物：一只暴露于动物与第三密度实体之间纽带之个体化影响中的动物。）纽带让它的潜能陡升，肉身终止时，它的心/身复合体不再退回物种的未分化意识——个体化已经完成。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>毕业之后呢？它以什么身份、带什么装备重新入场？ <span class="fn">20.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>以最少的装备入学。<b class="en">As a second-density entity returns as third-density for the beginning of this process of learning, the entity is equipped with the lowest, if you will so call these vibrational distortions, forms of third-density consciousness; that is, equipped with self-consciousness.</b>（当一个二密度实体作为三密度实体返回、开始这个学习过程时，它被装备了最低档的——若你愿这样称呼这些振动变貌——第三密度意识形式；也就是说，装备了自我意识。）Ra 还确认：它就是我们这种形态、刚开始理解第三密度的人类新生（20.5）。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 重 演</div>
+      <p class="txt">二密度能在第三密度里重演自己周期的一部分——落榜不出局，只是等下一班。</p>
+      <p class="cor">最热闹的考场也许是你家的沙发：宠物正借着与你的纽带，做个体化的最后一题。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>二 · 电荷：缺的那一下通电</h2>
+    <p class="arc">新生有了自我意识，可旧载具撑不住新意识——既然拉尔森说一切皆振动，身体是怎么换挡的？换完之后，意识又靠什么发动？</p>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>从二密度到三密度，体毛没了、结构变了——短短一代半，身体凭什么换得这么快？ <span class="fn">20.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>发问者借拉尔森的物理学来猜：既然一切皆是 <b class="en">all is motion, or vibration</b>（一切皆是运动，或振动），那么密度切换时基本振动整体改变，在约一代半的短时间内给出一组新参数，容得下新载具——Ra 确认：正确。所以体毛消失、结构重塑不是渐变，是底层振动换挡后重新交付的载具。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>那拉尔森这套物理本身站得住吗？他是不是白写了？ <span class="fn">20.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>有保留的肯定。<b class="en">The physics of sound vibrational complex, Dewey, is a correct system as far as it is able to go.</b>（声音振动复合体杜威的物理学，在其所能到达的范围内是一个正确的体系。）它没有涵盖一切：后来者顺着振动与振动变貌的基本概念，将开始理解你们所知的引力与「n 维」——那些才是更普适的物理理论所需的构件。顺带一提，这套材料是杜威带来、主要供第四密度使用的（20.8）。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>载具说完了，回到哲学问题：意识里为什么非要有服务自我/服务他人的分裂？没有极性行不行？ <span class="fn">20.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不行——没有极性，就没有「功」，无论意识里的功还是牛顿式的机械功（20.9）。Ra 补了一张精确的图：<b class="en">The coil, as you may understand this term, is wound, is potential, is ready. The thing that is missing without polarizing is the charge.</b>（线圈，如你或可理解这个术语，已缠绕好，有潜能，已就绪；不极化所缺的，就是电荷。）那电荷从哪来？由个体化实体<b class="en">using the inpourings and instreamings of energy by the choices of free will</b>（凭自由意志的选择，去使用那些流入与注入的能量）来供给（20.11）。能量一直在涌进来——用不用、怎么用，是你的选择；每一次选择，都是一次充电。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 电 荷</div>
+      <p class="txt">极性是绕好的线圈，自由意志的选择才是充电——没有选择，只有潜能，没有功。</p>
+      <p class="cor">拉尔森的体系正确到它能到的地方；引力和 n 维，留给后来者用同一套振动概念补齐。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>三 · 九百年的账：寿命是怎么缩水的</h2>
+    <p class="arc">电荷要靠一次次选择来充——那么可供选择的时光本身呢？第三密度开张时，这本账一页有多长，后来怎么越写越薄？</p>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>第三密度刚开张那会儿，人能活多久？这条曲线后来怎么走？ <span class="fn">20.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>起点是九百年：<b class="en">At the beginning of this particular portion of your space/time continuum the average lifetime was approximately nine hundred of your years.</b>（在你们空间/时间连续体的这个特定部分开始时，平均寿命约为你们的九百年。）本该是条平线——若这一密度的学习/教导和谐发展，寿命会整个周期不变；但<b class="en">your particular planetary sphere developed vibrations by the second major cycle which shortened the life span dramatically.</b>（你们的特定行星领域，到第二个主要周期时已发展出使寿命剧减的振动。）第一个主周期结束时只剩约七百年——两万五千年丢了两百年（20.14–20.15 确认）。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>两百年丢在谁头上？是火星移民带来的负极化吧？ <span class="fn">20.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>账别记在火星移民头上。缩短的原因总是其他自我之间<b>不和谐的关联振动</b>，但火星流入并未带来强烈的负极化——主因是反面的：<b class="en">The lessening of the life span was due primarily to the lack of the building up of positive orientation.</b>（寿命的缩短，主要由于正向导向之建立的缺乏。）<b class="en">When there is no progress, those conditions which grant progress are gradually lost.</b>（当没有进展时，那些给予进展的条件就逐渐流失。）保持未极化本身就是下坡路——进展的机会，只会越来越少。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>那当时地球上的人口，都是什么来路？ <span class="fn">20.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>三股水汇进同一条河：<b class="en">There were perhaps one-half of the third-density population being entities from the Red Planet, Mars, as you call it; perhaps one-quarter from second density of your planetary sphere; …</b>（第三密度人口中，约一半来自你们称为火星的红色星球；约四分之一来自你们行星的二密度；……）其余约四分之一来自别的行星领域——他们选了这里来做第三密度的功课。另外记住一桩：火星实体来时已走到自己第三密度的中途，这里对他们是一次适应，不是开始（20.19）。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>三路人马投生之后，是混居还是各过各的？这有后果吗？ <span class="fn">20.21</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>基本不混：<b class="en">They remained largely unmixed.</b>（他们在很大程度上保持不混合。）而不混合，正助长了群体分隔与好战态度的可能（20.22）——这确实又削短了寿命（20.23）。人群的裂缝，先于任何战争，写在了居住方式里。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>那九百年为什么偏偏是理想值？凭什么是它？ <span class="fn">20.24</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>因为第三密度的催化剂最烈——这里的催化行动强度约为其他任何密度的一百倍，学习/教导最令人困惑，像被体验的海洋淹没。所以九百年是这样分的：最初约一百五十到二百年，<b class="en">a mind/body/spirit complex is going through the process of a spiritual childhood, the mind and the body not enough in a disciplined configuration to lend clarity to the spiritual influxes.</b>（心/身/灵复合体正经历灵性童年的过程，心智与身体尚无足够的纪律性配置，来为灵性注入提供清晰度。）剩下的岁月，才用来优化从体验本身结出的领悟。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>今天人均几十年——对刚来上第三密度课的人来说，是不是连补课时间都不够？ <span class="fn">20.25</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 直说：是太短。少数已自学到快速成长所需变貌的实体，能在短寿的限制内工作；但<b class="en">the greater preponderance of your entities find themselves in what may be considered a perpetual childhood.</b>（你们实体中的绝大多数，发现自己处于一种可称为永久童年的状态。）寿命是丢掉的学费，账还挂在全体头上。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 不 进 则 退</div>
+      <p class="txt">寿命缩短不怪火星来客——怪正向导向从未建立：不极化者，连进展的条件都会渐渐流失。</p>
+      <p class="cor">灵性童年要读一百五到两百年；今天的课程表，让大多数人终身困在「永久童年」。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>四 · 园丁：为什么只是等</h2>
+    <p class="arc">寿命的账翻完了——整整一个周期，正负收割皆零。那么这二万五千年里，联邦的园丁们到底在做什么？</p>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>第一个 25,000 年里，星际联邦帮了什么忙？还是干脆没管？ <span class="fn">20.26</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>帮了，但收着手。住在行星振动密度内层界的联邦成员与这些实体同工，另有一位协助火星实体完成转移；而参与是克制的——<b class="en">For the most part the participation was limited, as it was appropriate to allow the full travel of the workings of the confusion mechanism to operate …</b>（大体上，参与是有所节制的，因为当时最适当的做法，便是容许混淆机制的运作全面地展开进行……）好让行星实体在自身思想的自由里，长出他们所愿长成的东西。Ra 还补了一句常态：许多第三密度周期，根本不需要外来信息形式的援助。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>假如第一周期就满效率运转——实体全都极化到可收割，会发生什么？ <span class="fn">20.27</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先拆解这团「复杂且部分正确」的假设：原初愿望是实体们寻求并成为一——若能在一瞬间做到，便一瞬间前进，行星当场腾空。但全宇宙更常见的节律慢得多：<b class="en">there be a small harvest after the first cycle; the remainder having significantly polarized, the second cycle having a much larger harvest; …</b>（第一个周期后有一次小收割；其余实体显著极化后，第二个周期有更大的收割……）第三个周期收束全程。收割不是跳高，更像三代人的发酵。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>那园丁们等到了吗？第一个周期末，收成了多少？ <span class="fn">20.28</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>一季颗粒无收。Ra 给了自己一个身份：<b class="en">You may see our role in the first major cycle as that of the gardener who, knowing the season, is content to wait for the spring.</b>（你可以把我们在第一个主要周期中的角色，看作知道时令、满足于等待春天的园丁。）春天不来、种子不发芽，园丁才必须下园动手——而那个周期结束时，既无可收割的正向实体，也无负向实体（20.29）。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 园 丁</div>
+      <p class="txt">联邦的边界是混淆机制：援助止步于自由思想尚能自己生长之处——春天不来，园丁不下园。</p>
+      <p class="cor">第一周期收官记分：正向 0，负向 0。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>五 · 充能石：石头如何开口</h2>
+    <p class="arc">园丁收着手，另一批人却出了手。同一片天空下，猎户座集团向第一周期的地球递来了另一种「援助」。</p>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>联邦一无所获的周期里，负面势力试过什么？用什么手段？ <span class="fn">20.30</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>试过一次，失败得很安静：<b class="en">Those whom you call the Orion group made one attempt to offer information to those of third density during that cycle. However, the information did not fall upon the ears of any who were concerned to follow this path to polarity.</b>（你们称为猎户座集团的实体，在那个周期里曾向第三密度提供过一次信息；然而这信息没有落入任何有心追随这条极化道路者的耳中。）技术有两种：思想转移——你们说的心灵感应；以及排列某些石头，以暗示强大的力量影响（20.30）。复活节岛的石像，正是后一种（20.31）。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>一尊不会说话的石像，凭什么能把一个民族引向服务自我？ <span class="fn">20.32</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>它不劝，只充电。设想人们活在似乎受不可控力量摆布的状态里——此时<b class="en">Given a charged entity, such as a statue or a rock formation charged with nothing but power, it is possible for the free will of those viewing this particular structure or formation to ascribe to this power, power over those things which cannot be controlled.</b>（给定一个被充能的实体——比如一座除力量外别无其他的雕像或岩层——观看者便可能凭自由意志，把对那些无法控制之事的支配权归给这股力量。）这<b class="en">has the potential for the further distortion to power over other-selves.</b>（有可能进一步变貌为对其他自我的支配。）从「怕天」到「治人」，只隔着一次自由的归因。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>巨石总得有人搬吧——他们怎么造的？谁造的？ <span class="fn">20.33</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不必有人搬。<b class="en">These were constructed by thought after a scanning of the deep mind, the trunk of mind tree, looking at the images most likely to cause the experience of awe in the viewer.</b>（这些是借思想建造的——先扫描深层心智，即心智之树的树干，找出最可能在观看者心中引发敬畏的意象。）几乎所有结构都远程以思想成型，极少数是后世地球实体模仿的赝品（20.34）；出手者是第四密度的猎户座实体——爱或理解的密度（20.35）。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>等等——负向的第四密度，凭什么也叫「爱或理解」？ <span class="fn">20.36</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>因为这个词本身不分正负：<b class="en">Love and understanding, whether it be of self or of self towards other-self, is one.</b>（爱与理解——无论是对自我的、还是自我对其他自我的——都是一。）正负两路用的材料是同一份，分岔只在爱流向谁：流向自己，是猎户座；流向其他自我，是园丁。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 爱 与 理 解</div>
+      <p class="txt">正负第四密度共用「爱或理解」之名——材料是同一份，方向才分正负。</p>
+      <p class="cor">石像一字不发，它只等观看者的自由意志来认领那股力量。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>六 · 残痕：纳斯卡的六万年</h2>
+    <p class="arc">石头的原理已经拆开——现在回到大地本身：这些充能巨构立在哪里、何时立起、今天还剩下什么？</p>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>时间地点给一下——这些石构是什么时候、摆在哪儿的？ <span class="fn">20.37</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">This approximately was six zero, sixty thousand [60,000], of your years in the past time/space of your continuum.</b>（这大约是六万年前，在你们连续体的过去时间/空间中。）地点一路铺开：如今的太平洋诸区立起雕像与岩石构造，中美洲也有一定程度的布设（20.30 提及）；南美则造了特色雕像、岩构与岩土结合的构型（20.38）——纳斯卡线条正在其中（20.39）。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>纳斯卡线条在地上几乎认不出来，得飞到高空才看得到图案——这对地上走的人有什么用？ <span class="fn">20.40</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>益处不在「看懂图案」：<b class="en">The formations were of benefit because charged with energy of power.</b>（这些构型之所以有益，是因为它们被充以力量的能量。）而且高空视角也未必需要——<b class="en">at the time/space sixty thousand [60,000] years ago the earth was formed in such a way as to be visibly arranged in powerful structural designs, from the vantage point of distant hills.</b>（在六万年前的那个时间/空间里，大地被塑造成这样：从远处山丘的有利位置，就能看见以强大结构设计排布的可见形态。）发问者的困惑，是拿今天的地貌去读六万年前的展陈。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>那当年能俯瞰的山丘呢？今天怎么只剩一片平地了？ <span class="fn">20.42</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>地貌被换掉了。<b class="en">The entire smoothness, as you see this area now, was built up in many places in hills.</b>（你们如今所见这片区域的整个平坦，当初在许多地方本是隆起的山丘。）时间/空间连续体随着风与天气继续行进，把当年相当可观的土石结构与周围地貌侵蚀殆尽——所以今天的线条，只是曾经存在之物的微弱痕迹（20.43）。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 六 律 · 残 痕</div>
+      <p class="txt">你今天看见的线条，只是六万年风霜从强大结构设计上磨剩的淡痕。</p>
+      <p class="cor">大地会自己改写展品——但当时做出的选择，不随土丘一起被侵蚀。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q24">
+      <button class="q"><span class="mark">问 24</span>猎户座肯借一尊石像递话，联邦连个方向建议都不肯给——那这本经由器皿写成的书呢？如果器皿自己读了已经获得的材料，未来的内容会被她自己的心智染色吗？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它只等一天——1981 年 2 月 10 日，第 21 次集会的开篇第一问。 <span class="fn">→ 21.1</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">例行问答从简：收尾只有两桩小事——Ra 允许当天晚些再加一场，只叮嘱仔细留意器皿的校准（20.44）；发问者预告下次要聚焦第一周期正向实体的发展，Ra 不给建议：选择由你的辨别力作出（20.45）。答案忠于 20.0–20.45 原文；英文引文逐字摘录，中文释义自拟——Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-020';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

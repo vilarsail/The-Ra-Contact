@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 80 次集会 · 月光与魔鬼 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>月光与魔鬼</h1>
+    <div class="sub">《一的法则》第 80 次集会 · 1982 年 2 月 27 日 · 卷四（76–103）—— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+    <!-- ============ 节一 ============ -->
+  <section class="chapter">
+    <h2>一 · 勘误与杠杆：攻击从不制造裂缝</h2>
+    <p class="arc">上一集在「教皇」的困惑中收尾；开工之前，Ra 主动回头，把那张牌放回原位，并顺手立下一条「有乱必问」的规矩。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>开工之前，Ra 说要先更正一个先前材料里的错误——错在哪张牌上？ <span class="fn">80.0</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>错在原型五。<b class="en">That archetype, Five, which you have called the Hierophant, is the Significator of the Mind complex.</b>（你们称为「教皇」的那张原型五，是心智复合体的意指者。）先前材料里，它的身份安错了位置；现在 Ra 把它放回原位。名字可以叫错，牌位不能摆错——这一更正，也为本集后半的灵性原型巡礼铺平了路。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>更正之外，Ra 在开场还特意预警了什么？ <span class="fn">80.0</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>两件事，且互为因果。其一：器皿容易突发朝向「疼痛」的变貌，身体变貌加重的时期并不排除这种突发；其二：由此，通讯可能一时变得混乱——因此 <b class="en">Therefore, we request that any information which seems garbled be questioned as we wish this contact to remain as undistorted as the limitations of language, mentality, and sensibility allow.</b>（因此我们请求，任何看似混乱的信息都应被提出质疑，因为我们希望这次通讯在语言、心智与感知的限制之内，保持尽可能的不失真。）求真先于求全：连 Ra 自己的通讯，都欢迎被质疑。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>既然这几天器皿的身体变貌在加重，那位第五密度访客是不是更难影响她了？ <span class="fn">80.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 分两半回答。集会期间，它确实在很大程度上被抑制了；但在日常经验环境里，<b class="en">in the general experiential circumstance of your space/time experience, this fifth-density entity is able to greet this entity with the same effectiveness upon the physical body complex as always since the inception of its contact with your group</b>（在你们空间/时间体验的一般经验环境中，这个第五密度实体对器皿物理身体复合体的致意效力，与其接触你们小组之初相比一如既往，分毫不减）。真正的变化发生在另一层：器皿在心智与灵性上更能以爱迎接它，削减了恐惧——那正是该实体试图让 Ra 通讯停止时，视为重要武器的元素。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>那为什么它能借「已经存在的变貌」下手，却动不了毫无变貌的实体？ <span class="fn">80.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>钥匙就是「变貌」这个词。任何变貌——身体的、心智的、灵性的——都可能被一个会做魔法工作（即能造成意识改变）的实体用暗示加以强化；而 <b class="en">The less balanced the distortion by self-knowledge, the more adeptly the entity may accentuate such a distortion in order to mitigate against the smooth functioning and harmony of the group.</b>（一个变貌被自我知识平衡得越少，这个实体就越能娴熟地把它放大，用以破坏小组的顺畅运作与彼此的和谐。）所以攻击的杠杆从来不是它造出的裂缝，而是你没照看的那条。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 变 貌</div>
+      <p class="txt">魔法不制造裂缝，只放大已有的裂缝；变貌越少被自我知识平衡，越容易被借力。</p>
+      <p class="cor">推论：守住一个小组，先照看每个人身上未被觉察的变貌。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节二 ============ -->
+  <section class="chapter">
+    <h2>二 · 访客的动机：纯净如光，光引注意</h2>
+    <p class="arc">既然它的手段是放大既有变貌，一个更大的疑问随之浮出：这场通讯照亮的人那样少，能懂的人多半已近收割——它何必如此死磕？</p>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>这信息只对极少数人有启发，对星球收割的影响恐怕也有限——访客为什么还这么在意？ <span class="fn">80.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>因为纯净不随第三密度的收割而结束。Ra 对消除变貌的忠诚是彻底的，器皿与支持小组也不顾己便、渴望服务他人；内容再深奥，也不损通讯底层的纯净——<b class="en">Due to the nature of the group the queries made to us by the group have led rapidly into somewhat abstruse regions of commentary. This content does not mitigate against the underlying purity of the contact. Such purity is as a light. Such an intensity of light attracts attention.</b>（由于小组的性质，你们向 Ra 提出的问题迅速进入了一些深奥的评论领域；这些内容并不削弱通讯底层的纯净。这种纯净如同一道光，而这样强度的光，会吸引注意。）照亮的人少，光却不因此变暗——被吸引来的，也未必是朋友。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>那它若成功，想为自己夺得什么？ <span class="fn">80.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>依然是光——但只要一部分：<b class="en">the entity hopes to gain a portion of that light; that is, the mind/body/spirit complex of the instrument. Barring this, the entity intends to put out the light.</b>（该实体希望夺得那光的一部分，也就是器皿的心/身/灵复合体；若不能如此，它就打算熄灭这光。）要么把发光者据为己有，要么让光彻底熄灭——它盯的从来不是这场通讯的听众，而是发光者本身。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>可就算两样都做成，这对它究竟有什么价值？会增加能力，还是增加极性？ <span class="fn">80.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 说，胜利的收益是负面极性的增加：<b class="en">The gain for triumph is an increase in negative polarity to the entity in that it has removed a source of radiance and, thereby, offered to this space/time the opportunity of darkness where there once was light.</b>（胜利的收益，是该实体负面极性的增加——它移除了一道光芒的来源，从而为这个空间/时间提供了黑暗的机会，而那里原本有光。）若进一步奴役了器皿这个相当强大的实体，更直接为它增添力量。Ra 还留了一刀锋的余味：尝试了这么久而无持久结果——这个问题，那实体自己或许也在问。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 光 引 注 意</div>
+      <p class="txt">纯净不随第三密度的收割而结束；光是强度，强度本身吸引注意，也吸引敌意。</p>
+      <p class="cor">推论：被暗处的力量盯上，有时恰是纯度的读数。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节三 ============ -->
+  <section class="chapter">
+    <h2>三 · 月光的真身：既照真也造幻</h2>
+    <p class="arc">动机讲通了。可它日夜经营的那种「力量」本身是什么？发问者先为「几乎不可接受地愚蠢的问题」道歉，然后坚持问下去——在他看来，这正是理解心智进化的核心。</p>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>这个访客通过这些工作不断增加的力量，到底是什么？ <span class="fn">80.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 一锤定音：<b class="en">The power of which you speak is a spiritual power. The powers of the mind, as such, do not encompass such works as these.</b>（你所说的这种力量，是一种灵性力量；心智的力量，就其本身而言，并不涵盖这样的工作。）随后 Ra 递来一把钥匙：你可以富有成效地考虑月光的可能性——我们曾把灵性的矩阵描述为黑夜。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>月光能说明什么？ <span class="fn">80.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>月光是行家在夜里仅有的照明，而它天生两副面孔：<b class="en">The moonlight, then, offers either a true picture seen in shadow, or chimera and falsity.</b>（那么月光所提供的，要么是阴影中看见的真实图景，要么是幻象与虚假。）虚假的力量是深沉的，从阴影中辨别真理的力量同样深沉；而隐藏事物的阴影是一个无限深度，太一无限造物主的力量就储存在其中。夜有多深，力就有多大。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>所以访客的力量，本质就是「拥抱虚假」？ <span class="fn">80.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>正是。<b class="en">To embrace falsity, to know it, to seek it, and to use it gives a power that is most great.</b>（去拥抱虚假、认识它、寻求它并使用它，会给出一种极为强大的力量。）这就是那位访客力量的本质；但它同样照亮为服务他人而寻求的人——因为夜里的失足，哦，如此容易。同一片月光下，两种行走的人，踩着的是同一口深渊。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>那这力量与心智、身体彻底无关了？ <span class="fn">80.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>假设正确，但要补上前提：<b class="en">The work of the adept is based upon previous work with the mind and the body, else work with the spirit would not be possible on a dependable basis.</b>（行家的工作，以先前对心智与身体的工作为基础；否则与灵性的工作，便无法在可靠的基础上进行。）灵性力量是楼层，心智与身体是地基；没有地基的楼，谁也盖不牢。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 月 光</div>
+      <p class="txt">灵性矩阵是黑夜，月光既照真也造幻；隐藏之物的阴影，是储存太一造物主力量的无限深渊。</p>
+      <p class="cor">推论：夜里行走的人，先学会分辨月光，再谈借光。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节四 ============ -->
+  <section class="chapter">
+    <h2>四 · 魔鬼之名：分离不是偏差</h2>
+    <p class="arc">月光既照真也造幻——难怪第十五原型（灵性的矩阵）背上「魔鬼」的名声。这个名字，冤也不冤？</p>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>第十五原型——灵性的矩阵——为什么被叫做魔鬼？ <span class="fn">80.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 不肯轻率作答，却给了两层原因。其一：灵性无限精微，光对灵性大黑暗的丰饶影响，常不如黑暗本身显眼——极少数行家抓住太阳之光，绝大多数仍在月光中摸索，而这光能启迪也能欺骗，矩阵的旋律于是显得负面而邪恶。其二更扎心：行家不断从其他自我的思想、观点与束缚中解放出来，而这自由<b class="en">This freedom is seen by those not free as what you would call evil or black. The magic is recognized; the nature is often not.</b>（这种自由，被那些不自由的人视为你们所谓的邪恶或黑暗：魔法被认出来了，其本质却常常不被认出。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>那我能不能说：成为行家隐含着部分朝向服务自我的极化——因为他与同密度的同伴分离了？ <span class="fn">80.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 说这很可能发生，但「分离」要拆开看：表面现象都是分离，真相却二选一。服务自我，是与所有其他自我真实地分离；服务他人，则是<b class="en">service to others and thus true association with the heart of all other-selves and disassociation only from the illusory husks which prevent the adept from correctly perceiving the self and other-self as one</b>（服务他人，则是与所有其他自我的核心真实地联合，只与那些妨碍行家正确感知自我与其他自我为一体的虚幻外壳相分离）。同样是转身离开人群，一个走进孤堡，一个走向众人共有的核心。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>那这种分离，对服务他人的行家来说，是绊脚石或减速带吗？ <span class="fn">80.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 直说不正确：<b class="en">This disassociation from the miasma of illusion and misrepresentation of each and every distortion is a quite necessary portion of an adept's path. It may be seen by others to be unfortunate.</b>（这种从幻象迷雾与每一个变貌的失真呈现中脱离，是行家道途上相当必要的部分；它可能被他人视为不幸。）不是减速带，是必经的窄门——只是路过的人会替你惋惜。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>那这番「进入矩阵的探索」，究竟连着哪张牌？ <span class="fn">80.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>连的不是第十五原型（矩阵），而是它旁边那张：<b class="en">The excursion of which you speak and the process of disassociation is most usually linked with that archetype you call Hope—which we would prefer to call Faith.</b>（你所说的这番探索，连同脱离的过程，最常与你们称为希望——Ra 更愿称为信心——的那个原型相连。）那是灵性的催化剂；因灵性赋能者的照亮，行家的视角开始改变。带着信心出发，才敢在夜里继续走。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 分 离</div>
+      <p class="txt">从幻象迷雾中脱离是行家的必经之路，不是偏差；外人眼中的不幸，可能是觉醒的必要部分。</p>
+      <p class="cor">推论：同样是「离开人群」，有人走向自我的堡垒，有人走向所有自我的核心。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节五 ============ -->
+  <section class="chapter">
+    <h2>五 · 穿梭器：同一夜晚，两种走法</h2>
+    <p class="arc">信心照亮了夜路。那么行家从哪里取力？正负两家的差别，又刻在哪张牌上？</p>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>无论正负，行家都是在建立一个直接汲取灵性力量的潜能，对吗？ <span class="fn">80.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>方向对，措辞要改。Ra 给了更精确的说法：<b class="en">It would be more proper to say that the adept is calling directly through the spirit to the universe for its power, for the spirit is a shuttle.</b>（更恰当的说法是：行家正通过灵性直接向宇宙呼唤它自己的力量，因为灵性是一个穿梭器。）灵性不是力量库，是通道——力量从宇宙直接呼唤而来，灵性只负责渡。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>那正面与负面行家，是不是各用各的原型——比如正面走第十六、负面走第十五？ <span class="fn">80.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>发问者自己都承认对这点「非常困惑」，猜这个问题拙劣或无意义——Ra 仍接了招，先纠正前提：<b class="en">The adept, whether positive or negative, has the same Matrix. The Potentiator is also identical.</b>（无论正面还是负面，行家拥有相同的矩阵；赋能者也是完全相同的。）由于催化剂各有不同，行家只是自行挑选要进一步审视的对象。牌面没有阵营。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>那极性的分岔到底刻在哪里？ <span class="fn">80.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>在体验——那张你们称为「月亮」的牌，是对行家极性远为显眼的影响。最不快乐的催化剂，从灵性视角看也可被加工，直到等同最亮正午的光降临、服务他人的照亮发生；而服务自我的行家是另一副模样：<b class="en">The service-to-self adept will satisfy itself with the shadows and, grasping the light of day, will toss back the head in grim laughter, preferring the darkness.</b>（服务自我的行家将满足于阴影之中，并在抓住白昼之光时仰起头来、发出冷酷的笑声，宁可要黑暗。）同一张月亮，两种走法：一种走到正午，一种走进阴影的狂欢。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 穿 梭 器</div>
+      <p class="txt">灵性是通道不是源头；力量向宇宙直接呼唤而来，正负分岔刻在体验的走法上，不刻在牌面上。</p>
+      <p class="cor">推论：负面行家拿到的是同一副牌——差别只在他对着阴影笑。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节六 ============ -->
+  <section class="chapter">
+    <h2>六 · 巡礼收尾：从意指者到智能无限</h2>
+    <p class="arc">力量的来路理清了。发问者索性把灵性原型的后几张牌逐一巡礼——从意指者，一路走到智能无限。</p>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>第十九原型，我猜是灵性的意指者——那它该怎么描述？ <span class="fn">80.16 – 80.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>猜对了。问怎么描述时，Ra 说在回答上一问时做的正是这件事：<b class="en">The Significator of the Spirit is that living entity which either radiates or absorbs the love and the light of the One Infinite Creator: radiates it to others or absorbs it for the self.</b>（灵性的意指者，是那个要么辐射、要么吸收太一无限造物主之爱与光的活生生的实体：向他人辐射它，或为自己吸收它。）一言以蔽之：意指者就是你自己——要么向外给光，要么向内收光。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>那辐射或吸收的「通量率」，就是行家力量的度量吗？ <span class="fn">80.18</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 判为一个相当恰当的陈述：<b class="en">This may be seen to be a reasonably adequate statement.</b>（这可以被视为一个相当恰当的陈述。）于是行家的功率表就此挂出：读数不是头衔、不是法术，而是那道爱与光的流向与速率——向外辐射者为服务他人充电，向内吸收者为服务自我蓄能。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>第二十原型，我猜是灵性的转化，类似第六密度两条道途的融合？ <span class="fn">80.19 – 80.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 只答了一个字：不。真正的第二十原型，是你们称为「石棺」的那张——它可被视为物质世界，而这物质世界被灵性转化为无限与永恒之物。更进一步：<b class="en">The infinity of the spirit is an even greater realization than the infinity of consciousness, for consciousness which has been disciplined by will and faith is that consciousness which may contact intelligent infinity directly.</b>（灵性的无限，是比意识的无限更伟大的实现；因为被意志与信心所训练的意识，正是那种可以直接接触智能无限的意识。）行家之途的许多东西，会在许多、许多步中脱落——<b class="en">We, of Ra, still walk these steps and praise the One Infinite Creator at each transformation.</b>（我们 Ra，仍走在这些步骤上，并在每一次转变中赞美太一无限造物主。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>那第二十一原型，是与智能无限的接触？两种接触各自结出什么果？ <span class="fn">80.21 – 80.22</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>猜对了——而且人们也能看见这一接触的反映，以及与智能能量的接触：那是宇宙，或如你们有些乡土地说，世界。Ra 宣布这是本次全长工作的最后一问，仍把两种果效说清：智能能量是理则的能量，它疗愈、建造、移除、摧毁并转变自我与所有其他自我；而<b class="en">The contact with intelligent infinity is most likely to produce an unspeakable joy in the entity experiencing such contact.</b>（与智能无限的接触，最有可能在体验这种接触的实体之内，产生一种无法言喻的喜悦。）想再细问？Ra 说了：另一次工作里恭候。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 六 律 · 石 棺</div>
+      <p class="txt">物质世界是石棺，被灵性转化为无限与永恒；行家之途的许多东西，会在步骤中脱落。</p>
+      <p class="cor">推论：连 Ra 也仍在走这些步骤——这条路没有毕业典礼。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>与智能无限的接触结出「无法言喻的喜悦」，Ra 邀请二十三天后的下一次工作再细问。可那次工作开篇、例行问候器皿状况时，Ra 的回答会让这个小组看见什么？ <span class="fn">80.22</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在二十三天之后——1982 年 3 月 22 日，第 81 次集会的开篇第一问：「你能首先告诉我该器皿的状况吗？」→ 81.1</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">例行问答从简：器皿能量轻微波动、骤降骤升，系多方祈祷与肯定、连同那位第五密度访客的致意相互抵消；集会前离房取物一事，因工作场所有足够的保护性残余能量，虽不受推荐、却未破坏保护。收尾时 Ra 谢过尽责的对齐，建议为背部僵硬安排推拿，随后在太一无限造物主的力量与和平中作别。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-080';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

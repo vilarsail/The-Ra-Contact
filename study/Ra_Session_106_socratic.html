@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 106 次集会 · 临别之光 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>临别之光</h1>
+    <div class="sub">《一的法则》第 106 次集会 · 1984 年 3 月 15 日 · 卷五（104–106）终章 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <!-- ============ 节一 ============ -->
+  <section class="chapter">
+    <h2>一 · 边缘报告：最后一次体检</h2>
+    <p class="arc">最后一集没有宇宙论，也没有塔罗——只有一次例行的开场体检。只是这一回，报告上的每个词都比往常更重。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>最后一次通讯，开场例行体检——Ra 这次报出的器皿状况是什么？ <span class="fn">106.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>还是那套体检，但用词罕见地重：<b class="en">The parameters of this instrument are marginal, both physically and mental/emotionally.</b>（这个器皿的参数处于边缘状态——无论在身体上，还是在心智/情绪上。）生命能量也在力量/弱点的轴上偏向弱处一端。三年多的通讯走到最后一集，就在这样的底色上展开。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>「边缘」展开来，究竟是哪几处警报？ <span class="fn">106.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>三处。最重的一处在左肾系统：发生致命变貌的可能性很大；其次，是严重的过敏反应；第三处落在心智/情绪复合体——<b class="en">The mental/emotional complex is engaged in what may best be termed inappropriate compassion.</b>（心智/情绪复合体正陷入一种状态，其最恰当的称呼，是「不恰当的怜悯」。）怜悯也会「不恰当」——这个词先记下，它后面还要回来。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>那 Ra 开出的照料清单，长什么样？ <span class="fn">106.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>出奇地像一张家务清单：肾变貌受肯定语（affirmation）的影响；实体正进入一段所谓的「启蒙」、正在释放毒素，因此大量饮水以帮助稀释；过敏已靠肯定语与医者 Bob 近乎持续的帮助大体受控；再辅以搬迁住所、警惕所呼吸空气的湿度超标。至于心智/情绪那一处，Ra 不打包票——较难减轻，但发问者与器皿一起，将能完成这样一项工作。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>既然房子也算警报之一，那要不要干脆明天就搬——等上两三周处理过敏，岂不是拿健康冒险？ <span class="fn">106.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 拒绝代选：<b class="en">Such decisions are a matter for free-will choice. Be aware of the strength of the group harmony.</b>（此类决定是自由意志选择之事；请觉察小组和谐的力量。）该做什么，清单上写得明白；何时做、以怎样的共识去做，是小组自己的功课——和谐本身，就是处方的一部分。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 边 缘</div>
+      <p class="txt">边缘不是判决书，是清单：身体的账可逐项去办；心智的账——那桩「不恰当的怜悯」——得两个人一起做工。</p>
+      <p class="cor">推论：连「要不要明天搬家」Ra 都不代答——和谐本身就在处方上。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节二 ============ -->
+  <section class="chapter">
+    <h2>二 · 发辫与饥渴：她靠什么活着</h2>
+    <p class="arc">清单可以照办，病根却要往下挖。既然 Ra 说「请注意心智复合体与身体复合体的相互关系」——那么肾的问题深处，埋着的究竟是什么？</p>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>先回到最重的那处警报：肾的问题到底有多严重？喝水是唯一能做的吗？ <span class="fn">106.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>严重的——但「仅仅是一种潜在的可能性」。<b class="en">Note the interrelationship of mind and body complexes. This is one example of such interweaving of the design of catalyst and experience.</b>（请注意心智复合体与身体复合体的相互关系——这正是催化剂与体验之设计如此交织的一个例子。）若器皿渴望离开这次投生，一种自然的、未经能量化的离开机会早已内建于设计之中，正如她从前确实离开过投生、又凭选择归来的那个时期也是内嵌的一样。身体留有出口；出口动不动用，钥匙却握在心智手里。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>「钥匙在心智」——Ra 这话，是不是有所指？ <span class="fn">106.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>有，而且说得直白：那想要离开、并不再是这一体验联结之一部分的渴望，能够、且已经被能量化了——这是器皿需要深思的一点，也是支持小组需要警觉之处。说罢，Ra 给这层警告一个意象：<b class="en">So are mind and body plaited up as the tresses of hair of a maiden.</b>（心智与身体就是这样，如少女的发辫般被编在一起。）辫子编死了：心智里被喂大的念头，身体就得替它扛。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>那反过来问——喂什么，才能让这个人壮起来？ <span class="fn">106.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>先看她是什么天性：<b class="en">The nature of this entity is gay and sociable</b>（这个实体的天性是快乐而合群的），她被与其他自我的多样化体验滋养、被不同的地点与事件滋养，也被崇拜和歌唱滋养——尤其是神圣音乐。可这份喂养清单上的几项，恰恰是她放弃过的：<b class="en">This entity chose to enter a worshipful situation with a martyr's role when first in this geographical location.</b>（这个实体最初来到这个地理位置时，选择以殉道者的角色进入一个崇拜的情境。）于是崇拜的滋养只发生了一部分；音乐虽愉悦，却尚未包含对造物主的赞美。她对当年放弃的灵性家园怀着一种相对的饥渴——计划中的搬迁，将渐渐疗愈这一点。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 发 辫</div>
+      <p class="txt">心智与身体如少女发辫般编在一起：肾的脆弱只是潜在，被喂大的「想走」才要警觉；而她缺的养分，恰是殉道时丢下的崇拜与赞美。</p>
+      <p class="cor">彩蛋：这份治愈清单的最后一行，写的是一首献给造物主的歌。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节三 ============ -->
+  <section class="chapter">
+    <h2>三 · 新居两本账：「不」与「是」</h2>
+    <p class="arc">既然「搬迁」既在照料清单上、也在疗愈的预言里，那么新居这本账得先算清楚——先算物理的那一本。</p>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>新房子本身，有什么会损害器皿健康的东西吗？ <span class="fn">106.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 只肯就机械与电力说：那里有控制湿度的设备；地下室与先前住所的地下室性质相仿——病灶还是湿度。<b class="en">Less humid conditions would remove the opportunity for the growth of those spores to which the instrument has sensitivity.</b>（湿度较低的条件，会消除器皿所敏感的那些孢子生长的机会。）住所的上层部分几乎处处处于可接受的湿度水平——问题锁定：潮湿生孢子。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>物理账之外——这房子的形而上品质呢？ <span class="fn">106.7 – 106.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 的第一句回答让发问者当场没听懂：这个地点「被极大地变貌」，Ra 甚至自陈「若不借助陈词滥调，便难以描述其品质」——随后才落下这一句：<b class="en">The domicile and its rear aspect, especially, is blessèd, and angelic presences have been invoked for some of your time past.</b>（这处住所——尤其是它的后部——是受祝福的，而且在过去一段你们的时日里，曾有天使般的临在被祈请于此。）到底是极好还是极坏？发问者追问之后，Ra 澄清：<b class="en">We intended to stress the metaphysical excellence of the proposed location.</b>（我们意在强调这个拟定地点的形而上卓越。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>那用盐和水净化这个房产——是必须的吗？ <span class="fn">106.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不是必须，是「如同任何搬迁一样，建议进行」，且附了一句全书式的妙喻：<b class="en">No matter how fine the instrument, the tuning still is recommended between each concert or working.</b>（无论器皿多么精良，在每一场音乐会或工作之间，仍然建议进行调音。）屋子再好也照净不误——净化不是补救，是调音。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>三个快问快答：只避开地下室，够吗？整屋处理湿度才行？搬进去之后再净化，还来得及吗？ <span class="fn">106.10 – 106.11 · 106.21</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>前两问，Ra 给了一记干脆的两连：「不」「是」——只避开地下室不行，整屋处理湿度才行。第三问则宽限得多：此处氛围仁慈快乐，搬前搬后皆不紧迫，只是入住前做相对简单；时机只在氛围不友善的地方才成为关键。两本账至此算完：物理的要赶，形而上的不催。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 调 音</div>
+      <p class="txt">无论器皿多精良，每场音乐会之间仍要调音：湿度整屋处理是物理账，盐水净化是形而上账——两本分开记，一本都不能少。</p>
+      <p class="cor">彩蛋：被天使临在祝福过的屋子，照样要撒盐水——卓越不豁免功课。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节四 ============ -->
+  <section class="chapter">
+    <h2>四 · 提问者病了：混淆法则的边缘</h2>
+    <p class="arc">两本账算完，发问者却在中途按下了暂停键：「我必须问一个关于我自己的问题。」于是镜头头一次调转——对准那个一直在提问的人。</p>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>那 Ra 能告诉发问者——他自己身体出了什么问题、因何而起吗？ <span class="fn">106.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先给定位：发问者也正处于进一步的启蒙之中，心智/情绪变貌接近令实体功能失调的可能性，是显著的。身体层面的明细同样一长串：黄色光芒化学载具正在老化，吸收铁、木瓜蛋白酶、钾与钙更难，排出铝等微量元素也更难；能量化效应已落在结肠，变貌日益实质化；口腔还有一小块感染需要处理。提问的人，自己也上了体检报告。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>那 Ra 愿意就此给出建议吗？ <span class="fn">106.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这一回，Ra 先划出自己的边界：<b class="en">We tread most close to the Law of Confusion in this instance but feel the appropriateness of speaking due to potentially fatal results to the instrument.</b>（在这个例子中，我们极其贴近混淆法则的边缘，但由于关乎器皿可能致命的后果，我们感到开口言说是适当的。）它随即暂停片刻，请发问者与抄写员先离开那些迫使它调用此法则的变貌——恢复之后补了一句：<b class="en">Even confusion on your behalves is helpful.</b>（即便是你们那方的困惑，也是有帮助的。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>暂停结束——Ra 揭示的病根是什么？ <span class="fn">106.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>一次谁也没有察觉的「工作」：<b class="en">The questioner has, in the recent past, allowed a complete transfer of mental/emotional pain from the questioner to the instrument.</b>（发问者在最近的过去，允许了一次心智/情绪的痛苦从发问者到器皿的完全转移。）关键一幕是：器皿曾说过大意如此的话——它将成为发问者、做坚强的那个；发问者可以如器皿般渺小而愚笨。发问者全然不知器皿的坚定意图、也未意识到任何能量转移的可能，就同意了。发问者连自己病在哪儿都不知道——因为病灶装在别人身上。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>这次转移，还能撤销吗？ <span class="fn">106.13 · 106.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>能，但先要看清它有多深：这两个实体在无时间性的时期里一直作为一体，并在空间/时间中显化了这一点——有害的工作由此发生。<b class="en">By agreement in care and caution it may be undone.</b>（凭着一份小心谨慎的协议，它可以被撤销。）Ra 敦促发问者专注于感恩与和谐，并顺带指路：医者 Bob 的技艺与纯净意图值得肯定；而一位名为 Peter 的实体，能轻易看出并减轻这些变貌——这位 Peter 选择的知晓名，是 Inman。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>具体到结肠——手术会有帮助吗？ <span class="fn">106.15 – 106.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先请众人对着器皿的面部与心脏吹气，让氛围重新就绪，然后作答：<b class="en">Such an operation would be of aid in the event that the entity chose this physical cleansing … Without the latter choice, the distortion would recur.</b>（这样的手术会有帮助——前提是实体选择这次身体的净化，作为一个与其心智、心智/情绪和身体取向之改变相协作的事件；若没有后面这个选择，变貌将会复发。）手术台动得了结肠，动不了取向：不换心，刀口白挨。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 混 淆</div>
+      <p class="txt">一靠近他人的自由意志，Ra 就在混淆法则的边缘停步：先请人离开变貌再开口，连困惑都被接住。</p>
+      <p class="cor">彩蛋：一次无知的「同意」完成了痛苦的转移——无知不免责，但小心谨慎的协议总能撤销它。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节五 ============ -->
+  <section class="chapter">
+    <h2>五 · 真正的家园：时间/空间中的一个位置</h2>
+    <p class="arc">发问者的病根既已挑明，他回到器皿这边，想把所有能做的做个总账——Ra 替他查账，查出两处遗漏。</p>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>现在总结为器皿能做的：赞美、感恩、和谐，加上大量饮水、搬去更好的环境——全部就是这些了吗？ <span class="fn">106.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 审视这份总结，说漏了两项——其一相对另一项更重要：<b class="en">The chief addition is the grasping of the entity's nature.</b>（主要的补充，是把握住这个实体的天性。）也就是问 7 那份喂养清单：知道她靠什么活着。次要的一项小得出奇却有用：她服下大量药物，发现进食时摄入这些物质有帮助——以果汁替代饼干，且睡前四小时内不吃含蔗糖的非液体食物。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>还有，Jim 的肾——要完成疗愈，还需要做什么？ <span class="fn">106.18 – 106.19</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>要做的只有一件事：认清时间表。<b class="en">If it be realized that the condition shall linger in potential for some months after the surcease of all medication, then care will be taken, and all will continue well.</b>（如果认识到：在所有药物治疗停止之后，这个状况仍将在潜在层面持续数月，那么照料就会被继续留意，而一切都将继续良好。）至于那栋湿度难降的房子？就小组所图的目的，它异常合适——急性变貌因缺乏急性催化剂已经消退，湿度不过是相对次要的考虑。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>最后一遍老问题：关于器皿的健康，我还有什么没考虑到的？还能为她做点什么？ <span class="fn">106.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这一回，清单到头了——Ra 说，一切都已全心全意朝向支持，然后给出最后一件「要做的事」：<b class="en">Perceive the group as here: a location in time/space. Within this true home, keep the light touch. Laugh together, and find joy in and with each other.</b>（把小组感知为「此处」——时间/空间中的一个位置；在这个真正的家园里，保持轻盈的触碰，一起欢笑，并在彼此之中、与彼此一起找到喜悦。）其余的一切，已经最充分地完成，或已在完成的计划中。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 家 园</div>
+      <p class="txt">小组不是一间屋子，是时间/空间中的一个位置：在真正的家园里，保持轻盈的触碰，一起欢笑。</p>
+      <p class="cor">推论：清单的尽头不是更多的事，而是「其余一切已完成，或已在计划中」。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节六 ============ -->
+  <section class="chapter">
+    <h2>六 · 最后的话：幻象、金鹰与 Adonai</h2>
+    <p class="arc">家园的叮咛落下，还剩一件旧事没说破：器皿上次泡涡流浴时的惊魂。Ra 把机制摊开——也顺势要来了最后一个问题。</p>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>器皿上次用涡流浴时，到底出了什么事？ <span class="fn">106.22</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>那是一次共感的发作：器皿承接了发问者的心智/情绪性质与变貌复合体——<b class="en">The instrument took on the mental/emotional nature and distortion complex of the questioner as we have previously noted.</b>（正如我们先前指出的，器皿承接了发问者的心智/情绪性质与变貌复合体。）水温过高、振动频率再叠加热量，使心智复合体缺氧而虚弱；在这种状态里，<b class="en">having the questioner's distortion without the questioner's strength of the distortion one might liken to the wearing of armor, began to enter into an acute psychotic episode.</b>（器皿带着发问者的变貌，却没有发问者那种可喻为穿戴盔甲的变貌之力，开始进入一次急性精神病发作。）休克过去，症状随之消失。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>症状消失了，是不是就没事了？ <span class="fn">106.22</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 的回答是：雷还埋着。<b class="en">The potential remains as the empathic identity has not been relinquished, and both the questioner and the instrument live as entities in a portion of the mental/emotional complex of the instrument.</b>（潜在性仍然存在，因为那份共感的身份尚未被放弃——发问者与器皿两者，都作为实体居住在器皿心智/情绪复合体的一个部分之中。）前文那桩「不恰当的怜悯」、这次的惊魂、发问者的结肠——原来都连在同一条根上。随后 Ra 主动请求：请再给一个完整的问题；并提醒器皿，下次工作前宜保留一小部分能量。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>于是全书的最后一问交了出来：能让器皿更舒适、让接触更好吗？下一次通讯最早何时？——发问者还补了一句：他会感激金鹰的归来，它给了他巨大的安慰。 <span class="fn">106.23</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>日程的答案是彻底的自由：<b class="en">You have complete freedom to schedule workings.</b>（你们拥有安排工作的完全自由。）而那句关于金鹰的感激，Ra 没有应承、也没有否认——它把回答举得更高，说了一句更大的话。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>更大的话？那么，全书的最后一课，究竟是什么？ <span class="fn">106.23</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不是三年多的宇宙论总复习，而是一句提醒、一声告别：<b class="en">We suggest the nature of all manifestation to be illusory, and functional only insofar as the entity turns from shape and shadow to the One.</b>（我们提示：一切显化的本质皆是幻象，唯有当实体从形状与影子转向太一时，它才具有功用。）金鹰、涡流浴、这一问一答本身，皆是形状与影子；有用的从来不是它们，而是借它们转过去的那一眼。然后，是全书的最后一句：<b class="en">We leave you, my friends, in the love and the glorious light of the One Infinite Creator. Go forth, then, rejoicing in the power and in the peace of the One Infinite Creator. Adonai.</b>（我的朋友们，我们在太一无限造物主的爱与荣耀之光中离开你们；那么，向前去吧，在太一无限造物主的力量与平安中欢庆。Adonai。）</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 六 律 · 道 别</div>
+      <p class="txt">全书的最后一课不是总结，是一句劝人欢庆前行的告别：一切显化皆幻象，唯有转向太一才有功用。</p>
+      <p class="cor">彩蛋：Adonai 是每一次通讯的句点——只是这一次，后面不再有下一问。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q24">
+      <button class="q"><span class="mark">问 24</span>Ra 走了，通讯停在了 Adonai。可既然一切显化皆是幻象、唯有转向太一才有功用——那么，合上这最后一页的人，该往哪里转向？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案——再没有下一集来回答它了。一百零六次集会，停在一句话上：向前去吧，在太一无限造物主的力量与平安中欢庆。 <span class="fn">→ 106.23</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 106.0 – 106.23 原文；英文引文逐字摘录，中文释义均为自拟。器皿状态等例行问答（106.1）按惯例从简——身体与心智/情绪两侧均处边缘，故全篇都在照料。此为全书最后一次集会，日期依原文：1984 年 3 月 15 日。Adonai。</footer>
+</div>
+
+  <script>
+  (function () {
+    var KEY = 'ra-socratic-106';
+    var state;
+    try {
+      state = JSON.parse(localStorage.getItem(KEY)) || {};
+    } catch (e) {
+      state = {};
+    }
+    if (!Array.isArray(state.asked)) state.asked = [];
+    if (!Array.isArray(state.open)) state.open = [];
+
+    var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+    var counterEl = document.getElementById('askedCount');
+    var totalEl = document.getElementById('totalCount');
+    var readAllBtn = document.getElementById('readAll');
+    totalEl.textContent = String(qas.length);
+
+    function save() {
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    }
+    function refreshCounter() {
+      counterEl.textContent = String(state.asked.length);
+    }
+    function setOpen(qa, open) {
+      qa.classList.toggle('open', open);
+      var id = qa.getAttribute('data-id');
+      var i = state.open.indexOf(id);
+      if (open && i < 0) state.open.push(id);
+      if (!open && i >= 0) state.open.splice(i, 1);
+    }
+    function markAsked(qa) {
+      qa.classList.add('asked');
+      var id = qa.getAttribute('data-id');
+      if (state.asked.indexOf(id) < 0) state.asked.push(id);
+    }
+
+    qas.forEach(function (qa) {
+      var btn = qa.querySelector('.q');
+      btn.addEventListener('click', function () {
+        var opening = !qa.classList.contains('open');
+        setOpen(qa, opening);
+        if (opening) markAsked(qa);
+        save();
+        refreshCounter();
+      });
+    });
+
+    qas.forEach(function (qa) {
+      var id = qa.getAttribute('data-id');
+      if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+      if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+    });
+    refreshCounter();
+
+    readAllBtn.addEventListener('click', function () {
+      var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+      qas.forEach(function (qa) {
+        setOpen(qa, expand);
+        if (expand) markAsked(qa);
+      });
+      readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+      readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+      save();
+      refreshCounter();
+    });
+  })();
+  </script>
+</body>
+</html>

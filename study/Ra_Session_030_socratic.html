@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 30 次集会 · 天真的终点 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>天真的终点</h1>
+    <div class="sub">《一的法则》第 30 次集会 · 1981 年 2 月 24 日 · 卷二（27–50）—— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <section class="chapter">
+    <h2>一 · 选择之门：极性从觉察开始</h2>
+    <p class="arc">开场即是一个宇宙级推演。极性是这套游戏的发动机，于是发问者决定把它一路追到源头——合一本身。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>我先摆一个陈述请你纠错：造物是单一实体。既然只有「一个」，唯一可能的服务不就是服务自我吗？ <span class="fn">30.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>发问者的推演是：一旦这个「一」自我细分，「一部分服务另一部分」的概念才诞生，服务自我与服务他人的对等由此而来。Ra 判定此陈述颇具洞察力，但只对到最后一个分句——<b class="en">This statement is quite perceptive and correct until the final phrase in which we note that the polarities begin to be explored only at the point when a third-density entity becomes aware of the possibility of choice between the concept, or distortion, of service to self or service to others.</b>（这个陈述颇具洞察力且正确，直到最后一个分句；我们要指出，极性唯有等到第三密度实体觉察到有可能在「服务自我」或「服务他人」这个概念、亦即变貌之间做出选择时，才开始被探索。）细分生出服务的两种样式，但「极性」另有起点。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>等等——那按理则细分出来的个体，一落进时空就该自带极性吧？否则朝向是从哪儿来的？ <span class="fn">30.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>恰恰在这里，Ra 划下界线：个体化不等于极性化。极性不是随细分即刻分配的出厂设置，而是要等那个实体亲眼看清「服务自我还是服务他人」是一道真选择题，才开始被探索、被积累。换句话讲，在岔路被看见之前，走得再远也谈不上选边。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>那「看见岔路」之前的漫长岁月里，意识活在什么阶段？ <span class="fn">30.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 给它起了名字：无自我意识的、天真的阶段。<b class="en">This marks the end of what you may call the unselfconscious, or innocent, phase of conscious awareness.</b>（这标志着你们可称之为无自我意识的、或天真的意识觉知阶段的结束。）第三密度的入场不是换个地方继续活，而是第一次被要求：选。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 选 择</div>
+      <p class="txt">极性不是出厂配置——觉察到「可以选」的那一刻，极性才开始被探索。</p>
+      <p class="cor">天真的结束不靠长大，靠第一次真正的选择。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>二 · 三面一体：心、身、灵各是什么</h2>
+    <p class="arc">选择需要一个承受选择的结构。既然要选，就得先弄清「谁在选」——发问者顺势要求 Ra 把心智、身体、灵性拆开定义。Ra 拆了，但拆完又把它们焊了回去。</p>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>那就请分别定义这三样。先从最「实」的身体开始。 <span class="fn">30.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先泼一瓢冷水：这些统统是简化用的描述性标签，各自其实都是一组能量焦点。<b class="en">These terms are all simplistic descriptive terms which equal a complex of energy focuses; the body, as you call it, being the material of the density which you experience at a given space/time or time/space…</b>（这些术语都是简化的描述性术语，各自等同于一组能量焦点的复合体；所谓身体，是你在某个给定的空间/时间或时间/空间里所体验的那个密度的材料……）这套材料可供「物理显化」这类变貌取用——身体是舞台的地板，不是演员本人。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>那心智呢？它就是脑子里那些念头的总称吗？ <span class="fn">30.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>心智是个复合体，站在灵与身之间做中转：<b class="en">The mind is a complex which reflects the inpourings of the spirit and the up-pourings of the body complex.</b>（心智是一个复合体：向内映照灵性的注入，向上承接身体复合体的上涌。）它较有意识的层面装着你们所知的感受、情绪与智性思维——念头只是这一层的库存，不是全部。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>往深处挖呢——心智再往下走，到底是什么？ <span class="fn">30.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>是一棵树的根部：<b class="en">Moving down to the roots of mind we find the progression of consciousness which gradually turns from the personal to the racial memory to the cosmic influxes, and thus becomes a direct contactor of that shuttle which we call the spirit complex.</b>（沿心智之树往下走到根，会发现意识的递进：从个人记忆，转向种族记忆，再转向宇宙的涌入——由此成为那个我们称之为灵性复合体的穿梭载具的直接接触者。）直觉在半途调谐于整体存在；挖到根，接上的正是灵。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>最后是灵性——说白了，它就是「灵魂」的雅称吧？ <span class="fn">30.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>它更像管道而非物件：<b class="en">This spirit complex is the channel whereby the inpourings from all of the various universal, planetary, and personal inpourings may be funneled into the roots of consciousness, and whereby consciousness may be funneled to the gateway of intelligent infinity through the balanced intelligent energy of body and mind.</b>（这个灵性复合体是一条管道：种种宇宙级、行星级、个人级的注入经它汇入意识之根；意识也经它、凭身与心的平衡智能能量，被送往智能无限的门户。）所以定义虽可分立，Ra 却拒绝拆开处理——<b class="en">mind, body, and spirit are inextricably intertwined and cannot continue, one without the other.</b>（心智、身体与灵性难分难解地交织，谁也离不开谁而存续。）你们在体验中做的功课，靠三者的互动完成，不靠任何单打独斗的一项。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 三 面</div>
+      <p class="txt">心、身、灵可以分开定义，不能分开存活——一切功课都由三者的互动完成。</p>
+      <p class="cor">所以 Ra 的用词始终是心/身/灵复合体，从不单说「灵魂」。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>三 · 穿过死亡：失去什么，敞开什么</h2>
+    <p class="arc">三件套既然焊死在一起，最先要检验的边界就是死亡——化学身体一撤，这套复合体还剩几成？</p>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>那么人死——离开这一密度、这段投生——之后，还剩下心/身/灵复合体吗？ <span class="fn">30.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>剩下，而且相当完好。<b class="en">The mind/body/spirit complex is quite intact; the physical body complex you now associate with the term "body" being but manifestation of a more dense, and intelligently informed, and powerful body complex.</b>（心/身/灵复合体完好无损；你们如今与「身体」一词相连的物理身体，只是一个更致密、更富智能信息、也更强有力的身体复合体的显化。）死亡换掉的是外壳，不是住客。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>换壳总得掉点什么——心智和灵性，会受损吗？ <span class="fn">30.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>用你们的话说，损失「很大」：<b class="en">there is a great loss of mind complex due to the fact that much of the activity of a mental nature of which you are aware … is as much of a surface illusion as is the chemical body complex.</b>（心智复合体会损失惨重：你们在时空体验中所觉察的许多心智活动，其实与化学身体一样，只是表层幻象。）幻象随壳一起退场。但换一种说法——<b class="en">In other terms, nothing whatever of importance is lost; the character or, shall we say, pure distillation of emotions and biases, or distortions and wisdoms, if you will, becoming obvious for the first time…</b>（换个说法：没有任何要紧之物丢失；性格——或者说情感与偏好、变貌与智慧的纯粹蒸馏——第一次变得显明……）生前被忽视、被低估的底色，此刻才终于看得清。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>那灵性通道呢——也跟着变窄，还是反而变通？ <span class="fn">30.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>反而大开。<b class="en">In terms of the spiritual, this channel is then much opened due to the lack of necessity for the forgetting characteristic of third density.</b>（就灵性而言，这条管道随即大大敞开，因为第三密度特有的遗忘不再必要。）幕布一撤，通路就不再上锁——第三密度的全部装置里，最先断电的是遗忘。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 蒸 馏</div>
+      <p class="txt">死亡收走的只是与化学身体同层的表面幻象；要紧之物一样不丢，纯蒸馏首次显明。</p>
+      <p class="cor">遗忘是第三密度的专属装置，出了密度就断电。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>四 · 从随机到觉醒：起源、恐龙与双性繁殖</h2>
+    <p class="arc">死亡带不走要紧之物，那就继续往前追：这个能穿过死亡的复合体最初从哪儿来？追到第一密度的起点，再落回第二密度的地面看看现场。</p>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>好，追到底。心、身、灵三样，最初谁先谁后？是灵造心智、心智再造身体吗？ <span class="fn">30.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 说你追溯的是演化，而演化没有这样的流水线：<b class="en">the consciousness being first, in first density, without movement, a random thing.</b>（意识最先出现，在第一密度里，没有运动，是一件随机之物。）叫它心智还是身体只是语义问题；而无论叫什么，有一件事 Ra 要钉死：<b class="en">We call it mind/body complex, recognizing always that in the simplest iota of this complex exists, in its entirety, the One Infinite Creator.</b>（我们称之为心/身复合体，同时始终体认：这复合体里哪怕最微小的一点，也完整地存在着太一无限造物主。）起点处没有碎片，每一粒都装着全部。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>那灵性呢？是后来才补装的第三件零件？ <span class="fn">30.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>是第二密度才「醒」的：心/身复合体发现成长、转向光，灵性复合体由此被唤醒，把向上的螺旋推向无限造物主的爱与光。但 Ra 立刻补了一句要紧的话——<b class="en">The addition of this spirit complex, though apparent rather than real, it having existed potentially from the beginning of space/time, perfects itself by graduation into third density.</b>（灵性复合体的加入虽属表观而非真实——它自空间/时间之初便以潜能存在——要经由毕业进入第三密度才臻于完善。）不是新增的零件，是迟到的显影。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>那「毕业」的门槛、激活的开关，装在哪里？ <span class="fn">30.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>又回到第一律那道门：觉察到选择。<b class="en">When the mind/body/spirit complex becomes aware of the possibility of service to self or other-self, then the mind/body/spirit complex is activated.</b>（当心/身/灵复合体觉察到服务自我或其他自我的可能性，心/身/灵复合体就被激活了。）起源讲到这里，与本集开头扣进了同一个环：结构是演化给的，极性是选择给的。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>起源清楚了，看现场——第二密度的地球上住着谁？ <span class="fn">30.6–30.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>双足实体和恐龙，同时同地栖息。听着像两个不相容的物种挤一间屋，但 Ra 请你从自由意志作用于演化的角度看：<b class="en">There are paths that the mind/body complex follows in an attempt to survive, to reproduce, and to seek in its fashion that which is unconsciously felt as the potential for growth; these two arenas, or paths, of development being two among many.</b>（心/身复合体为了生存、繁衍，并以自己的方式追寻那被无意识地感到的成长潜力，会循着不同的路径走；这两个发展场域或路径，只是众多路径中的两条。）不是谁占了谁的地盘——自由意志本来就开出许多条路。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>那恐龙呢？新闻里总在问，它们怎么突然就没了。 <span class="fn">30.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 的答案短得像电报：<b class="en">These entities could not feed their body complexes.</b>（这些实体无法喂养它们的身体复合体。）没有陨石传奇，也没有天罚剧情——原因与解释，就这一句。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>第二密度还首次出现了双性繁殖——这么早就有了「性」，图什么？ <span class="fn">30.9–30.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>图的是第三密度的地基。<b class="en">The second density is one in which the groundwork is being laid for third-density work.</b>（第二密度正是为第三密度的功课打地基的密度。）繁殖的基本机制，到第三密度会化成巨大的服务潜能：彼此磁性吸引的实体密切相处，除了能量转移，还能彼此做出独立实体得不到的种种服务。当发问者把本意挑明——最初的原因，是不是增加太一造物主的体验机会？——Ra 答得不只是正确：<b class="en">This is not merely correct but is the key to that which occurs in all densities.</b>（这不仅仅正确，而且是所有密度中发生之事的关键。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>那第二密度的动物自己沾光吗？比如发问者家那只叫甘道夫的公猫。 <span class="fn">30.12–30.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>绝大部分不沾——<b class="en">For the greater part, by far, this is not the case in second density, the spiritual potentials being those of third density.</b>（但就绝大部分而言，第二密度并非如此：灵性的潜能属于第三密度。）甘道夫是例外中的例外：先前已个体化，又在这一世投入极巨，因而成了其物种中的罕见样本；它与另一只同样带着第三密度投入的猫之间，<b class="en">Thus the formation of what could be seen to be recognizably love did exist in this relationship.</b>（于是，一种可辨认出是爱的东西，确实在这段关系里形成了。）机会属于第三密度，偶尔也会提前透支给足够投入的第二密度实体。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 地 基</div>
+      <p class="txt">第二密度的一切机制——包括双性繁殖——都是第三密度功课的地基；而贯穿所有密度的关键是：增加太一造物主的体验机会。</p>
+      <p class="cor">恐龙的退场理由，在整场通讯里只占一行：养不活自己。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>五 · 行星与星系：谁开局更早</h2>
+    <p class="arc">复合体在行星上苏醒，行星自己也有履历。最后一节把镜头拉到最大尺度——太阳系各行星走到哪一步，银河中心又为何「领先」？</p>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>那把镜头拉远：太阳系这几颗行星，各自的形而上履历怎么写？ <span class="fn">30.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 只讲有个体心/身/灵复合体曾、正或将体验的行星，其余球体算作理则本身的一部分。金星是快班：Ra 的故乡，进化迅速，靠的是和谐的互动；火星是中断的课：第三密度中途因表面失去宜居条件而停摆，要用你们的千年尺度慢慢疗愈；土星与无限智能有深厚亲和，守护者们栖于它时间/空间的磁场；天王星走得最从容——<b class="en">The planetary entity known to you as Uranus is slowly moving through the first density and has the potential of moving through all densities.</b>（你们所知为天王星的行星实体，正缓慢地走过第一密度，并具有走过所有密度的潜力。）地球的履历你们最熟，Ra 说先前已讲了许多。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>那银河中心呢？你说过理则遍布星系——是不是越靠中心，恒星干脆没有行星系，只剩光秃秃的先进？ <span class="fn">30.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这个推论被 Ra 直接否掉。<b class="en">The Logos has distributed itself throughout your galactic system. However, the time/space continua of some of your more central sun systems is much further advanced.</b>（理则已将自身分布遍及你们的银河系；然而，你们一些更靠近中心的太阳系统，其时间/空间连续体要先进得多。）行星系哪里都有；中心的先进不在「有没有」，在「早多少」。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>那所谓「灵性密度越靠中心越高」是真的？住得近就被优待？ <span class="fn">30.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>密度或质量确实为人所知，但原因毫无神秘：<b class="en">However, this is due simply to the varying timelessness states during which the planetary spheres may coalesce, this process of space/time beginnings occurring earlier, shall we say, as you approach the center of the galactic spiral.</b>（然而这仅仅是由于行星球体得以凝聚的无时间状态各不相同——越靠近银河螺旋的中心，空间/时间的开端发生得越早。）不是偏爱，只是开局更早。顺带一提，Ra 说到这里就宣告这是本集最后一个完整问题——器皿有些不适，他不愿耗竭她。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 时 差</div>
+      <p class="txt">银河中心的「灵性领先」不是恩宠，只是行星凝聚得早——无时间处的先后，落进时空就显形为先进。</p>
+      <p class="cor">换个尺度看，先进只是一条起跑线。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>双性繁殖为第三密度埋下的服务潜能，要靠「能量转移」来流动——那这道能量究竟沿哪些层次走，又会在哪一层被堵住？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它只等一天——1981 年 2 月 25 日，第 31 次集会的开篇：Ra 先应了器皿「能否独自散步」的小请，随后发问者便把上一本书末尾的性能量转移材料重新摆上桌面，逐条光芒展开。 <span class="fn">→ 31.1–31.2</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 30.0–30.18 原文；英文引文逐字摘录，中文释义为自拟。本集例行问答从简：因器皿不适，Ra 在 30.16 即宣告完整问答到此为止；随后只答了 Sam Millar 极化器一问（30.17——按现况无助益，并嘱除录音必需外勿携电性、磁性设备入席），确认器皿平衡良好、唯肌肉痉挛使静姿不适，便致意离去（30.18）。Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-030';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 4 次集会 · 从塔到人 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>从塔到人</h1>
+    <div class="sub">《一的法则》第 4 次集会 · 1981 年 1 月 22 日 · 卷一 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <!-- ============ 节一 ============ -->
+  <section class="chapter">
+    <h2>一 · 形状之谜：金字塔为什么长这样</h2>
+    <p class="arc">上集收尾时悬着一问——金字塔的形状与启蒙的关系。Ra 点头：现在正是问它的适当时间/空间。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>接着上集说——那道没来得及答的题：金字塔的形状，对启蒙到底有没有影响？ <span class="fn">4.1 – 4.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>有，且不止一层用途。形状的第一个用途关乎身体复合体的启蒙；至于灵性的启蒙，则是更精心的设计——<b class="en">The initiation of spirit was a more carefully designed type of initiation as regards the time/space ratios about which the entity to be initiated found itself.</b>（就待启蒙者所身处的种种时间/空间比率而言，灵性启蒙是更精心设计的类型。）同一个形状，先服务于身体的启蒙，再以更精细的方式用于灵性。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>「更精心」——精在哪里？启蒙者到底该站在哪？ <span class="fn">4.2 – 4.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 请你把每个侧面的三角形再切成四个相等的三角形：四侧第一层的交点，会在半空围出一枚水平菱形——<b class="en">forms a diamond in a plane which is horizontal</b>（在一个水平平面上形成一枚菱形）。这枚菱形的中点，就是无限维度的能量流与心/身/灵复合体各能量场交汇的适当位置。于是启蒙者立于塔的中线上、处在由交点定出的那个高度——发问者如此复述，Ra 确认无误。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>立在那一点上，汇聚的就是「超维度」的能量吧？ <span class="fn">4.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这个词可以用，Ra 也收下了，但随手纠正：<b class="en">there are no "extra" dimensions. We would prefer the use of the term "multi" dimensions.</b>（没有「额外」的维度；我们更愿意用「多重」维度这个词。）既然没有哪个维度是多余附送的，「额外」二字就站不住——用词的精确，本身就是这堂课的一部分。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>那么费这么大的劲设计这个形状，到底想让站在那一点上的人做什么？ <span class="fn">4.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>感知，然后传导。设计意图是让<b class="en">the one to be initiated would, by mind, be able to perceive and then channel this, shall we say, gateway to intelligent infinity</b>（待启蒙者能凭心智感知、进而传导这个——容我们说——通往智能无限的入口）。石头只负责把能量聚到一点；点上的活儿，全交给心智。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 聚 焦</div>
+      <p class="txt">四面各切四份，交点围菱形，菱形之心即入口——几何即功能，形状服务的是心智，不是石头。</p>
+      <p class="cor">推论：没有「额外」维度，只有「多重」维度——纠正一个词，也是一堂课。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节二 ============ -->
+  <section class="chapter">
+    <h2>二 · 走调的钢琴：塔还在，曲还准吗</h2>
+    <p class="arc">既然形状与位置的几何已经清楚，下一个参数是尺寸：越大越灵吗？还有——吉萨那一座，今天还开得了口吗？</p>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>那建得越大越灵？尺寸是启蒙效力的函数吗？ <span class="fn">4.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>每种尺寸都有自己的流入点——<b class="en">Each size pyramid has its own point of streaming in of intelligent infinity.</b>（每种尺寸的金字塔都有其自身的智能无限流入点。）小到能置于身体上方或下方的小塔，随身体与入口点的相对位置不同，各有特定效果。启蒙用的塔则须高耸到整个身体能休憩于聚焦区之中；疗愈还多一条要求：管道与被疗愈者都得进得了那个焦点。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>那吉萨那座最大的，今天还能用来做启蒙吗？ <span class="fn">4.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 打了个比方：它像<b class="en">the piano out of tune: it, as this instrument would express, plays the tune, but oh so poorly</b>（一架走调的钢琴：曲子还弹得出，只是弹得太糟）。不和谐会刺痛敏感的人——塔还在，音走了。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>好好的塔，怎么会走调？ <span class="fn">4.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>两处失谐。其一，行星电磁场偏移，流入点跟着偏移；其二，有人曾把这块启蒙与疗愈之地挪作不那么悲悯的用途，留下不和谐的振动。如今<b class="en">Only the ghost of the streaming still remains</b>（只剩流束的一缕幽影）。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>那今天用现成材料重造一座、认真对准，行得通吗？ <span class="fn">4.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>建是能建的，而且材料根本不重要——<b class="en">The material used is not critical, merely the ratios of time/space complexes.</b>（材料并非关键，关键的是时间/空间复合体的比率。）但要把结构用于启蒙与疗愈，则完全取决于尝试此事的管道之内在修习。塔可以现造，修为没法现造。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>那今天还有人接得住这件事吗？ <span class="fn">4.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>有人能承担这召唤，但 Ra 同时把时代翻页了：金字塔的时代已经过去——当年所需的某种「对纯净的理解」，随着流束旋转、万物演化，已变成更开明的看法；<b class="en">there are those among your people at this time whose purity is already one with intelligent infinity. Without the use of structures, healer/patient can gain healing.</b>（你们人群中此时已有纯净与智能无限合一者——无需结构，疗愈者/患者之间即可达成疗愈。）结构曾是脚手架，如今楼已封顶。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 走 调</div>
+      <p class="txt">结构会老，比率不老——今天建一座塔不难，难的是让用塔的人配得上塔。</p>
+      <p class="cor">彩蛋：大金字塔还在弹那首曲子，只是走调。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节三 ============ -->
+  <section class="chapter">
+    <h2>三 · 两类人：能力从谁身上开始</h2>
+    <p class="arc">塔翻篇了，路没断——Ra 已允诺指导疗愈技术。现在回到人本身：头一个问题，从谁身上开始？</p>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>先把话说死：你真的能指导疗愈技术吗？ <span class="fn">4.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>能，而且路不止一条——<b class="en">many systems of teach/learning the healing/patient nexus are proper given various mind/body/spirit complexes.</b>（鉴于心/身/灵复合体的多样性，许多教导/学习疗愈关系的系统都是适当的。）Ra 请你想象：早期周期的心智相对简单，同样的复合体在多次投生后扭曲较少、却往往过于复杂；还有跨维度而来、技能有时全然潜藏的服务者——不同的来路，配不同的教法。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>那我的第一步是什么？直接告诉我吧。 <span class="fn">4.10 – 4.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 偏不替他走路：<b class="en">I cannot tell you what to ask.</b>（我不能告诉你们该问什么。）只点了一句：极化环境里「健康」只有一种，复合体的类型却显著多样，每种类型须走自己的学习/教导。发问者只好自己猜——「第一步，是找到一个把能力带进这次投生的个体？」猜对了；且选定之后，Ra 可以给指导：<b class="en">This is possible given the distortions of vibratory sound complexes.</b>（考虑到声音振动复合体的变貌，这是可能的。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>那这个人，必然是「活出一的法则」的人吧——哪怕他讲不出一条教义？ <span class="fn">4.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">This is both correct and incorrect.</b>（这既正确又不正确。）对的一半，适用于像发问者这样带着朝向疗愈之变貌的人；错的一半在于：有些人在空间/时间幻象中的活动并不反映一的法则，能力却照样找到了通往智能无限的路径——不论这变貌出自哪个存在层面。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>慢着，没听懂——不活法则的人也能开管道？ <span class="fn">4.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 应请求重述，且力求更短：能疗愈的有两种。一种是<b class="en">Two kinds there are who can heal: those such as yourself who … can heal but do not</b>（像你这样天生带着「给予一的法则之知识」倾向、能疗愈却不疗愈的）；另一种对一的法则并无有意识的显著朝向，却打开了通往同样能力的管道——没有所谓适当的训练，也照样疗愈。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>那第二种人岂不占了便宜——不用修法则，能力照拿？ <span class="fn">4.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>恰恰埋着危险：<b class="en">those whose life does not equal their work may find some difficulty in absorbing the energy of intelligent infinity</b>（生活配不上工作的人，吸收智能无限的能量会遇到困难）——扭曲由此而生，殃及自己与他人，甚至不得不收手。愿意在思想、言语、行动上受训的寻求服务者，才端得稳这份能力。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>最后一句实话：你们，愿意训练我们吗？ <span class="fn">4.15 – 4.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>先是一句<b class="en">It is possible.</b>（这是可能的。）发问者不满足，把问题压缩到只剩主谓宾——「你们会吗？」答：We will，我们会。训练之约，就此定下。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 两 类</div>
+      <p class="txt">能开管道的人未必敬法则；敬法则又肯受训的人，才端得稳这份能力。</p>
+      <p class="cor">推论：生活配不上工作，能力会反过来伤人。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节四 ============ -->
+  <section class="chapter">
+    <h2>四 · 三修大纲：心智、身体、灵性</h2>
+    <p class="arc">「我们会」——约既定。那么这门课到底练什么？发问者坦白：连该问什么都不知道，先讨一份大纲。</p>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>训练计划能给个大纲吗？我现在连问题都提不出来。 <span class="fn">4.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这份坦白恰是好的起点——Ra 说，大纲正是适当的切入。第一修：<b class="en">the mind must be known to itself. This is perhaps the most demanding part of healing work.</b>（心智必须被它自己知晓；这或许是疗愈工作中最困难的部分。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>为什么偏偏把「心智自知」排在第一？ <span class="fn">4.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>因为<b class="en">consciousness is the microcosm of the Law of One</b>（意识是一的法则的微观宇宙）。心智若认识了自己，疗愈最重要的部分已然发生——个体的意识本身，就是那法则的一个小宇宙；向内认出它，向外才谈得上疗愈。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>第二修呢？身体要练什么？ <span class="fn">4.18</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>从稠密处想起：想象身体、想象它较稠密的面向，再进到能量路径的最精微知识——是这些路径的流转让身体充能。而这一修的枢纽在转化：身体的一切自然功能，<b class="en">have all aspects from dense to fine and can be transmuted to what you may call sacramental</b>（皆有从稠密到精微的所有面向，且可转化为你们可称为神圣的事物）。修的正是自然功能运用中爱与智慧的平衡。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>第三修——灵性，听着最玄。它到底做什么？ <span class="fn">4.18</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 只给了一块磁铁：两极，一极向上伸展，一极向下延伸。灵性的功能，是<b class="en">to integrate the upreaching yearning of the mind/body energy with the downpouring instreaming of infinite intelligence</b>（整合心/身能量向上伸展的渴望，与无限智能向下倾注的流入）。前两修在此接通：心身的向上，接住无限的向下。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>这些练习会具体到什么程度？你会手把手示范吗？ <span class="fn">4.19</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>差着一层：Ra 此时并未投生在你们人群中——<b class="en">we can guide and attempt to specify, but cannot, by example, show</b>（能引导、能尝试说明，却无法以身示范）——这是不利条件。Ra 顺手把课程定位说破：疗愈不过是一的法则的一个变貌，要达成对该法则的无扭曲理解，不必真的疗愈任何人，只需运用理解的修习。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 三 修</div>
+      <p class="txt">心智自知、身体成圣、灵性接通——三修各有次第，第三修把前两修连起来。</p>
+      <p class="cor">推论：老师无法示范，路只能自己走。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节五 ============ -->
+  <section class="chapter">
+    <h2>五 · 法则登场：一，与疗愈如何发生</h2>
+    <p class="arc">三修的框架有了，可整座课还缺地基——法则本身。发问者知道 Ra 不能主动建议，于是改为直接请求：陈述。</p>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>你不能给建议——那换个问法：能否直接陈述一的法则，和疗愈的法则？ <span class="fn">4.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 给出了正面陈述：<b class="en">all things are one, that there is no polarity, no right or wrong, no disharmony, but only identity</b>（万物为一；没有极性，没有对错，没有不和谐，只有同一性）。<b class="en">All is one, and that one is love/light, light/love, the Infinite Creator.</b>（一切是一，而那个一即爱/光、光/爱、无限造物主。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>那「疗愈的法则」呢？疗愈到底怎么发生？ <span class="fn">4.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>当一个心/身/灵复合体<b class="en">realizes, deep within itself, the Law of One</b>（在自身深处领悟一的法则）——没有不和谐、没有不完美、一切完整而完美——它之内的智能无限，便把身、心、灵的幻象重新形塑为与法则一致的形态。而<b class="en">The healer acts as energizer or catalyst for this completely individual process.</b>（疗愈者在这场全然个体化的过程中，只是充能器或催化剂。）真正的医生，在病人自己里面。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>疗愈者只当催化剂——那请求学习的人，自己要担什么？ <span class="fn">4.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>担一份责任：请求学习疗愈的人，必须承担对这个「请求/接收」的责任变貌——由此疗愈。<b class="en">This is a[n] honor/duty which must be carefully considered in free will before the asking.</b>（这是一项荣誉/义务，必须在开口请求之前，于自由意志中仔细考量。）荣耀与重量，一并到手。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q24">
+      <button class="q"><span class="mark">问 24</span>今天就到这儿？器皿撑得住一天两次吗？ <span class="fn">4.21 – 4.22</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>今天到此——约莫这个长度的工作，对这个器皿最滋养。至于一天两次：<b class="en">This instrument is capable of two sessions a day.</b>（这个器皿能够一天进行两次集会。）但须多吃食物以补发声之所耗，并监控活动以防过度——Ra 补了一句：我们不愿耗尽这个器皿。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 同 一</div>
+      <p class="txt">疗愈不在疗愈者手里——深处认出「一切完整而完美」的那一刻，智能无限自会把幻象重形。</p>
+      <p class="cor">推论：开口请求学习之前，先掂一掂那份荣誉/义务的重量。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q25">
+      <button class="q"><span class="mark">问 25</span>明晚开工。Ra 说过疗愈者并非靠示范运作——那么病床边的那个人，究竟靠什么在病人身上造出「让他能自我疗愈」的心智配置？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在一夜之后——1981 年 1 月 23 日，第 5 次集会的开篇第一问。 <span class="fn">→ 5.1</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 4.1 – 4.23 原文；英文引文逐字摘录，中文为自拟。器皿例行问答（4.21 – 4.23）按惯例从简——约莫此长度的集会最滋养器皿，Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-004';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

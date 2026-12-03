@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 13 次集会 · 无限的第一念 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>无限的第一念</h1>
+    <div class="sub">《一的法则》第 13 次集会 · 1981 年 1 月 29 日 · 卷一 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <section class="chapter">
+    <h2>一 · 署名：信使不做作者</h2>
+    <p class="arc">上一集以道别收束；本集开篇，发问者带着歉意和一个出版计划回来——只是第一句话，就把三件事揉成了一团。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>先为之前摸索方向时问出的「愚蠢问题」道个歉。这本书我想这样准备：从造物的开端讲起，跟随人类的进化一路写下来，始终探究一的法则如何被运用；书名就叫《一的法则》，作者署 Ra。这些你同意吗？ <span class="fn">13.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>同意之前，先拆件。Ra 请他把每个要达成一致的领域分开来问：<b class="en">Your query is unclear. Would you please state as separate queries each area of agreement?</b>（你的询问不清晰；请将每个需要达成一致的领域，作为单独的询问来陈述，好吗？）一个问题捆三件事，回答就无从聚焦——这场通讯的第一课不在正文里，而在提问的方式里。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>那拆第一件：从造物开端写到当下、以人为线索——这个写法本身可以吗？ <span class="fn">13.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这件事 Ra 不替他拿主意：<b class="en">This is completely your discernment/understanding/ decision.</b>（这完全是你们的辨别/理解/决定。）书的骨架是发问者自己的功课——信使只负责传递，不代为定夺。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>第二件：书名《一的法则》，作者署 Ra。 <span class="fn">13.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>一半收下，一半退回：<b class="en">The title of the book is acceptable. The authorship by vibratory sound complex Ra is, in our distortion of understanding, incomplete. We are messengers.</b>（书名是可以接受的；但以声音振动复合体 Ra 作为作者，在我们理解的变貌中是不完整的——我们是信使。）让信使在作者栏署名，等于让传递冒认了创造。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>那作者栏到底该写谁？ <span class="fn">13.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 只提一个请求：若仍要用这个名字，请附上 <b class="en">An humble messenger of the Law of One</b>（「一的法则的一位谦卑信使」）这个短语。这一行小注，是 Ra 给自己全部工作的定位——接下来整场宇宙论的讲述，都从这个姿态出发。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 信 使</div>
+      <p class="txt">法则不署名：传递者能占有的位置，只有「谦卑信使」一行小注。</p>
+      <p class="cor">本节还藏了另一课——复合问题请拆开问；精确提问，是这场通讯的第一件功夫。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>二 · 起点：无限动了第一念</h2>
+    <p class="arc">署名谈妥：书名归《一的法则》，作者旁只留一行小注。现在照发问者的蓝图开卷——从最远处问起：造物里第一个已知之物是什么？</p>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>好了，开卷第一问：造物中最早、第一个已知的事物是什么？ <span class="fn">13.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">The first known thing in the creation is infinity. The infinity is creation.</b>（造物中第一个已知的事物是无限；无限就是造物。）起点不是某个「东西」，而是一个没有边界的东西——并且它同时就是全部造物。第一句答语，就把「开端」与「全部」说成了同一件事。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>从这无限里，怎么生出我们体验为造物的一切？下一步是什么？ <span class="fn">13.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>一步，只有一句话：<b class="en">Infinity became aware. This was the next step.</b>（无限变得觉察；这就是下一步。）第一事件不是一声巨响，而是「知道」——无限先觉察了，创造才谈得上开始。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>觉察之后呢？ <span class="fn">13.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">Awareness led to the focus of infinity into infinite energy.</b>（觉察导致无限聚焦为无限能量。）你们用各种声音振动复合体称呼它，最常见的是「理则」或「爱」。而造物主，是 <b class="en">the focusing of infinity as an aware or conscious principle called by us, as closely as we can create understanding/learning in your language, intelligent infinity</b>（无限聚焦为一个觉察的、有意识的原则——以我们能在你们语言中尽量造出理解/学习的最近似说法，称之为智能无限）。注意连命名都标明是「尽量接近」——Ra 对自己措辞的克制，和上一节的署名是同一种姿态。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>那再下一步？ <span class="fn">13.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这一步此刻还没走完：<b class="en">The next step is an infinite reaction to the Creative Principle following the Law of One in one of its primal distortions, freedom of will.</b>（下一步是对造物原则的无限反应，遵循一的法则在其原初变貌之一——自由意志——中的运作。）能量随后从智能无限中涌出：<b class="en">The energy moves from the intelligent infinity due, first, to the outpouring of randomized creative force, this then creating patterns which, in holographic style, appear as the entire creation no matter which direction or energy is explored.</b>（能量从智能无限中流出，首先是由于随机化创造力的倾泻；这随后创造出各种图样——以全息的方式，无论朝哪个方向或能量探索，都显现为整个造物。）图样再规律化为各自的节律与场，维度与宇宙就此生出。创造用的是进行时。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 觉 察</div>
+      <p class="txt">第一个已知之物是无限，而无限就是造物；第一事件不是「有了什么」，而是无限变得觉察。</p>
+      <p class="cor">创造至今仍是进行时——「下一步」没有完工日期。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>三 · 跳步：扶手不是地形</h2>
+    <p class="arc">既然觉察已聚焦为智能无限、自由意志放出了无限维度，发问者一步跨到天上的星星——抢在「物质宇宙诞生」之前。</p>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>蓝图第一节讲完，该讲天上了吧——银河系和这个行星系统是怎么形成的？ <span class="fn">13.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先立界碑再补桥：<b class="en">You must imagine a great leap of thought in this query, for at the last query the physical, as you call it, universes were not yet born.</b>（在这个询问中，你必须想象一个思想的巨大飞跃——因为在最后一个询问时，如你们所称的物理宇宙尚未诞生。）补桥的钥匙是光：<b class="en">this vibrational distortion of infinity is the building block of that which is known as matter</b>（无限的这个振动变貌，是被称为物质之物的构建基石）——能量个体化为共同造物主，物质才开始；而「爱之光」被赋予的那个直线悖论，正是太阳系、星系、行星全都旋转并趋向透镜状的原因。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>等等——我是不是抢跑了，跳到你还没讲的过程前面去了？要不要把那一段补上？ <span class="fn">13.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 说缝隙已经垫上了：<b class="en">I attempted to bridge the gap. However, you may question me in any manner you deem appropriate.</b>（我试图弥合那道缝隙；不过，你可以以任何你认为合适的方式向我提问。）抢跑不扣分——教师负责补桥，提问者负责继续问。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>那退回我抢跑之前的那一步：它之后，下一步发生了什么？ <span class="fn">13.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>答案把「步骤」这个词本身拆掉了：<b class="en">The steps, as you call them, are, at the point of question, simultaneous and infinite.</b>（这些步骤——如你们所称的——在所询问的节点上，是同时且无限的。）线性追问在这里失灵：「下一步」是递给三维头脑的扶手，不是造物本来的形状。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 同 时</div>
+      <p class="txt">「下一步」是扶手，不是地形——在造物的节点上，步骤同时且无限。</p>
+      <p class="cor">抢跑不罚：Ra 当场把缝隙补上，教学继续。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>四 · 有限：众多性的门票</h2>
+    <p class="arc">「同时且无限」叫人无处下脚，于是退回岔路口，问那个最难措辞的问题：无限究竟怎么从自身里个体化出来？</p>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>好——这问题我在语言上就觉得吃力：智能无限，究竟怎么从它自身中个体化出来？ <span class="fn">13.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先给了一句难得的肯认：<b class="en">This is an appropriate question.</b>（这是一个恰当的问题。）答案是一个概念：智能无限辨出了「有限」——<b class="en">This concept was finity. This was the first and primal paradox or distortion of the Law of One.</b>（这个概念是有限；这是第一个、也是原初的悖论或一的法则之变貌。）于是那唯一的智能无限<b class="en">invested itself in an exploration of many-ness</b>（把自己投入对众多性的探索），而<b class="en">Due to the infinite possibilities of intelligent infinity, there is no ending to many-ness.</b>（由于智能无限的无限可能性，众多性没有终点。）探索在永恒的当下中自由延续——个体化的机关，是无限主动接受了「有限」。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>那我们所在的银河系，是无限智能亲自造的，还是某一份个体化的智能造的？ <span class="fn">13.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>后者：<b class="en">The galaxy, and all other things of material of which you are aware, are products of individualized portions of intelligent infinity.</b>（银河系，以及你所觉知的所有其他物质事物，都是智能无限之个体化部分的产物。）每份探索找到焦点便成为共同造物主，把爱/光导入智能能量，从而造出该宇宙的自然法则；每个宇宙再个体化、再作共同造物主，于是太阳系有了自己「本地坐标系」式的法则幻象。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>你说的全息——那多小的部分，还装着整体？ <span class="fn">13.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>没有下限：<b class="en">any portion, no matter how small, of any density or illusory pattern contains, as in an holographic picture, the One Creator which is infinity</b>（任何部分，无论多么微小，在任何密度或幻象模式中，都如全息图像般包含着作为无限的太一造物主）。紧接着是全书式的收束：<b class="en">Thus all begins and ends in mystery.</b>（因此，一切始于神秘，也终于神秘。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>回到脚下这套行星系统：它是一次性全部造成，还是先有太阳、再有其余？ <span class="fn">13.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>顺序是从大到小——这也是发问者把问题重述一遍后才得到的回答（Ra 起初以为此问已答过）。<b class="en">The process is from the larger, in your illusion, to the smaller.</b>（在你们的幻象中，这个过程是从较大到较小。）而完整的进程是：<b class="en">the progression is from the galaxy spiraling energy, to the solar spiraling energy, to the planetary spiraling energy, to the experiential circumstances of spiraling energy which begin the first density of awareness, or consciousness, of planetary entities.</b>（进程是从星系的螺旋能量，到太阳的螺旋能量，到行星的螺旋能量，再到螺旋能量的体验性情境——行星实体的第一密度觉察或意识由此开始。）楼梯已经搭到了行星表面。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 有 限</div>
+      <p class="txt">有限不是缺陷，是门票：无限为探索众多而先辨出「有限」，第一个悖论由此开门。</p>
+      <p class="cor">全息图没有最小片段——任何一小部分都装着整个太一造物主。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>五 · 台阶：从火与风到叶子</h2>
+    <p class="arc">个体化的链条落到行星：行星螺旋能量点起第一密度的觉察。现在沿楼梯向上——从火与风的「存在」，到叶子的「生长」。</p>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>那第一密度是什么？ <span class="fn">13.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>先看起点：行星环境中，<b class="en">all begins in what you would call chaos, energy undirected and random in its infinity</b>（一切始于你们所谓的混沌——能量在其无限中无导向且随机）。慢慢形成自我觉察的焦点，理则移动，光按共同造物主的节律把黑暗造成形。而第一密度是意识的密度：<b class="en">the mineral and water life upon the planet learning from fire and wind the awareness of being</b>（行星上的矿物与水之生命，从火与风中学习存在的觉察）。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>第一密度怎么往更大的觉察走？ <span class="fn">13.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>靠光自己的脾气：<b class="en">The spiraling energy, which is the characteristic of what you call light, moves in straight-line spiral, thus giving spirals an inevitable vector upwards to a more comprehensive beingness with regards to intelligent infinity.</b>（螺旋能量——即你们所谓的光之特征——以直线螺旋移动，从而赋予螺旋一个不可避免的向上向量，朝向关于智能无限的更全面的存在性。）向上不用外力推动：第一密度因此朝向第二密度的课程——一种包含生长、而非消解或随机变化的觉察。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>「生长」这个词——能举个看得见的例子吗？ <span class="fn">13.19</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>能，而且就在眼前。第二密度的特征是移动：<b class="en">This movement is the characteristic of second density, the striving towards light and growth.</b>（这种移动是第二密度的特征，即朝向光与生长的努力。）最简化的例子：<b class="en">A very simplistic example of second-density growth striving towards light is that of the leaf striving towards the source of light.</b>（一个关于第二密度生长朝向光努力的非常简化的例子，是叶子朝向光源的努力。）矿物从火与风里学「存在」，叶子朝光学「生长」——楼梯的第一级，踏上了第二级。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>那第一、第二密度的星球，肉眼能看出差别吗？ <span class="fn">13.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>都看得见：<b class="en">All of the octave of your densities would be clearly visible were not the fourth through the seventh freely choosing not to be visible.</b>（若非第四到第七密度自由选择不可见，你们密度的整个八度音程本都会清晰可见。）不可见不是性质，是婉拒——高密度存有不回避目光，只是自己选择不显现。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 生 长</div>
+      <p class="txt">向上的向量是光自带的：从火与风里的存在，到朝光而长的叶子——楼梯不用谁推，它自己向上。</p>
+      <p class="cor">高密度不可见不是性质，是选择。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>六 · 收割：指针在人手</h2>
+    <p class="arc">楼梯的最后一跃通向自我觉察——而脚下的地球，此刻正卡在第三与第四密度的门缝里。「收割」这个词，第一次落到当下。</p>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>那第二密度怎么跨进第三密度？ <span class="fn">13.21</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>机制一句话：<b class="en">The second density strives towards the third density, which is the density of self-consciousness, or self-awareness.</b>（第二密度努力朝向第三密度——即自我意识或自我觉察的密度。）途径是较高等的第二密度形态，被第三密度存有「赋予身份」，到成为自我觉察的心/身复合体的程度，<b class="en">thus becoming mind/body/spirit complexes and entering third density, the first density of consciousness of spirit</b>（从而成为心/身/灵复合体，进入第三密度——灵性意识的第一密度）。注意那个奇怪的动词——「赋予」：自我觉察，居然可以是别人给的？此处先按下不表。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>说完楼梯说脚下：地球现在在第几密度？ <span class="fn">13.22</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>两个答案同时成立：<b class="en">The sphere upon which you dwell is third density in its beingness of mind/body/spirit complexes. It is now in a space/time continuum, fourth density. This is causing a somewhat difficult harvest.</b>（你们所居住的球体，就其心/身/灵复合体的存在性而言是第三密度；它现正处于第四密度的空间/时间连续体中。这正造成一场有些困难的收割。）存在性还站在旧楼梯上，位置却已进了新房间——错位，就是困难的来源。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>那第三密度的行星，到底怎么变成第四密度？ <span class="fn">13.23</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先声明这是本集最后一个完整回答。钟点方面毫不含糊：<b class="en">The fourth density is, as we have said, as regularized in its approach as the striking of a clock upon the hour.</b>（第四密度——如我们曾说过的——在其来临上，如钟表整点报时一样规律。）太阳系的空间/时间已让这颗行星旋入不同振动配置，球体可以由此被新的变貌塑造。症结在人：你们人群的思想形态，令 <b class="en">the mind/body/spirit complexes of both individual and societies are scattered throughout the spectrum instead of becoming able to grasp the needle, shall we say, and point the compass in one direction</b>（个体与社会的各种心/身/灵复合体散落在整条光谱上，而未能——容我们说——抓住那根指针，让罗盘指向同一个方向）。于是许多人将重复第三密度周期；流浪者、教师与行家的能量都致力增加收割——<b class="en">However, there are few to harvest.</b>（然而，可收割者寥寥无几。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>最后问句眼前的：这次集会比之前几次稍短，有什么原因吗？ <span class="fn">13.24</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>有，而且具体到一个人：<b class="en">This instrument’s vital energy is somewhat low.</b>（这个器皿的生命能有些低。）爱与光的通讯，用的也是凡人的电池——能量低了，通讯就短。稍后再开一场也无妨，条件是 Ra 们随时监测器皿、可取用的材料变低即停手；当晚的晚场照常进行，Tom Flaherty 也获准到场帮忙。收割与通讯服从同一条律：能量说了算。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 六 律 · 指 针</div>
+      <p class="txt">钟点已到，指针在人手：收割难，不是门没开，而是罗盘散落在整条光谱上。</p>
+      <p class="cor">器皿的生命能同样不由愿望支配——能量低了，通讯就短。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q24">
+      <button class="q"><span class="mark">问 24</span>被第三密度存有「赋予」自我觉察——这话听上去，意识竟可以像一件外衣那样由别人披上？借什么机会、通过什么方式？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它只等几个小时——1981 年 1 月 29 日晚，同一天的第二次集会开篇，发问者自己回头抓住了这句「赋予」，Ra 从最日常的地方讲起。 <span class="fn">→ 14.1</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 13.0 – 13.27 原文；英文引文逐字摘录，中文释义自拟。本集的例行问答从简：器皿生命能偏低，故集会略短（13.24–13.25），Ra 答应随时监测器皿、稍后再开一场；当晚晚场照常（13.26–13.27）——那正是第 14 次集会。Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-013';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

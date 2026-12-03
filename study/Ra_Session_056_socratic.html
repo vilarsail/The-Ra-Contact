@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 56 次集会 · 不做功的形状 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>不做功的形状</h1>
+    <div class="sub">《一的法则》第 56 次集会 · 1981 年 6 月 8 日 · 卷三 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <section class="chapter">
+    <h2>一 · 险境开场：先纠动词</h2>
+    <p class="arc">这一集只深耕一个专题，但 Ra 开口的第一件事不是石头，而是人——器皿今天带着虚弱与心灵攻击工作。话题于是从「要不要继续」滑向「金字塔如何运作」，而第一刀，切在动词上。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>开工之前照例先问一句：器皿今天到底能不能撑住？ <span class="fn">56.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>撑得住，但代价写在明处。Ra 说器皿此刻在心智与身体两个复合体上都严重变貌朝向虚弱——<b class="en">This instrument is severely distorted towards weakness of the mental and physical complexes at this time, and is under psychic attack due to this opportunity.</b>（这个器皿此刻在心智复合体与身体复合体上都严重变貌朝向虚弱，并且正是由于这个时机，而处于心灵攻击之下。）留意那个「由于」：不是因为虚弱仍遭攻击，而是虚弱本身成了攻击趁虚而入的那个「机会」。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>听上去不妙——那要不要干脆今天收手，改日再谈？ <span class="fn">56.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 不替你们拿主意：<b class="en">This is entirely at your discretion.</b>（这完全由你们自行决定。）他只报出库存——<b class="en">This instrument has some energy transferred which is available. However, it is not great due to the effects as previously stated.</b>（这个器皿尚有一些可用的被转移能量；然而，由于先前所述的那些影响，这能量并不算多。）并承诺若继续，将一如既往尝试保护器皿。发问者掂量之后选择继续，于是才有了下面整集关于金字塔的问答。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>那就谈正题。金字塔这个形状，究竟是怎么「运作」的？ <span class="fn">56.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先纠正动词：<b class="en">In reality, the pyramid shape does no work. It does not work. It is an arrangement for the centralization, as well as the diffraction, of the spiraling upward light energy as it is being used by the mind/body/spirit complex.</b>（实际上，金字塔形状并不做功，它不运作；它是一种安排，用来让螺旋上升的光能量在被心/身/灵复合体使用之时，得以被集中，也被衍射。）做功的是光，不是石头；形状只提供舞台——把它聚拢，再把它摊开。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 不 做 功</div>
+      <p class="txt">金字塔不是引擎，而是安排：做功的从来是螺旋上升的光，形状只负责把它集中，再衍射开来。</p>
+      <p class="cor">你问出「它如何运作」的那一刻，动词已经骗了你——先纠动词，才谈得上下文。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>二 · 两个房间：启蒙与疗愈</h2>
+    <p class="arc">既然形状只是「安排」，安排的关键便落在位置上。同一座塔里有两个房间——一间召唤意志，一间打断僵局。</p>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>「螺旋上升的光」——这听起来像诗。光的螺旋性质到底是什么？ <span class="fn">56.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不是诗，是机制。Ra 说，光的螺旋性质会影响到个体的磁场，而某些形状恰好给这股能量装了扩音器——<b class="en">Certain shapes offer an echo chamber, shall we say, or an intensifier for spiraling prana, as some have called this all-present, primal distortion of the One Infinite Creator.</b>（某些形状提供了一个所谓的回声室，或者说螺旋普拉纳的增强器——普拉纳，是某些人对太一无限造物主那遍在的、原初变貌的称呼。）被增强的不是什么外来的力，而是造物主临在于一切之中的那股原初能量。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>那王后室里的人是在被「充电」吗？坐在里面会变强？ <span class="fn">56.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>恰恰相反——王后室强化的是「你必须自己来」这件事。若意图是让实体自身意志召唤内在之光的必要性被提升，以匹配被增强的螺旋光能，实体就会被安置在王后室位置：<b class="en">This is the initiatory place and is the place of resurrection.</b>（这里正是启蒙之地，也是复活之地。）能量被调高的同时，对意志的要求也被调高——房间从严，正是它的功能。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>那要被疗愈的病人呢——为什么放「偏移位置」，而不是条件更好的王后室？ <span class="fn">56.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>因为疗愈的起点是打断，不是滋养。偏移位置代表运动中的螺旋，在那里，<b class="en">as in this position an entity’s vibratory magnetic nexi are interrupted in their normal flux…</b>（在这个位置上，一个实体的振动磁性联结点会在其正常流动中被打断）——联结点一断，<b class="en">Thus a possibility/probability vortex ensues: a new beginning, shall we say, is offered for the entity in which the entity may choose a less distorted, weak, or blocked configuration of energy-center-magnetic distortions.</b>（于是一个可能性/概率漩涡随之而来：一个新的开始被提供给这个实体——在其中，实体可以选择一个较少变貌、虚弱或阻塞的能量中心磁性变貌配置。）先打断僵局，才谈得上重新配置。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>等等，直接打断一个人身上的联结点？这股力量归谁管？ <span class="fn">56.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>归一个投生的智能管。Ra 把话说得很重——<b class="en">The function of the healer and crystal may not be over-emphasized, for this power of interruption must needs be controlled, shall we say, with incarnate intelligence…</b>（疗愈者与水晶的功能再怎么强调也不为过——因为这股打断的力量，必须受控于所谓的投生智能。）这种智能能认出能量模式，不评判地辨明阻塞与虚弱，并能透过自我与水晶的规律性，观想出那个较少变貌的待疗愈者。没有掌舵者，漩涡就只是一场风暴。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 先 断 后 立</div>
+      <p class="txt">疗愈始于打断：偏移位截断振动磁性联结点的常态流动，可能性/概率的漩涡才替实体开出「新的开始」。</p>
+      <p class="cor">王后室磨意志，偏移位换配置——同一座塔，两间功能相反的房间。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>三 · 形状的家族：放大器与危险</h2>
+    <p class="arc">看清了塔内的两个房间，再退一步看形状本身——金字塔并不孤单，弧线家族遍布圣所、帐篷与洞穴。同族相护，也同族相噬。</p>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>既然原理是增强螺旋光，那是不是非吉萨那座塔不可？ <span class="fn">56.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>一族都算。Ra 一口气列举：拱形、交叉拱顶、穹顶、圆锥，还有你们的圆锥帐篷——<b class="en">Other shapes which are arched, groined, vaulted, conical, or as your tepees are also shapes with this type of intensification of spiraling light.</b>（其他那些拱形的、交叉拱顶的、穹顶的、圆锥形的，或如你们圆锥帐篷那样的形状，也同样属于这类增强螺旋光的形状。）甚至<b class="en">Your caves, being rounded, are places of power due to this shaping.</b>（你们的洞穴，由于是圆形的，正因这种塑造而成为力量的所在。）凡是向内收拢的弧线，都在替螺旋光回声。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>听起来满地都是「力量之地」——这种地方是不是该多待？ <span class="fn">56.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 主动按住这个念头，并称此为荣耀/职责的一部分：这些形状是危险的。一旦放置不当、意图不当，或缺少结晶化的存有作为疗愈管道——<b class="en">for with improper placement, improper intentions, or lack of the crystallized being functioning as channel for healing, the sensitive entity will be distorted more rather than less in some cases.</b>（因为一旦位置不当、意图不当，或缺少一个结晶化的存有来充当疗愈的管道，敏感的实体在某些情况下将被变貌得更多，而非更少。）放大器不挑方向：它既放大光，也放大你本来的扭曲。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>有意思——那为什么人们平日里偏偏都住方房子？ <span class="fn">56.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>那不是疏忽，倒像是无意识的自我保护。Ra 说，你们的人民大多建造有角或方形的居所，因为它们不集中力量；而另一头，<b class="en">the spiritual seeker has, for many of your time periods of years, sought the rounded, arched, and peaked forms as an expression of the power of the Creator.</b>（灵性寻求者在你们的许多年岁里，一直在寻求圆形、拱形与尖顶的形式，作为造物主力量的一种表达。）不追求力量的人住在不聚力的形状里；寻求者的圣所，则处处是弧线。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 放 大 器</div>
+      <p class="txt">弧形是增强器而非滤网：它增强螺旋光，也一并增强你带进去的每一点扭曲。</p>
+      <p class="cor">方形居所不集中力量——所以安全，也所以平庸。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>四 · 76° 18′：数字与自由</h2>
+    <p class="arc">形状既是一族，追问自然落到参数上：角度有没有一个最优解？Ra 先给出一个数字，再还你一片自由。</p>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>那有没有一个「最大效率」的顶角，像工程参数一样定死？ <span class="fn">56.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先为省器皿能量，把问题收窄到疗愈用途再作答：若形状够大、能在适当的偏移位置容纳一个心/身/灵复合体，<b class="en">the 76° 18′, approximate, angle is useful and appropriate.</b>（那么大约 76° 18′ 的角度就是有用且合适的。）留意「大约」二字：位置若变，角度也可以跟着变。参数是给参照的，不是给教条的。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>可我手头没有一座 76° 18′ 的塔——角度凑不足，就全白搭了吗？ <span class="fn">56.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>还有一只旋钮可拧：位置。Ra 说，<b class="en">if the healer has the ability to perceive distortions with enough discrimination, the position within any pyramid shape may be moved about until results are effected.</b>（如果疗愈者有能力以足够的辨别力去感知变貌，那么在任何金字塔形状内的位置都可以被来回移动，直到产生效果为止。）角度与位置是一对可以互换的变量：一个定不了，就调另一个，直到结果出现。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>那别的形状、别的群体，也共用这个角度吗？ <span class="fn">56.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>角度是用途的函数。Ra 说，<b class="en">Other social memory complexes, or portions thereof, have determined different apex angles for different uses, not having to do with healing but with learning.</b>（其他的社会记忆复合体，或其中的一部分，已经为不同的用途确定过不同的顶角——那些用途与疗愈无关，而与学习有关。）至于圆锥或筒仓这类全无棱角的形状，其能量模式随各自的高度、宽度与顶角而独特——<b class="en">In these cases there are no corner angles. Thus the spiraling energy works in circular motion.</b>（在这些情形里没有角的角度，于是螺旋能量便以圆周运动的方式运作。）</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 双 旋 钮</div>
+      <p class="txt">76° 18′ 是疗愈的参照而非戒律：位置可变则角度可变；辨别力在场时，位置才是主旋钮。</p>
+      <p class="cor">到了没有棱角的圆锥里，螺旋干脆改转圆圈——几何永远迁就用途。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>五 · 三轮校准：光谱如何铺开</h2>
+    <p class="arc">参数厘清之后，发问者掏出他最得意的一张直觉图——一条摊开的光谱。Ra 的回应只有五个词，本集最精彩的校准就此开始。</p>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>我有一张直觉图，请你听听：螺旋能量穿过所谓的国王室时摊开，再在所谓的王后室重新聚焦；这摊开呈现为红到紫的光谱，待疗愈者的各个能量中心应当与光谱一一对齐。对吗？ <span class="fn">56.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 听完，不夸哪一半对，也不指出错在哪，只回了一句：<b class="en">We can correct this statement.</b>（我们可以纠正这个陈述。）五个词，是承诺，不是判决——纠正在下一问才展开。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>那就请你纠正——先说，方向错在哪？ <span class="fn">56.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>错在方向。扩散不是穿过国王室之后才发生，而是恰在穿过国王室之处开始——<b class="en">The spiraling energy is beginning to be diffused at the point where it goes through the King’s Chamber position.</b>（螺旋能量正是在穿过国王室位置的那个点上，开始被扩散的。）换句话说，王后室才是中心化的起点，而国王室只是<b class="en">Thus the King’s Chamber position is chosen as the first spiral after the centered beginning through the Queen’s Chamber position.</b>（因此，国王室位置被选定为经过王后室位置的那个中心化起点之后的第一个螺旋。）发问者把「摊开」与「聚焦」放反了：先居中，后扩散。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>那这条摊开的双螺旋一路向上，到塔尖会剩下什么？ <span class="fn">56.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>强度一路递减，扩散一路递增——<b class="en">although the spirals continue to intersect, closing and opening in double spiral fashion through the apex angle…</b>（尽管这些螺旋仍在持续交叉，以双螺旋的方式穿过顶角，时而闭合、时而张开）——直到<b class="en">at the peak of the pyramid you have a very weak color resolution useful for healing purposes.</b>（在金字塔的顶点处，你得到的是一种非常微弱、却恰好可用于疗愈目的的颜色分辨率。）塔尖不是能量最强处，而是摊得最开处；疗愈要的，恰是这份稀薄。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>这个扩散角本身又有多大？ <span class="fn">56.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>可以把扩散角想成金字塔角的反面，但它比顶角更窄——<b class="en">being somewhere between 33 and 54°, depending upon the various rhythms of the planet itself.</b>（大约介于 33 到 54 度之间，取决于行星本身的各种韵律。）连角度都随行星的韵律呼吸：这张图纸是活的。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>让我验算一遍：从王后室底部起一个 33 到 54 度的角，让一半落在国王室那一侧——比如取 40 度，中线左边 20 度穿过国王室。这回对了吗？ <span class="fn">56.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先宣布——<b class="en">This will be the last full question of this session.</b>（这将是本次集会的最后一个完整问题。）——然后对半裁决：<b class="en">It is correct that half of the aforementioned angle passes through the King’s Chamber position. It is incorrect to assume that the Queen’s Chamber is the foundation of the angle.</b>（上述角度的一半穿过国王室位置，这是正确的；但假设王后室就是这个角度的基底，则是不正确的。）角度的真正起点，在王后室位置与再往下朝向共振室水平之间的某处，且随行星的种种磁通量而游移。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>起点会漂，角度会漂——那在这张不断呼吸的图上，有没有什么是不动的？ <span class="fn">56.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>有——交点不动。Ra 说，<b class="en">The King’s Chamber position is designed to intersect the strongest spiral of the energy flow regardless of where the angle begins. However, as it passes through the Queen Chamber position this spiraling energy is always centered and at its strongest point.</b>（无论角度从哪里开始，国王室位置都被设计为与能量流的最强螺旋相交；而当这股螺旋能量穿过王后室位置时，它始终是中心化的，并处于其最强点。）漂移的是参数，钉死的是交点：图纸会呼吸，设计者的意图不会。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 交 点</div>
+      <p class="txt">扩散角随行星磁通量呼吸，起点在王后室与共振室之间游移；不变的是国王室永远咬住最强螺旋，而王后室永远居中、永远最强。</p>
+      <p class="cor">校准不是把图画死，而是找到那条无论从哪里起笔都必然相交的线。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>形状会增强光，也会放大扭曲；而这一集从头到尾，那位正被心灵攻击的器皿都在坚持工作。那么——这场攻击究竟循着什么机制进来？我们又能做什么去减轻它？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在四天之后——1981 年 6 月 12 日，第 57 次集会的开篇第一问照例先问器皿状况，而 Ra 报出的答案是一记更响的警报；至于减轻攻击，第一个被给出的办法是：先去理解它的机制。 <span class="fn">→ 57.1 – 57.3</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 56.1 – 56.8 原文；英文引文逐字摘录，中文释义自拟。器皿收尾问答（56.8）按惯例从简——一切都好，对齐极佳，Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-056';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

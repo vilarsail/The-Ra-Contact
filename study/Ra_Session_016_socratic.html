@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 16 次集会 · 无钟之钟 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>无钟之钟</h1>
+    <div class="sub">《一的法则》第 16 次集会 · 1981 年 1 月 31 日 · 卷一 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <!-- ============ 节一 ============ -->
+  <section class="chapter">
+    <h2>一 · 隔离：给挑战，不关门</h2>
+    <p class="arc">本集第一问就是个悖论：一的法则既然带着自由意志变貌，守护者凭什么能隔离地球？</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>自由意志是法则的一部分——那守护者隔离地球，凭什么不算违规？ <span class="fn">16.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 把定义翻转了：守护者守护的，恰恰是第三密度心/身/灵复合体的自由意志；而触发隔离的那些事件，本身就在捣乱——<b class="en">The events which require activation of quarantine were interfering with the free-will distortion of mind/body/spirit complexes.</b>（那些需要启动隔离的事件，正在干扰心/身/灵复合体的自由意志变貌。）锁门不是取消选择，是守住选择的余地。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>可干涉地球的猎户座集团，他们的干涉不也是自由意志？这天平怎么摆？ <span class="fn">16.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>平衡在维度之间进行：<b class="en">The attempts of the so-called Crusaders to interfere with free will are acceptable upon the dimension of their understanding.</b>（所谓十字军干涉自由意志的尝试，在其自身理解的维度上是可接受的。）但第三密度的心/身/灵复合体，无法完全识别出朝向操控的变貌。于是隔离成了一桩平衡情境：猎户座的自由意志没有被阻止，而是被给予一个挑战；同时，第三密度群体未被阻碍自由选择。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>那这些时而出现的窗口，是墙上有意留的洞？它又是怎么运作的？ <span class="fn">16.3 – 16.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>正确——窗口确实会让猎户座偶尔通过。要描述它，Ra 只肯给一个带限定的类比：<b class="en">The closest analogy would be a random number generator, within certain limits.</b>（最接近的类比是，在特定范围内的一个随机数生成器。）窗口是来自守护者的他-我现象，从时空之外的智能能量领域运作，像时钟一样敲响——只是<b class="en">In the case of the windows, no entities have the clock. Therefore, it seems random.</b>（在窗口的情形中，没有任何实体拥有这个时钟，因此它显得随机。）而在产生这种平衡的维度里，它并不随机。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>等量的正负面流入听着公平——为什么地球需要的负面刺激反而更少？ <span class="fn">16.6 – 16.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>部分正确——平衡允许等量的正负面流入，再交给社会复合体的变貌去平衡。由于这个行星的导向已偏负，<b class="en">less negative, as you would call it, information, or stimulus, is necessary than positive due to the somewhat negative orientation of your social complex-distortion.</b>（由于你们社会复合体变貌的某种负面导向，所需的负面信息或刺激，比正面的更少。）发问者归纳的结论，Ra 确认正确：总自由意志由此平衡，个体拥有平等的机会去选择服务他人或服务自我。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 平 衡</div>
+      <p class="txt">隔离不没收任何人的自由意志：猎户的意志未被阻止，只是被给予挑战；第三密度的选择未被阻碍。</p>
+      <p class="cor">彩蛋：这面墙上真有洞——而且是特意留的。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节二 ============ -->
+  <section class="chapter">
+    <h2>二 · 帝国与耶和华：幕后干活的开局</h2>
+    <p class="arc">平衡与窗口说清了「为什么没人能光明正大地来」。那么推演一步：真有人大规模登陆，谁亏谁赚？猎户座实际又是怎么干活的？</p>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>于是推演一步：联邦登陆会被当神、掉极化——那猎户座登陆，也掉吗？ <span class="fn">16.8 – 16.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>恰恰相反——猎户座大规模降落，极化将强烈朝向服务自我的增加。但从长远看，幕后招募对他们更「滋补」：这<b class="en">does not infringe upon the Law of One by landing, and thus does its work through those of this planet.</b>（不因降落而侵犯一的法则，而是通过这个行星上的那些人做工。）</p>
+        <p>而降落是一场赌博——唯有征服成功、把行星纳入帝国，自由意志才重新建立；约束他们的不是仁慈，是他们自己的渴望：<b class="en">This desire to progress inhibits the group from breaking the Law of Confusion.</b>（这种朝向太一造物主进展的渴望，抑制了该集团打破混淆法则的行为。）发问者顺嘴一问：《星球大战》是不是影射？Ra 答正确——正如一则简单的儿童故事，也是某种寓言。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>既然猎户座也在「收割」——服务自我的实体，也有自己的收割吗？ <span class="fn">16.11 – 16.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">There is one harvest.</b>（只有一次收割。）凡能凭振动复合体水平进入第四密度的实体，可以自行选择进一步寻求太一造物主的方式——于是进入第四密度后将分成两路：一部分去服务他人的地方，另一部分去服务自我的地方。Ra 确认：正确。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>那猎户座到底碰这个星球碰了多久？派过谁来？ <span class="fn">16.13 – 16.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>时间线分三步：约四万五千年前一次尝试，未成功；约两千六百年前，该集团派来一位社会记忆复合体实体，取得一些成功；自约两千三百年前起，他们像星际联邦一样持续致力于收割。而那位实体是谁？<b class="en">This entity named by your peoples, Yahweh.</b>（这个实体被你们的人民称为——耶和华。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>耶和华给的十诫，难道也是负面产品？它坏在哪？ <span class="fn">16.15 – 16.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>十诫遵循负面实体向正面导向复合体印刻信息的法则：<b class="en">The information attempted to copy, or ape, positivity while retaining negative characteristics.</b>（该信息试图复制或模仿正面性，同时保留负面特征。）目的也毫不掩饰：征服与奴役——找到并确立一个精英阶层，再借这类律法使他人服侍精英。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>等等——接收十诫的摩西，难道是负面的人？不然猎户怎么接得上他？ <span class="fn">16.18 – 16.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>恰恰相反——<b class="en">The recipient was one of extreme positivity</b>（接收者是极度正面的），这正解释了信息里那些伪正面特征。那是一场星际联邦正面力量与负面来源之间的激烈战场：摩西对印象开放，接到了最简形式的一的法则；但他的人民施压、要求在第三密度做具体的物理性事务，信息随之转为负面，他最终在减弱与悲伤中离开第三密度，失去了起初的荣誉与信仰。发问者由此立下一条判据：完全知晓一的法则的实体，不会说「你不可」——Ra 确认正确。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 印 刻</div>
+      <p class="txt">负面的手法不是发明恶，而是模仿善：复制正面性，同时保留负面特征。</p>
+      <p class="cor">推论：彻底知晓一的法则者，说不出「你不可」。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节三 ============ -->
+  <section class="chapter">
+    <h2>三 · Ra 的圆圈：没有历史的存有</h2>
+    <p class="arc">耶和华原来是一位社会记忆复合体实体。发问者顺势掉转镜头：那你们 Ra 自己呢？说说你们的历史。</p>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>讲讲你们社会记忆复合体的历史吧——你们是怎么觉知一的法则的？ <span class="fn">16.21</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先拆掉问题的地基：<b class="en">The path of our learning is graven in the present moment. There is no history, as we understand your concept.</b>（我们学习的路径铭刻在当下这一刻；没有我们理解中的你们所谓历史。）请想象一个存在之圆——阿尔法与欧米伽是无限智能，圆永不停止。圆上各点对应八个周期：觉知、成长、自我觉知、爱或理解、光或智慧、光/爱与合一、门户；第八，是进入他们无法测度之奥秘的八度音程。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>联邦以前说过「没有过去未来，一切是当下」——这个类比对吗？ <span class="fn">16.22</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>要分层说：第三密度里确有过去、现在与未来；只有脱离空间/时间连续体的概观，才看见完成周期中只存在当下。Ra 自己也在学这一课——在第七层级，若谦卑的努力足够，将与万有合一，<b class="en">thus having no memory, no identity, no past or future, but existing in the all.</b>（从而没有记忆、没有身份、没有过去或未来，而是存在于万有之中。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>那合一之后，你们就觉知一切万有了？ <span class="fn">16.23</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>部分正确——但主语错了：<b class="en">It is our understanding that it would not be our awareness but simply awareness of the Creator.</b>（我们的理解是，那不会是我们的觉知，而只是造物主的觉知。）造物主之中存在一切万有，因此那知识将是可得的：不是「我」变得全知，是觉知回到了它自己。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 当 下</div>
+      <p class="txt">问 Ra 要历史，你得到一个圆：学习之路铭刻在当下，圆永不停止。</p>
+      <p class="cor">彩蛋：合一不是「我」变得全知，是「我」退场。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节四 ============ -->
+  <section class="chapter">
+    <h2>四 · 银河普查：进展是一</h2>
+    <p class="arc">圆圈讲完，镜头拉远：这条演化之路在整个银河系里铺开了多少？收割的条件放之宇宙皆准吗？</p>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>这个银河系里，到底有多少行星住着有意识的生命？ <span class="fn">16.24 – 16.27</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>大约六千七百万颗——所有行星实体中，约五分之一含有一个或多种密度的觉知。按密度粗分：第一 17%、第二 20%、第三 27%、第四 16%、第五 6%；再往上，Ra 只肯说一句：<b class="en">The free will of your future is not making this available.</b>（你们未来的自由意志使这不可得。）另有约百分之三十五的智能行星，属第六、第七密度的奥秘，同样不可言说。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>它们都是靠一的法则爬上来的？那负面极化的星球有多少？ <span class="fn">16.28 – 16.31</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>是——前五个密度都通过对一的法则的知识与应用从第三密度进展而来；这个行星唯一的出路也一样：觉知它，并开始实践它。至于负面极化的星球有多少，Ra 依混淆法则拒绝给出数字，只说<b class="en">the negatively, or self-service, oriented planetary spheres are much fewer</b>（负面或自我服务导向的行星领域要少得多）。发问者用搬巨石作类比——正面社会人人来帮即可，服务自我的社会没人肯为「所有人」出力——Ra 确认正确。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>「人人来帮」放大到星际尺度，就是联邦了？它是怎么结成的——五百个行星是不是太少？ <span class="fn">16.32 – 16.35</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>结成始于同一种渴望：<b class="en">The desire to serve begins—in the dimension of love, or understanding—to be an overwhelming goal of the social memory complex.</b>（服务的渴望——在爱或理解的维度中——开始成为社会记忆复合体压倒性的目标。）于是各族自愿把数据放进一个人人可取的中央思想复合体：每个实体仍做自己的服务，却能调用一切所需的理解。至于五百之少——联邦有许多个，仅这一个便与七个「银河系」协作；其间还有段术语小误会：Ra 说的 galaxy 相当于恒星系统，你们的太阳就是他们所称一个 galaxy 的中心。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>别的银河系——按我们的定义、千万恒星那种——演化也一样吗？ <span class="fn">16.36 – 16.38</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 觉知无限容量的生命；各银河系的进展大体相同，渐近地趋近一致，自由选择只造成极微小的差异。结论一句话：<b class="en">There are infinite forms, infinite understandings, but the progression is one.</b>（有无限的形式、无限的理解，但进展是一体的。）一的法则不是本银河系的地方法规，而是宇宙的公共语法。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>那收割呢？非得先「理解」一的法则，才能从第三密度进到第四密度？ <span class="fn">16.39 – 16.42</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 抓住了用词，并给出一条要紧的判据：<b class="en">It is absolutely necessary that an entity consciously realize it does not understand in order for it to be harvestable. Understanding is not of this density.</b>（一个实体必须有意识地认识到它并不理解，才能被收割；理解不属于这个密度。）改口之后确认：不必有意识地觉知一的法则；要到第五密度的收割，才须自觉接受法则的荣誉/义务。而那句定义本身是对称的：<b class="en">Each responsibility is an honor; each honor, a responsibility.</b>（每一项责任都是一项荣誉；每一项荣誉，都是一项责任。）</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 一 条 路</div>
+      <p class="txt">形式无限，理解无限，进展是一；行星的出路仍是觉知并实践一的法则。</p>
+      <p class="cor">彩蛋：连「负面星球有多少」都被混淆法则保密——谜底也归谜面管。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节五 ============ -->
+  <section class="chapter">
+    <h2>五 · 思想形态与白日梦：念头如何落地</h2>
+    <p class="arc">收割的判据刚立好，话题猛地栽回地面的怪事——再从怪事升到第四密度的门，最后落到你脑子里那些白日梦。</p>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>先问个你「可能不写进书里」的：全国的牛肢解、脸上偶尔发现的银斑，都是什么来路？ <span class="fn">16.43 – 16.49</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>牛肢解大部分出自第二密度食腐者的习性；另一部分是多维思想形态建构——取任何与恐惧相关的形态，借部件在第三密度获得存在，但<b class="en">These thought-forms cannot attack third-density beings.</b>（这些思想形态不能攻击第三密度存有。）银斑则是主观路标的物质化：当学习/教导的潜能上升，实体自身与内在层面合作，造出对自己最醒目的信号——<b class="en">The roots of mind complex, having touched in understanding, intelligent infinity, create them.</b>（心智复合体的根源，在理解中触及了智能无限，创造了它们。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>从怪事升一级：第四密度，到底什么样？ <span class="fn">16.50</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先声明：没有词语能正面描述第四密度，只能说什么不是、近似什么。它不是言语（除非选择），不是沉重的化学载具，不是自我之内或人群之间的不和谐——甚至不可能以任何方式造成不和谐。近似地说：<b class="en">It is a plane wherein one is aware of the thoughts of other-selves.</b>（它是一个在其中人能觉知他我思想的平面。）个体差异显著，却被群体共识自动和谐。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>「密度」这个词本身指什么？七的幂次套娃下去，是不是什么都在发生？ <span class="fn">16.51 – 16.53</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>密度是个数学术语，最贴切的类比是音乐：<b class="en">Within your great octave of existence which we share with you, there are seven octaves or densities.</b>（在我们与你们共享的伟大存在八度中，有七个八度或密度。）每个密度内有七个子密度，子密度内再有七个，如此无限延续。面对「是否一切都发生」的困惑，Ra 从中挑出那个概念：无限的机会——<b class="en">You may consider any possibility/probability complex as having an existence.</b>（你可以认为任何可能性/概率复合体都具有存在性。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>那白日梦呢？我强烈地梦见造一艘船——它会在某个密度里成真吗？ <span class="fn">16.54 – 16.58</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>分两种：吸引向自我的白日梦，成为自我之现实；泛泛的沉思式白日梦，则进入无限的可能性/概率复合体，在别处发生。造船的梦？<b class="en">This would, would have, or shall occur.</b>（这将会、已经或将会发生。）但梦见与人争斗就不同了——它涉及自我与他我，会把思想形态绑在与自我相连的概率复合体上，增加它落入第三密度的概率。猎户集团用的正是这一条：<b class="en">The Orion group uses daydreams of hostile or other negative vibratory natures to feed back, or strengthen, these thought-forms.</b>（猎户座集团利用敌对或其他负面振动性质的白日梦，来反馈或强化这些思想形态。）至于辅以身体满足来放大，只在接收者对思想形态感知力很强时可行。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 可 能 性</div>
+      <p class="txt">任何可能性/概率复合体都具有存在性；牵涉自我与他我的白日梦，会抬高它在第三密度发生的概率。</p>
+      <p class="cor">推论：猎户座不发明噩梦，它只喂大你自己做的梦。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节六 ============ -->
+  <section class="chapter">
+    <h2>六 · 流浪者：光的铠甲</h2>
+    <p class="arc">猎户座既然借念头做工——那么近来批量来到地球的流浪者，会不会是第一批被盯上的人？</p>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>现在和最近来到地球的许多流浪者，也受猎户座思想的影响吗？ <span class="fn">16.59</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>受——流浪者完全成为第三密度心/身复合体的造物，受影响的几率与本土实体一样多。唯一的差别在灵复合体：<b class="en">The only difference occurs in the spirit complex which, if it wishes, has an armor of light</b>（唯一的差别发生在灵复合体中——若它愿意，它拥有一件光的铠甲），使它能更清晰地识别那些不符合心/身/灵复合体适当愿望的事物。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>这层铠甲，算不算一种理解？ <span class="fn">16.59</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 亲手给铠甲降级：<b class="en">This is not more than a bias and cannot be called an understanding.</b>（这不过是一种倾向，不能被称为一种理解。）更要命的是另一面：流浪者自身较少沾染第三密度正负混淆的曲折性，反而常常不像更负面的个体那样，容易认出思想或存有的负面本质。看得见光的，未必看得见陷阱。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q24">
+      <button class="q"><span class="mark">问 24</span>所以流浪者其实是猎户座的高优先目标？真被侵犯了，收割时会怎样？ <span class="fn">16.60 – 16.61</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>是高优先目标——Ra 确认。而后果记在行动上：若流浪者通过行动展示出对他我的负面导向，就会被卷入行星振动，收割时<b class="en">possibly repeat again the master cycle of third density as a planetary entity</b>（可能作为行星实体再次重复第三密度的主周期）。降级不是除名，是重修——再走一遍第三密度。Ra 随即宣布：这是本次集会最后一个完整问题。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 六 律 · 铠 甲</div>
+      <p class="txt">光的铠甲只是倾向，不是理解；流浪者的极性，仍须由行动自己挣。</p>
+      <p class="cor">彩蛋：光越亮，越先被瞄准。</p>
+    </div>
+  </section>
+
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q25">
+      <button class="q"><span class="mark">问 25</span>等等——如果收割已在门口：我们现在，是不是已经踏进第四密度了？未来三十年，会发生什么？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在三天之后——1981 年 2 月 3 日，Ra 开场先纠正了本集给出的一组年份（猎户座与联邦的进入时间应为 3,600 与 3,300 年前），然后才回答这个三十年之问。 <span class="fn">→ 17.1</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 16.1 – 16.62 原文；英文引文逐字摘录，中文释义自拟。器皿例行问答（16.52、16.62）按惯例从简——器皿平衡，继续是好的；Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-016';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

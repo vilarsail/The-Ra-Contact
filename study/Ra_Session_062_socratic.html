@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 62 次集会 · 轻足的访客 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>轻足的访客</h1>
+    <div class="sub">《一的法则》第 62 次集会 · 1981 年 7 月 13 日 · 卷三 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <section class="chapter">
+    <h2>一 · 缺口：一字之差，一道门</h2>
+    <p class="arc">集会尚未开讲，Ra 先要求重走保护圈、用力呼气——案发在前，审问在后。既然缺口出在开工那一刻，就从那一刻问起。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>集会还没开讲，Ra 就先要求重走一圈、用力呼气——是不是出事了？ <span class="fn">62.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>出了大事。Ra 开门见山：<b class="en">This instrument was under specific psychic attack at the time of the beginning of the working.</b>（开工的那一刻，这个器皿正被一场有特定目标的通灵攻击锁定。）保护性走圈的词句里漏了一个词，留下一道缝；一个实体从缝里钻进来，对出神中的她下手，身体复合体已受不利影响。好在处置得当——圈子重新走正，<b class="en">The breath of righteousness expelled the thought-form, and the circle again walked.</b>（正义的气息驱逐了那个思想形态，圈子随后再次走完。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>进来的这个东西——什么来头？ <span class="fn">62.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">This thought-form was of Orion affiliation.</b>（这个思想形态，隶属于猎户座集团。）这个名字在本集稍后会反复出现——发问者自己会把「服务自我」那条路线说破。此刻只需记住：它不是自然现象，是冲着这个小组来的。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>只是吓唬人，还是真下杀手？ <span class="fn">62.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>真下杀手。它瞄准的是刚被疗愈过的肾脏——那些变貌虽已在时间/空间被纠正，却正处于解除塑形的过程中，对懂得分离时间/空间塑形与空间/时间变貌的行家来说，仍像疗愈之前一样脆弱。<b class="en">This thought-form sought to put an end to this instrument's incarnation by working with the renal distortions…</b>（这个思想形态试图借作用于肾脏的变貌，来达成它的目的——终结这个器皿的这次投生……）一句话：不是捣乱，是奔着命来的。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>那这一下伤得重吗？会留后遗症吗？ <span class="fn">62.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>幸而她开放且调谐良好，只留下一些不适。Ra 说得直白：<b class="en">Had we not been able to reach this instrument and instruct you, the instrument's physical vehicle would soon be unviable.</b>（若不是我们还能触及这个器皿、并来得及指示你们，它的物理载具很快就会无法维持。）至于持久伤害，Ra 的判断是没有——此刻是两种「魔法遗留物」在较量：<b class="en">the healer's distortions full of love, the Orion distortions also pure in separation</b>（出自疗愈者的那道变貌充满爱，出自猎户座的这一道，在分离之中同样纯粹）。双方都纯粹，但方向相反。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>等等——这个缺口，是它早就算计好的吗？ <span class="fn">62.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不是。<b class="en">This entity was, as your people put it, looking for a target of opportunity. The missed word was a chance occurrence and not a planned one.</b>（用你们的话说，这个实体当时正在寻找一个机会目标；那个漏掉的词是偶然发生，并非预先策划。）但 Ra 的建议很具体：开工时要意识到她随时被盯着——走圈若不完美，立即重复；呼气也一样合适，<span class="fn">62.9</span>始终向左，即从她的右侧经头顶上方送往左侧。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 缺 口 之 律</div>
+      <p class="txt">猎户座不需要一场阴谋，只需要一个漏掉的词；防御的强度，等于最弱那个字的强度。</p>
+      <p class="cor">对策不是焦虑，是复查——不完美，就立刻再走一遍。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>二 · 事后：能做的很少，但不是零</h2>
+    <p class="arc">缺口补上了，不速之客被逐退——但 Ra 说这场战斗「此刻正在进行」。那么散会之后，这群人还能为她做什么？</p>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>敌人退了，仗却还没打完？那散会之后我们该盯着什么？ <span class="fn">62.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>盯住「持续」二字。<b class="en">There is little to be done. You may watch to see if distortions persist and see that the appropriate healers are brought into contact with this mind/body/spirit complex in the event that difficulty persists.</b>（能做的很少：你们可以观察变貌是否持续下去；若困难持续，就让适当的疗愈者前来与这个心/身/灵复合体接触。）这场战斗此刻仍在进行，每个人都可以劝她继续既定的工作。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>疗愈者是谁？我们要去外面请吗？ <span class="fn">62.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>名单有四位，分两道防线。一线是 Don 与 Jim——用各自正在成形的实践作用于她的身体复合体；若变貌持续，就轮到二线：<b class="en">Given persistence of distortion, the one known as Stuart shall be seen. Given the continued difficulty past the point of one of your cycles called the fortnight, the one known as Douglas shall be seen.</b>（若变貌持续，就要去见那位被称为 Stuart 的人；若过了你们称为两周的周期困难仍在，则要去见那位被称为 Douglas 的人。）有意思的是：她认识后两位，发问者反而一个都不认识。<span class="fn">62.12</span></p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>名单有了。那我们自己呢——就干等着？ <span class="fn">62.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 说，这就是全部——但没有让你们闲着：<b class="en">the harmonies and loving social intercourse which prevails habitually in this group create a favorable environment for each of you to do your work</b>（在这个小组里，和谐与充满爱的交往已成日常，而这正是为你们每个人的工作铺就的有利环境）。换句话说：防护不全在仪式里，也在你们平日的相处里。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 陪 伴 之 律</div>
+      <p class="txt">仪式守住门口，日常守住人心：习惯性的和谐与爱，本身就是一层走不完的圈。</p>
+      <p class="cor">疗愈者名单上有四个人，但第一位到场的，是「习惯」。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>三 · 账本：收割、平方与啄食顺序</h2>
+    <p class="arc">照料清单有了，可走圈补得了口误，补不了对手的耐心。于是镜头拉高——在猎户座的账本上，这个小组排在第几？</p>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>撇开运气不谈——在对手眼里，我们值多大的注意力？ <span class="fn">62.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>极高。<b class="en">This group, as all positive channels and supporting groups, is a greatly high priority with the Orion group.</b>（在猎户座集团眼里，这个小组与所有正面管道、支持小组一样，都属于极高的优先级。）而且正因这一组在心智与灵性的振动模式上已无严重裂缝，身体反而成了最容易被松脱的一环——换一条管道，裂缝可能在别处。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>它图什么？让我把猜想说出来，你来对答案。 <span class="fn">62.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>发问者把猜想摆上台面：猎户座要把服务自我的极化实体尽可能多地带入收割，以此积累其「在意识中工作的能力」——按一的法则的变貌之一，即所谓的平方法则或倍增法则。<b class="en">The Orion group has as an objective the bringing of service-to-self polarized entities to harvest, as great a harvest as possible.</b>（猎户座集团的目标，是把走服务自我道路的极化实体尽可能多地带入收割。）Ra 只回了两个字：正确。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>南十字座那些家伙，算另一伙独立势力吗？ <span class="fn">62.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不算——南十字座的那些实体本来就是猎户座集团的成员。用一个名字统称来自不同星系的团体并不合惯例，但猎户座的社会记忆复合体占上风、统治着其余成员，而<b class="en">You must recall that in negative thinking there is always the pecking order, shall we say, and the power against power in separation.</b>（你们必须记住：在负面思维里，永远有所谓的啄食顺序，以及分离之中权力对权力的较量。）负面阵营不是兄弟会，是等级制。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>收割做大了，好处归谁？顶端的又是谁？ <span class="fn">62.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>账本很简单：收割越大，复合体总力量越大，啄食顺序大致不变，顶端者相对更强——<b class="en">To the stronger go the greater shares of polarity.</b>（极性的大份，归于更强者。）至于顶端是谁：成员为第四密度与少数第五密度，<b class="en">There are fourth and a few fifth-density members of the Orion group.</b>（猎户座集团里有第四密度的成员，还有少数第五密度的成员。）而啄食顺序的最顶端，正是第五密度。<span class="fn">62.19</span></p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 平 方 之 律</div>
+      <p class="txt">收割是复利，啄食顺序是账本；总账越大，顶端分得越多。</p>
+      <p class="cor">所以负面集团内部也永无宁日——权力对权力的结构，连自己人都要防。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>四 · 轻足的哲学家：第五密度</h2>
+    <p class="arc">账本翻到顶端：第五密度。既然有仆从可派，那位「领袖」为何亲自出手？先看它信什么，再看它怎么来。</p>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>那么顶端的第五密度「领袖」，信奉的到底是什么哲学？ <span class="fn">62.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>一种你们不会陌生的思维——因为你们的星球此刻正受负面行动左右。早期第五密度负面实体若想维持社会记忆复合体的凝聚力，可以自行认定：<b class="en">the path to wisdom lies in the manipulation, in exquisite propriety, of all other-selves.</b>（它给自己定下的智慧之路是：以精巧得体的手法，操控其余一切自我。）它凭这份「智慧」统辖仍在爱自己、理解自己路上摸索的第四密度属下，并且<b class="en">These fifth-density entities see the creation as that which shall be put in order.</b>（在这些第五密度实体眼里，造物有待被整理、被安排得井井有条。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>哲学挺吓人。那它平时怎么干活——事必躬亲吗？ <span class="fn">62.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>恰恰相反——它把「呼唤的机制」看得更清，更少掠夺式的变貌，却派较不智慧的实体去办，任何成功都归入领袖名下。而若第四密度的诱惑失效，它有一套升级方案：<b class="en">If fourth-density temptations, shall we say, towards distortion of ego, etc., are not successful, the fifth-density entity then thinks in terms of the removal of light.</b>（如果第四密度的那些诱惑——诸如自我的变貌之类——不能奏效，第五密度实体就会开始考虑把光移除。）「移除光」三个字，就是今天这场攻击的底色。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>说回今天这一位：它长什么样？怎么「等」我们的？ <span class="fn">62.21</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>它轻得几乎不在场。第五密度实体非常轻盈，以你们的美之标准来看甚至十分悦目；它发送的是思想——这门技术与纪律它早已掌握——而<b class="en">There is little or no means of perceiving such an entity, for unlike fourth-density negative entities the fifth-density entity walks with light feet.</b>（几乎没有任何办法感知这样的实体——不同于第四密度的负面实体，第五密度实体走路脚步轻盈。）唯一的气象记录是：器皿前一天在人人喊热的天气里冷得反常——主观温度下降，正是消耗性实体在场的标志。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>确认一下——今天亲自动手的，真是第五密度？这不合「身份」吧？ <span class="fn">62.22</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>确认：今天这次攻击，确出自第五密度实体——而这确实不寻常。原因在于，别家挡不住第四密度，这一组挡得住：<b class="en">Nearly all positive channels and groups may be lessened in their positivity, or rendered quite useless, by what we may call the temptations offered by the fourth-density negative thought-forms.</b>（几乎所有正面的管道与小组，都可能被第四密度负面思想形态所提供的诱惑削弱，甚至变得全然无用。）那些诱惑——特定信息、自我膨胀、组织的政治/社会/财务繁荣——把焦点从太一源头移开；<span class="fn">62.23</span>而这一组早已免疫，对手只好亲自下场。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 轻 足 之 律</div>
+      <p class="txt">智慧在负面一端是操控的艺术；脚步越轻，越只能靠爱与光来照出它的形。</p>
+      <p class="cor">盛夏里的寒意，就是它留下的脚印。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>五 · 唯一的解法</h2>
+    <p class="arc">哲学与形貌讲完，回到她身上的那股寒意。既然对手已升级到「移除光」，那么御寒之方呢？</p>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>那股挥之不去的寒冷，就没有办法消除吗？ <span class="fn">62.24</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>有办法——Ra 的答案冷得像那股寒意本身：<b class="en">You could cease in your attempts to be channels for the love and the light of the One Infinite Creator.</b>（想要不再受寒，你们可以停止尝试继续做太一无限造物主之爱与光的管道。）翻译过来：唯一的根治，是停止服务。寒冷不是病，是光的影子。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>……这算哪门子答案？那代价岂不是没有尽头？ <span class="fn">62.26</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 没让这句话悬着：小组的爱与奉献没有遗漏任何东西——安心吧。<b class="en">There is some toll for this work. This instrument embraces this, or we could not speak.</b>（这项工作是有一些代价的；这个器皿接纳了它——否则我们就无法开口说话。）代价存在，但她自己选择了签收。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>代价背后呢——什么东西在兜底？ <span class="fn">62.26</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>答案只有一个词。让担忧结束——<b class="en">Let there be an end to worry when this is accomplished. The great healer of distortions is love.</b>（当这一切完成后，就让担忧结束——变貌的伟大疗愈者，是爱。）回看第二节那份疗愈者名单：爱不在名单上，因为名单本身就是它写就的。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 代 价 之 律</div>
+      <p class="txt">根治寒冷的药方只有一张：停止做管道。只要继续发光，寒冷就是服务的一部分——而支付它的货币是爱。</p>
+      <p class="cor">Ra 的反讽不是残酷，是诚实。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>六 · 七个地球</h2>
+    <p class="arc">攻防与代价都已讲尽，最后一问却来自场外——Morris 昨晚没答上的问题，把镜头从病床边拉到了整颗星球。</p>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>攻防讲完了。Morris 昨晚留了个问题，能把密度的图景问出来吗？ <span class="fn">62.27</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Morris 问的是密度的「底色」：第一密度是否由红色光谱的核心原子振动构成、第二密度在橙色，以此类推——而当下星球核心仍在红、第二密度存有仍在橙？<b class="en">I am Ra. This is precisely correct.</b>（我是 Ra——正是如此，分毫不差。）每个密度各有自己的核心振动，此刻正同时叠在这同一颗星球上。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>星球在换频——那我们脚下的这个「地球」呢？ <span class="fn">62.29</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先声明这是本次工作最后一个完整问题——能量还有，但器皿的变貌建议收短，发问者应允。<span class="fn">62.28</span>然后是本集最辽阔的一句：<b class="en">You must see the Earth, as you call it, as being seven Earths.</b>（你们得学会这样看：你们所谓的地球，其实是七个地球。）<b class="en">There is red, orange, yellow, and there will soon be a completed green-color vibratory locus for fourth-density entities which they will call Earth.</b>（红色、橙色、黄色俱在，而绿色的振动位置很快就会补全——第四密度的实体将住进那里，并把那个位置称作地球。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>等等，第四密度一来，第三密度的球体就空出来了？ <span class="fn">62.29</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>会空，但原因出人意料：不是「腾地方」，而是早期的第四密度实体还没学会守规矩——<b class="en">the early fourth-density entity will not know, precisely, how to maintain the illusion that fourth density cannot be seen or determined from any instrumentation available to any third density.</b>（早期的第四密度实体还不会精确地维持那个幻象——第四密度无法被第三密度可用的任何仪器看见或测定。）幻象维持不住，第三密度球体便不宜再住。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>最后一个细节：各条能量的「开关」怎么拨？ <span class="fn">62.29</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>红、橙、绿灯亮，黄灯待命：<b class="en">Thus in fourth density the red, orange, and green energy nexi of your planet will be activated while the yellow is in potentiation, along with the blue and the indigo.</b>（到了第四密度，行星的红、橙、绿三个能量核心一并点亮，黄色退居潜能——蓝色与靛蓝，同样如此。）七个地球，此刻正同时亮着不同的几盏。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 六 律 · 七 球 之 律</div>
+      <p class="txt">地球不是一颗星，是七个频段的叠影；换密度不是搬家，是点亮另一层。</p>
+      <p class="cor">黄色转入潜能——不是熄灭，是待命。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q24">
+      <button class="q"><span class="mark">问 24</span>工作因她的变貌收了尾——五天后再开工，第一句话会问什么？ <span class="fn">63.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在五天之后——1981 年 7 月 18 日，卷三第 63 次集会的开篇第一问。 → 63.1</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">例行问答从简：本次工作因器皿的变貌提前收短，末了照例问过能否让器皿更舒适、改善通讯，Ra 答以「一切安好——你们一直极其尽责」，随后在太一无限造物主爱与光的荣耀中离席（62.30）。页中问句编号即原集会真实问答编号（62.N）。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-062';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

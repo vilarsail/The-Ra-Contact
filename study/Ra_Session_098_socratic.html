@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 98 次集会 · 余波与歌声 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>余波与歌声</h1>
+    <div class="sub">《一的法则》第 98 次集会 · 1982 年 9 月 24 日 · 卷四 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <section class="chapter">
+    <h2>一 · 取消冥想：致意搬了个家</h2>
+    <p class="arc">上一场里，第五密度负面朋友对器皿完成了一次强效魔法工作，喉咙从此成了战场。本集开篇，团体做的第一件事是省掉会前冥想——Ra 先把这个决定的分量称了出来。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>我们这次取消了集会前的冥想。Ra 能对此评论吗？ <span class="fn">98.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>能，而且第一句就是原则：<b class="en">The purpose of preparation for a working is the purification of each entity involved with the working.</b>（为一次工作做准备，其目的在于净化参与这个工作的每一个实体。）至于省掉一部分准备值不值，账要算在各个实体自己头上——价值取决于你在没有这份辅助时本已达到的纯净度。冥想是拐杖；拐杖的价签，写在各人自己的腿力上。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>那我胡乱猜一次：负面朋友正是趁那次会前冥想动的手——我猜对了吗？ <span class="fn">98.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>方向对，时机错。这个实体致意向来掐着点来：<b class="en">This entity greets the instrument as close to the working in your space/time continuum as is practicable. The elimination of that preparation caused the fifth-density entity to greet this instrument at this juncture of decision not to meditate.</b>（这个实体在你们的空间/时间连续体中，尽可能贴近工作之时向器皿致意；取消那项准备，使第五密度实体恰好在「决定不冥想」的这个关头向器皿致意。）你没给它留冥想的空子，它就把致意搬到了你「决定不冥想」的那一刻——而且几乎不占用你们的时间。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>致意搬了家，威力总该打点折扣吧？ <span class="fn">98.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>一点没折。<b class="en">I am Ra. Yes.</b>（是的，与进行了冥想时同样有效。）Ra 只答了两个词。省掉防护动作，省不掉攻击——因为时机不写在你们的日程表上，只写在它的选择里。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 净 化</div>
+      <p class="txt">准备的意义在净化，不在动作本身：省掉辅助未必暴露弱点，暴露多少，由你无辅助时已达的纯净度决定。</p>
+      <p class="cor">门不在日程表上，在「决定」里。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>二 · 续供的管道：工作不死，靠过敏输血</h2>
+    <p class="arc">既然省掉防护一分未省，真正的问题就浮出来了：工作早已问掉，为什么还在生效？器皿自己把问题递了上来。</p>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>器皿发问：是什么让第五密度负面同伴还能继续在喉咙和其他奇怪感觉上致意？Ra 愿意答吗？ <span class="fn">98.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>愿意，但先亮出许可证：<b class="en">We tread close to the Law of Confusion, saved only by the awareness that given lack of information this instrument would, nonetheless, continue to offer its service.</b>（我们贴近混淆法则的边缘行走，唯一保全之处在于：纵然缺少这些信息，这个器皿仍会继续提供她的服务。）Ra 只在确信答案不会吓退服务者时才开口。而这残余的工作是一次强效工作——为器皿提供增强生命与物理力量之机会的那些偏向，被它整体触及。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>一次被问掉的工作，为什么还能这么强？ <span class="fn">98.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>因为半路又被添了一道力。第一次询问之后，蓝光的困难并没有结束：<b class="en">The blue-ray difficulties were not entirely at an end after the first asking. Again, this group experienced blockage rare for the group; that is, the blue-ray blockage of unclear communication. By this means the efficacy of the working was reinforced.</b>（蓝光的困难在第一次询问之后并未彻底结束；这个团体再次经历了对自身而言十分罕见的阻塞——不清晰沟通的蓝光阻塞。工作的效力借此得到了强化。）不清晰的沟通，替负面工作补了一刀。这次工作的胃口也大：它试图关闭喉咙与嘴——身体锻炼、神圣音乐、种种体验乃至寻常社交都被危及，连这次接触本身都有失去之虞。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>那过敏在整套机制里占什么位置？ <span class="fn">98.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>供应线。<b class="en">We suggest that the instrument’s allergies create a continuous means whereby the distortion created by the magical working may be continued.</b>（我们指出：器皿的过敏创造出一种持续的手段，使魔法工作造成的变貌得以延续下去。）要移除工作，必须把喉咙区域的变貌完全清除；而过敏在不断加重——等于一边清创，一边渗血。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>为什么偏偏在散步的时候发作？ <span class="fn">98.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>两层原因。第一层是时机：<b class="en">Lastly, the effects of the working become apparent upon the walking when the body complex has begun to exert itself to the point of increased respiration.</b>（最后，当身体复合体开始用力、呼吸随之增加时，工作的效果便会在散步中显现出来。）第二层是粮草：这个器皿过敏的第二密度物质数量之多，本身就是助攻。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 续 供</div>
+      <p class="txt">魔法工作不死，靠的是管道：只要过敏还在加重，喉咙里的变貌就永远清不干净。</p>
+      <p class="cor">蓝光一堵，等于替对方再补一刀——沟通不清，工作添力。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>三 · 辨析与药方：一扇门，两副面孔</h2>
+    <p class="arc">管道既然找到了，接下来逐个排查那些奇怪的感觉——哪些是敌、哪些是友？以及最要紧的：怎么拆？</p>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>橙花的香味也是攻击的一部分吗？ <span class="fn">98.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>恰恰相反，那是友方的信物。<b class="en">The orange blossom is the odor which you may associate with the social memory complex of fifth-density positive which is known to you as sound vibration, Latwii. This entity was with the instrument as requested by the instrument.</b>（那橙花的气味，你们可以把它与第五密度正面社会记忆复合体——你们所知的声音振动「Latwii」——联系起来；这个实体是应器皿自己的请求而陪伴在侧的。）气味之所以被闻见，是因为器皿正处在十八天周期的顶峰，格外敏感。同一份敏感，门开着，谁都能进。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>那么「踩到小动物」的感觉，才是负面同伴的手笔？ <span class="fn">98.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>对，这才是致意。<b class="en">The sensation of stepping upon the small animal and killing it was a greeting from your fifth-density negative companion also made possible by the above circumstance.</b>（踩到小动物并将它踩死的那种感觉，来自你们第五密度负面同伴的致意——它同样是借上述那份敏感才得以实现。）正面递花，负面下绊，走的是同一扇门。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>看清了来路，怎么拆？Ra 有什么急招？ <span class="fn">98.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>借医生的猛药。Ra 并不讳言这类药物几乎总要造成远超预期的改变，但在此一例中：<b class="en">However, in this instance the steroids or, alternately, the antibiotic family might be useful in the complete removal of the difficulty within which the working is still able to thrive.</b>（然而在这个例子里，类固醇，或者抗生素一族，或许有助于彻底移除那处工作仍能在其中滋生的困难。）疗程结束后过敏照旧，但工作失去温床、不再起效。你们称为 Jerome 的那位，在这种不太正统的医疗情形里很可能帮得上忙。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>那正统的脱敏疗法呢——慢慢摄入一点毒素，不就习惯了？ <span class="fn">98.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>恰是 Ra 明确劝阻的那条路。<b class="en">As allergies are quite misunderstood by your orthodox healers, it would be inappropriate to subject the instrument to the services of your medical doctors which find the amelioration of allergic effects to be connected with the intake of these same toxins in milder form.</b>（由于过敏被你们的正统治疗者深深误解，把器皿交给这些医生的服务并不合适——他们的思路，恰是把以较温和的形式摄入同样的毒素当作缓解过敏之法。）那是在治症状；而它给身体复合体带来的改变，Ra 的评语是「相当不可取」。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>追到底——过敏本身究竟是什么？ <span class="fn">98.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>一个釜底抽薪的定义：<b class="en">The allergy may be seen to be the rejection, upon a deep level of the mind complex, of the environment of the mind/body/spirit complex. Thus the allergy may be seen in its pure form as the mental/emotional distortion of the deeper self.</b>（过敏可以被视为：在心智复合体的深层，对心/身/灵复合体所处环境的排斥；因此，在其纯粹形式中，过敏就是深层自我的心智/情绪变貌。）过敏不是身体错怪了世界，是更深的自我在对环境表态。顺理成章的一般建议：一位不愿具名、代号「祈祷轮」的治疗者，十次；再请器皿清晰解读并遵循过敏的优先事项——尤其是对食物的过敏。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 敏 感</div>
+      <p class="txt">敏感是中性的门：同一种知觉的敞开，正面用来递花，负面用来下绊。</p>
+      <p class="cor">拆工作的次序：先清喉咙的变貌，再断过敏的续供——顺序反了，白忙。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>四 · 猫的癌症：从一只猫到一个法则</h2>
+    <p class="arc">喉咙的账理清了，于是话题转向家里最老的猫——Gandalf 脊柱附近长了增生。一只猫的手术决定，最终被 Ra 抬到了普遍法则的高度。</p>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>这次增生贴着脊柱，比去年四月那次更需要谨慎吗？我们观想光环绕他、定时重复仪式短语，有用吗？ <span class="fn">98.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>无需更多谨慎；短语确实有用。Ra 顺手给出一条非同小可的注脚：<b class="en">Although this entity is in body complex old—and, therefore, liable to danger from what you call your anesthetic—its mental, emotional, and spiritual distortions are such that it is strongly motivated to recover that it might once again rejoin the loved one.</b>（虽然这个实体的身体复合体已年老、因而容易受你们所称麻醉剂之害，但它的心智、情绪与灵性变貌使它有强烈的动机去康复——为的是能再一次回到所爱之人的身边。）说完，Ra 末尾轻轻补了一句：请记住，这个实体是可收割的第三密度。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>为什么要特意点出「可收割的第三密度」？ <span class="fn">98.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>为了校准一个词的用法。<b class="en">We stated this in order to elucidate our use of the term “spirit complex” as applied to what might be considered a second-density entity.</b>（我们特意说明这一点，是为了阐明：我们把「灵性复合体」一词用在了一个看似第二密度的实体身上。）一只被默认只有第二密度的猫携带着灵性复合体——于是它有远为充分的理由坚持下去、把病养好，去寻求所爱之人的临在。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>那增生的原因，是不是新猫进家把它气出来的？我猜的。 <span class="fn">98.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>猜对了，但 Ra 把「原因」劈成两半：<b class="en">The original cause of what you call cancer was the distortion caused by this event. The proximate cause of this growth is the nature of the distortion of the body cells which you call cancer.</b>（你们所称癌症的原始原因，是这个事件引起的变貌；而这次增生的近因，则是你们称为癌症的那种身体细胞变貌的本质。）愤怒点火，细胞成癌——原始原因与近因，各管一段。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>他体内还有别的癌性增生吗？能缓解吗？在哪里？ <span class="fn">98.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>还有——先答过「是的」，接着便是这记实话：<b class="en">None can be alleviated at this space/time nexus. One is located within the juncture of the right hip.</b>（在这个空间/时间连结点上，没有一个能够被缓解；其中一处位于右髋关节的连结处。）另有很小的一处在你们称为肝脏的器官附近；两侧「手臂」之下，也有小的细胞变貌。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>除了手术，我们还能为他做什么？ <span class="fn">98.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>一件听起来最不像医疗的事：<b class="en">Continue in praise and thanksgiving, asking for the removal of these distortions.</b>（在赞美与感恩中继续，请求移除这些变貌。）结局有两种：他满足地与你们同住，直到物理载具因癌细胞造成的变貌不再能容纳他；或者，生命路径转为允许疗愈的那一种。检视这条路径并不侵犯自由意志——大多数生命路径，本就借这类变貌离开物理身体，在此即是橙色光芒身体。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>那愤怒致癌这件事，前提是他得是「可收割第三密度」的心/身/灵复合体吗？ <span class="fn">98.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不必——Ra 先答过「不」。发问者把话推广到任何心/身复合体，Ra 只用一句确认：<b class="en">I am Ra. This is correct.</b>（我是 Ra。这是正确的。）情绪变貌到细胞变貌，是一条不设身份门槛的因果链——猫不是例外，只是样本最干净的一个。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 愤 怒</div>
+      <p class="txt">原始原因与近因分开：事件点燃，细胞执行；任何心/身复合体都可能因愤怒生癌。</p>
+      <p class="cor">灵性层级买不到躯体豁免——但灵性复合体给康复留了一个理由。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>五 · 咔哒声与松木的歌唱</h2>
+    <p class="arc">法则说完了。现在回到现场——Ra 这次打破常规，先观察、后说话；集会在这份破例中走向收尾。</p>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>Ra 主动打破惯例做了一次观察——观察到了什么巧合？ <span class="fn">98.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>两件事撞在了同一刻。其一，器皿喉咙因黏液流动而充血，已重到 Ra 可以放心预测：概率/可能性漩涡正逼近确定——半小时之内将不得不离开这次工作。其二，就在此刻，<b class="en">Secondly, as we noted the above, the sound vibration made by one of your sound vibration recording devices was audible to us.</b>（其次，正如我们留意到上述情形，你们某一台声音振动录制设备发出的声音振动，我们也听得见了。）咔哒声恰在每面磁带的四十五分钟处。Ra 顺势提出可选项：若团体愿意，可在每次咔哒声后不久结束集会，直到负面工作的效果被移除——这能把器皿喉咙的不适压到最小。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>好主意，我们照办。最后想问：Jim 新做的那张放器具的桌子，能用吗？要不要上漆？ <span class="fn">98.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>桌子不仅合格，还在发声：<b class="en">We view this appurtenance. It sings with joy. The pine vibrates in praise. Much investment of this working in wood has been done. It is acceptable.</b>（我们注视这件器具：它因喜悦而歌唱，松木在赞美中振动。这项工作已在木头中倾注了许多——它是可接受的。）保持原样即可；要擦，就擦那种容易被磁化、能把所赋振动深深刻住的油。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>那录音机已经咔哒过好一阵了——现在收工合适吗？ <span class="fn">98.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 把决定权递了回来：<b class="en">This is a matter for your discrimination. The instrument remains open to our use although, as we have noted, the physical distortions begin to mount.</b>（这由你们自行斟酌；器皿仍对我们开放可用，尽管如我们所述，物理变貌已开始累积。）团体随即决定收工以保全器皿的物理能量，只再问了一句还能做什么——得到的是一句宽心的收据：<b class="en">All is well. We find your concerns appropriate.</b>（一切安好；我们认为你们的关切是恰当的。）</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 歌 声</div>
+      <p class="txt">器物记得投入其中的工作：松木因赞美而振动，咔哒声是时间的门框。</p>
+      <p class="cor">磁带每面四十五分钟——那不是故障，是刻度。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>Ra 嘱咐器皿「清晰解读并遵循过敏的优先事项，尤其是对食物的过敏」——那份清单上排在最前面的，究竟是哪一样食物？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在五十五天之后——1982 年 11 月 18 日，下一场集会的开场第二问会把它问出口，而 Ra 只需要说出一种食物的名字。 <span class="fn">→ 99.2</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 98.0 – 98.18 原文；英文引文逐字摘录，中文释义自拟。例行问答从简：器皿状态（98.1）为物理能量赤字有所增加、生命能量变貌有所改善；收工时 Ra 在太一无限造物主的爱与光中离开，嘱在太一的大能与和平中欢喜前行。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-098';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 7 次集会 · 呼唤的平方 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>呼唤的平方</h1>
+    <div class="sub">《一的法则》第 7 次集会 · 1981 年 1 月 25 日 · 卷一 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <section class="chapter">
+    <h2>一 · 服务有价：呼唤的平方</h2>
+    <p class="arc">会面开场，发问者接着上一集的话头往下追：你们自报是星际联邦的成员——那么联邦的服务究竟是什么，又有多少？</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>你们是联邦成员——那联邦成员到底有哪些服务途径、哪些服务类型？给我描述几种。 <span class="fn">7.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先扳正问题本身：你们问的不是「可供我们使用的服务」，而是「我们能向呼唤者提供的」。后者有一条额度公式：<b class="en">The service available for our offering to those who call us is equivalent to the square of the distortion/need of that calling divided by, or integrated with, the basic Law of One in its distortion indicating the free will of those who are not aware of the unity of creation.</b>（我们可供提供给呼唤者的服务，等同于那个呼唤的变貌/需求之平方，再除以——或者说整合于——一的法则之基本形式：它在变貌中指涉那些尚未觉察造物之一体性的存有的自由意志。）简言之：能帮多少，不看联邦有多少存货，看你的呼唤有多深，再与未觉醒者的自由意志相整合。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>那照此推断：你们难以来到地球，是因为这里人群混杂——有人觉察一体、有人没有——所以你们既不能公开到来，也不能给出任何接触的证据？ <span class="fn">7.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>基本上正确，但有一处措辞要扳回来：<b class="en">The thought of not being able is not a part of our basic thought-form complex towards your peoples, but rather is a maximal consideration of what is possible.</b>（「不能」这个念头，并不在我们对待你们人类的基本思想形态复合体之内；那只是对可能之事的最大化考量。）真正的限度在于：必须把你们社会记忆复合体在幻象离散形态下的所有部分整合起来，其乘积才是服务能力的上限。Ra 还补了一句奇怪的话——幸亏服务法则把呼唤者的渴望平方了，否则他们在此时间/空间的幻象里根本没有存在性。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>等等，这个「平方」我理解成：十个人呼唤，按行星人口比例折成一百人——十的平方等于一百，对吧？ <span class="fn">7.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不对。<b class="en">The square is sequential — one, two, three, four, each squared by the next number.</b>（平方是序列式的——一、二、三、四，每个数被下一个数平方。）不是把人数当底数乘一遍，而是把数一层层叠上去：每一次平方都以平方的结果为新的底。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>听不太懂。来个实例：假如地球上只有十个——整整只有十个——实体需要你们的服务，这个呼唤你们怎么算？ <span class="fn">7.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>把「一」连续平方十次。<b class="en">We would square one ten sequential times, raising the number to the tenth square.</b>（我们会把一连续平方十次，将该数字提升至第十次平方。）注意入算的是「一」而不是「十」——十是平方的次数，不是底数。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>那这个「第十次平方」，最后算出来是多少？ <span class="fn">7.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 停顿了二十四秒才作答：约一千零十二。为什么这么大的一串运算只压出一个四位数？因为<b class="en">The entities who call are sometimes not totally unified in their calling, and thus the squaring is slightly less.</b>（呼唤的实体有时并未完全统一于他们的呼唤，因此平方会略微不足。）呼唤者各自的散乱，会在一段呼唤期内造成统计折损——序列平方的上限，永远被「不完全合一」削掉一角。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 呼 唤 以 平 方 计 数</div>
+      <p class="txt">帮助的额度不与人数成正比：呼唤按序列平方放大，又被呼唤者自身的散乱折损——上限由「合一的程度」决定。</p>
+      <p class="cor">为报出一个约数，Ra 停顿了整整 24 秒。这些数不是修辞。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>二 · 六亿人的呼唤：现身靠什么</h2>
+    <p class="arc">既然十个呼唤就能叠出千位数，那么此刻整个地球的呼唤是多大的量级？——顺着再追一句：量级够大，你们就现身吗？</p>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>那现在到底有多少实体，正从地球上呼唤你们的服务？ <span class="fn">7.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>两笔账。352,000 个实体以个人方式呼唤 Ra 本人；整个联邦则被 6.32 亿个心/身/灵复合体呼唤。<b class="en">I am called personally by three hundred fifty-two thousand [352,000].</b>（我个人被三十五万两千个实体呼唤。）Ra 特意说明：这些数字已经简化——真实的账目比这更繁。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>把这两个数代进你的平方法则，会得到什么？ <span class="fn">7.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>一个「在有限意义上几乎毫无意义」的数——位数多得数不清。但它不是冷冰冰的账目：<b class="en">It, however, constitutes a great calling which we of all creation feel and hear as if our own entities were distorted towards a great and overwhelming sorrow. It demands our service.</b>（然而，它构成一次伟大的呼唤，我们这些属于一切造物的存在都感受到并听见它，仿佛我们自身的实体都变貌向一种巨大而压倒性的悲伤。它要求我们的服务。）呼唤被平方到天文数字，被一同放大的还有那份悲伤的分量。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>那呼唤要涨到什么程度，你们才肯公开来到地球人群中间？总有一条达标线吧？ <span class="fn">7.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>没有——这条线根本不按人数画。<b class="en">We do not calculate the possibility of coming among your peoples by the numbers of calling, but by a consensus among an entire societal-memory complex which has become aware of the infinite consciousness of all things.</b>（我们计算来到你们人群中间的可能性，不是按呼唤的数量，而是按一个已觉察万物无限意识的整个社会记忆复合体之间的共识。）六亿人的呼唤也换不来现身；在人类历史上，这样的整体共识只在孤立的个案中出现过。而共识要兑现，得先过一道程序：提案递交土星议会——批准，隔离才解除。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 公 开 之 钥 是 共 识</div>
+      <p class="txt">公开现身不考核呼唤人数，只考核整体共识：一个社会记忆复合体觉察万物无限意识，提案经土星议会批准，隔离方可解除。</p>
+      <p class="cor">呼唤决定他们多想帮你；共识才决定他们能否站到你面前。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>三 · 土星议会：门卫与通行证</h2>
+    <p class="arc">「共识」的提案总要有个受理处——土星议会。那么现在回到地球上方：去看看这座议会里坐着谁、怎么放行。</p>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>这个议会都由谁组成？他们又是怎么运作的？ <span class="fn">7.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>成员来自两处：联邦的代表，以及你们内在层面中为第三密度承担责任的振动层级代表。<b class="en">In number, the Council that sits in constant session—though varying in its members by means of balancing which takes place, what you would call, irregularly—is nine.</b>（持续开会的议会在数量上是九位——尽管其成员通过你们所谓的、不定期发生的平衡而更替。）运作靠心灵感应接入九位的一体性，各变貌和谐交融，让一的法则轻松通行；职责包括接纳新的社会记忆复合体加入联邦、指导援助的方式、议定内部问题。背后另有二十四位实体按要求提供服务、忠实守望——他们被称为守护者；拿不准的议题，可请教这二十四位的共识判断再行复议。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>他们开会总得点名吧？这九位都叫什么名字？ <span class="fn">7.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">The names are not important because there are no names.</b>（名字并不重要，因为根本不存在名字。）是你们心/身/灵复合体索要名字，他们才临时配一段与各实体振动变貌相协调的声音复合体；况且并非所有成员都选了名字。名字是你们的拐杖，不是他们的身份。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>慢着——九人议会？Puharich 那本《Uri》里写的那个 Council of Nine，是同一拨吗？ <span class="fn">7.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>是同一拨。九人议会以半未变貌的形式，经两个主要来源保存下来：你们称为 Mark 的与称为 Henry 的——即 Mark Probert 与 Henry Puharich（发问者随后确认了名字，7.11）。一个案例里，管道本人就是抄写者；另一个案例里，管道不是抄写者——但没有抄写者之助，能量到不了管道。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>可我记得，过去三十年议会多次解除隔离，那些 UFO 接触不就是特批的「广告」，好唤醒更多人吗？ <span class="fn">7.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这里得先梳理概念，再逐条纠正。其一：<b class="en">The Council of Saturn has not allowed the breaking of quarantine in the time/space continuum you mentioned. There is a certain amount of landing taking place. Some of these landings are of your peoples. Some are of the entities known to you as the group of Orion.</b>（土星议会并未允许在你所说的时空连续体中打破隔离。确实有一定数量的降落发生：其中一些是你们人类的，一些是你们所知为猎户座集团的实体。）其二：<b class="en">Secondly, there is permission granted, not to break quarantine by dwelling among you, but to appear in thought-form capacity for those who have eyes to see.</b>（其次，确有许可被授予——不是通过居住在你们中间来打破隔离，而是以思想形态的样貌，出现在那些有眼睛能看见的人面前。）其三——你说对的只有这一条：在你们第一颗核装置被研发并使用的那个时空点，确有许可授予联邦成员，以引发神秘事件的方式服务人类。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>那这种「神秘广告」，到底想让人看见什么？ <span class="fn">7.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>无限的可能性。这些被允许发生的奥秘与未知，意在让人类觉察无限可能：<b class="en">When your peoples grasp infinity, then, and only then, can the gateway be opened to the Law of One.</b>（当你们人类领会无限时——那时，也唯有那时——通往一的法则的门户才会打开。）广告推销的不是「信我们」，而是「可能性远比你们以为的大」；门户得等你们自己领会了无限，才推得开。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 隔 离 未 被 打 破</div>
+      <p class="txt">着陆大多另有其主——你们的与猎户座的；联邦获批的只是向有眼能见者显现思想形态，以及在核时代以神秘方式服务。</p>
+      <p class="cor">有些降落并非天外来客——Ra 说，其中一些是你们自己的。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>四 · 猎户座集团：法则的暗面</h2>
+    <p class="arc">刚才 Ra 顺口说了一句要紧的话：有些降落属于猎户座集团。同一个天空下，不只联邦一家在飞——于是转入背光的一面。</p>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>你刚说有些降落来自猎户座集团，又提到我们的人也来——这两家的事能细讲讲吗？ <span class="fn">7.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这一次沟通失灵了：<b class="en">Your thought complexes did not match your vibratory sound complexes. We are unable to respond. Please restate your query.</b>（你们的思想复合体与你们的声音振动复合体不相匹配。我们无法回应，请重述你的询问。）发问者想一口气抓住「我们的人」和猎户座两条线，心念与言辞脱了节——连 Ra 也接不住一个没想清楚的问题。他只好收窄焦点，重新开问。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>那就只问猎户座：他们的接触、他们的目的，是什么？ <span class="fn">7.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 举了个刺眼的例子：<b class="en">Consider, if you will, a simple example of intentions which are bad/good. This example is Adolf.</b>（请考虑一个关于坏/好意图的简单例子。这个例子是阿道夫。）意图是「统一」：从社会记忆复合体里挑出「精英」的变貌，以各种手段奴役被视为「非精英」者，再把筛过的群体并入猎户座所设想的帝国。而他们的麻烦在于：<b class="en">The problem facing them is that they face a great deal of random energy released by the concept of separation.</b>（他们面临的问题是：他们面对着由分离概念释放的大量随机能量。）成员之间的变貌并不和谐，帝国越扩张，自身越脆弱。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>这个集团是什么密度的存在？规模多大？ <span class="fn">7.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>与联邦一样密度混杂：极少数第三密度，较多的第四密度，数量相仿的第五密度，极少数第六密度。规模约为联邦的十分之一，原因直指结构：<b class="en">Their numbers are perhaps one-tenth ours at any point in the space/time continuum as the problem of spiritual entropy causes them to experience constant disintegration of their social memory complexes.</b>（在时空连续体的任何一点上，他们的数量都大约是我们的十分之一，因为灵性熵的问题使他们的社会记忆复合体不断解体。）分离不只是一项选择，它在结构上就自我消耗——攒多少，散多少。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>那他们的力量，跟你们比呢？ <span class="fn">7.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>一样大。<b class="en">Their power is the same as ours. The Law of One blinks neither at the light or the darkness but is available for service to others and service to self.</b>（他们的力量与我们相同。一的法则对光与暗都不眨眼，而是同等可供服务他人与服务自我使用。）差别只在损耗：服务他人最终回报为服务自我，能量越用越调和；服务自我内含对他人的支配，收集的能量被持续削弱、终至瓦解。Ra 要求这一点被仔细思索并接受——所有实体都在学习，学的都是同样的东西，只是有快有慢。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 法 则 不 眨 眼</div>
+      <p class="txt">一的法则对两种极性同等开放：它不裁决立场，只结算后果——分离内含的随机能量，终将瓦解收集它的人。</p>
+      <p class="cor">猎户座的困境不是道德失败，是灵性熵——结构性的漏气。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>五 · 两条路：收割与同一法则</h2>
+    <p class="arc">猎户座一面持续解体，一面分明也在密度阶梯上存在并晋升。那么，一条服务自我的路，凭什么也能往上爬？发问者把这个问题留到最后——Ra 说，这是本器皿今晚最后一个长问题。</p>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>以猎户座某个第五密度的复合体为例——他们成为第五密度之前，是什么？ <span class="fn">7.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>阶梯没有旁门：<b class="en">The progress through densities is sequential.</b>（穿越密度的进展是序列式的。）第五密度社会记忆复合体由第四密度收割来的心/身/灵复合体组成，再融成一个群体心智，其结果取决于变貌组合的无限可能。负面的路也走同一道阶梯，不存在负面的独木桥。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>可我原以为，越深入理解一的法则才有资格被收割——一个指向自我服务的实体，凭什么从第三密度升到第四？他要学什么？ <span class="fn">7.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 重申一件此前讲过的事：那些并未定向服务他人者，依然找得到、也用得上通往智能无限的门户——在本八度音程的每个密度都是如此。收割的资格只有一条：<b class="en">The beings are harvested because they can see and enjoy the light/love of the appropriate density.</b>（存有们被收割，是因为他们能够看见并享用相应密度的光/爱。）哪怕毫无服务他人的意愿，依自由意志法则，他们仍有权把那光/爱用于任何目的。<b class="en">Also, it may be inserted that there are systems of study which enable the seeker of separation to gain these gateways. This study is as difficult as the one which we have described to you, but there are those with the perseverance to pursue the study just as you desire to pursue the difficult path of seeking to know in order to serve.</b>（另外可以补一句：存在一些研习体系，能使寻求分离的寻求者取得这些门户。这门研习与我们向你们描述过的那条路同样艰难，但同样有人有毅力去追求它——正如你们渴望追求那条艰难的道路：为了服务而求知。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>这话越听越不安——照这么说，一的法则把服务自我和服务他人看成一回事？ <span class="fn">7.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这正是 Ra 说的那个「变貌」所在：<b class="en">The distortion lies in the fact that those who seek to serve the self are seen by the Law of One as precisely the same as those who seek to serve others, for are all not one? To serve yourself and to serve other is a dual method of saying the same thing, if you can understand the essence of the Law of One.</b>（变貌在于这样的事实：那些寻求服务自我的人，在一的法则眼中与那些寻求服务他人的人完全相同——因为一切存有不都是一吗？服务你自己与服务他人，是说出同一件事的两种方式，倘若你能理解一的法则的精髓。）法则不站队；站队的是极性，买单的也是极性——第四律已经结算过代价。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 收 割 只 认 光 / 爱</div>
+      <p class="txt">被收割的资格是能看见并享用相应密度的光/爱，与服务导向无关；自由意志保证你找到的光，可用于任何目的。</p>
+      <p class="cor">「服务自己」与「服务他人」——同一句话的两种说法。差别不在法则那里，在你。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>你们拿「神秘」当广告，让人觉察无限可能。那么这份正在逐字通灵出来的材料呢——我们能不能也为它做广告，让不知道它存在的人找到它？还是说，那恰恰违背了自由意志？ <span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在一天之后——1981 年 1 月 26 日，第 8 次集会的开篇第一问。 → 8.1</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">例行问答从简：本集器皿只需小幅调整——Ra 已能以最小变貌使用她，且不会显著耗损（7.18）。发问者见好就收，说自己开始看懂「进展」了，并预告下一集接着这一点继续；Ra 以爱与光作别：欢欣前行于太一造物主的力量与平安之中。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-007';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

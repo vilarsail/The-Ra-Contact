@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 77 次集会 · 火中的雕像 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>火中的雕像</h1>
+    <div class="sub">《一的法则》第 77 次集会 · 1982 年 2 月 10 日 · 卷四 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <!-- ============ 节一 ============ -->
+  <section class="chapter">
+    <h2>一 · 蓝图：先问是哪个理则</h2>
+    <p class="arc">例行事处理完毕，发问者把镜头对准我们的太阳：第一变貌之后，这个子理则究竟计划了什么？Ra 的第一反应，是一次拒答。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>我想回到这个理则为其造物所定的计划上。第一变貌是基础——那在它之后，哲学意义上的计划是什么？ <span class="fn">77.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这一问先吃了个软钉子。Ra 不是不愿答，而是问题缺了一块必要的东西：<b class="en">We cannot reply due to a needed portion of your query which has been omitted; that is, do we speak of this particular Logos?</b>（我们无法回答，因为你问题中有一个必要的部分被省略了——也就是说，我们谈的是这个特定的理则吗？）每个理则都可以有自己的哲学；不说清对象，答案就没有落点。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>说清了：我问的正是我们的太阳、这个特定的子理则——它为行星系统与诸子理则所设的体验。那计划是什么？ <span class="fn">77.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 这才接话，说这个问题有实质内容——然后从一副牌讲起。造物的哲学次序是：<b class="en">The philosophy was to create a foundation, first of mind, then of body, and then of spiritual complex.</b>（这哲学是要先立心智之基，再立身体之基，再立灵性复合体之基。）心智先于身体，身体先于灵性；承载这份次序的概念复合体，你们早已熟悉——塔罗。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>塔罗？一副占卜的牌，怎么就成了造物的课程表？ <span class="fn">77.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>分法干净利落：心智循环一至七，身体循环八至十四，灵性循环十五至二十一——第 22 张最好称为「选择」。在每个复合体转变的基础上，以自由意志为导引，<b class="en">the Logos offered this density the basic architecture of a building and constructing and synthesizing of data culminating in The Choice.</b>（理则为这个密度提供了建造、构建与综合数据的基本架构，最终汇于「选择」。）它不是占卜用具，是第三密度的课程目录。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>那我浓缩一下：心智七个基本哲学基础、身体七个、灵性七个，它们在第三密度周期里产生我们所经验的极化——这样说对吗？ <span class="fn">77.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>一半对。内容你感知得准，位置你漏了：<b class="en">they exist within the roots of the mind, and it is from this resource that their guiding influence and leitmotifs may be traced.</b>（它们存在于心智的根源之中，正是从这个资源里，可以追溯到它们的引导性影响与主题动机。）基础不在云端，在每个人心智的根里。Ra 还补了一句：每个基础本身也不是单点，而是概念的复合体。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>都在心智之根里——那这些基础彼此孤立、各管各的吗？ <span class="fn">77.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>恰恰相反。八度中同位者之间有关系——比如一、八、十五；每个八度内部也有关系，都有助于心/身/灵追求选择。而且整份蓝图带着自由意志的印记：<b class="en">Thusly the foundations may be seen to have unique facets and relationships for each mind/body/spirit complex. Only twenty-two, The Choice, is relatively fixed and single.</b>（因此，这些基础对每个心/身/灵复合体而言都具有独特的面相与关系；只有二十二号「选择」是相对固定而单一的。）牌面是公共的，读法是各人的——只有最后那张牌例外。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 蓝 图</div>
+      <p class="txt">课程写在心智之根：三组七张，汇于最后那张「选择」；牌是公共的，读法是各人的。</p>
+      <p class="cor">推论：一、八、十五彼此押韵——同一课，在心智、身体、灵性里各讲一遍。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节二 ============ -->
+  <section class="chapter">
+    <h2>二 · 选择：为什么全押在第 22 张</h2>
+    <p class="arc">既然二十一张牌对每个读者呈现不同的面貌，唯独第 22 张固定而单一——那么这张牌，为什么值得理则把整个第三密度押在它上面？</p>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>我卡在时间上：理则既然预见了极化，这个计划是不是为了在第三密度之后，造出更强烈的体验？ <span class="fn">77.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先划界，再答题。这些哲学基础属于第三密度；<b class="en">Above this density there remains the recognition of the architecture of the Logos but without the veils which are so integral a part of the process of making the choice in third density.</b>（在此密度之上，对理则架构的认知仍然保留，却没有了那些在第三密度做出选择的过程中如此不可或缺的帷幕。）帷幕一撤，选择这门课就不必再开了——上面认得楼，不必再绘图。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>那强度呢？「选择」被计划进来，总该是为了让第三密度之后的体验更强烈吧？ <span class="fn">77.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这一次 Ra 直接说不正确，并给出本集最锋利的一组比喻：<b class="en">The intensity of fourth density is that of the refining of the rough-hewn sculpture. … However, in third density the statue is forged in the fire.</b>（第四密度的强度在于对粗糙雕塑的精炼；然而在第三密度，雕像是在火中锻造的。）精炼是向内向前的推进，自有其强度；但火，四、五、六、七密度一概没有。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>那「选择」到底重要在哪？理则为什么把全部筹码押在它上面？ <span class="fn">77.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>因为它是门槛，也是本钱：<b class="en">The polarization, or choosing, of each mind/body/spirit is necessary for harvestability from third density. The higher densities do their work due to the polarity gained in this choice.</b>（每个心/身/灵复合体的极化或选择，是从第三密度被收割的必要条件；更高的密度正是凭借在这个选择中获得的极性来做它们的工作。）理则强调它，不是偏爱这张牌——整栋楼往上的施工，都从它这里领料。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 锻 造</div>
+      <p class="txt">第三密度的强度是火中锻造，此火为四、五、六、七密度所无；它们做的是精炼。</p>
+      <p class="cor">推论：感到灼热，不是系统出了故障，是本密度唯一的教学法。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节三 ============ -->
+  <section class="chapter">
+    <h2>三 · 单色的宇宙：路西法与火</h2>
+    <p class="arc">选择的分量称过了：它是收割的门槛。那就抬一句杠——要是造物里根本不分极性呢？Ra 借这个假设把镜头推远：宇宙里真有过那样的理则。</p>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>等等——如果造物里所有子理则都选了同一种极性呢？假设我们的太阳只产出正面极性，第四密度往上的工作还能不能做？ <span class="fn">77.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先点破：这个假设的元素，正说明了开场的拒答——不说清是哪个理则，就答不了。确有理则不诉诸自由意志就设定了计划：那样的宇宙里，第三、第四密度都以你们的时间衡量极漫长；<b class="en">Then, as the entities begin to see the Creator, there is a very rapid, as you measure time, procession towards the eighth density. This is due to the fact that one who knows not, cares not.</b>（然后，当实体开始看见造物主时，就会有一段以你们的时间衡量非常迅速的、朝向第八密度的进程；这是因为一个不知道的人，也不在乎。）不知道，所以不在乎；不在乎，所以不动。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>「不知道，也不在乎」——那样一个宇宙里，日子究竟是什么样子的？ <span class="fn">77.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 请你看一个原始部落：有合法与禁忌的概念，但法律不可变更，万事如预定般发生，没有对与错、善与恶的概念。<b class="en">It is a culture in monochrome. In this context you may see the one you call Lucifer as the true light-bringer…</b>（这是一种单色的文化；在这个背景下，你们可以把你们称为路西法的存有视为真正的携光者。）善恶之知既把实体从伊甸式恒常满足中抛离出来，也给了他们行动、工作、学习的动力。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>且慢——按第一变貌的逻辑，理则岂不是「以自由意志选择了不要自由意志」？ <span class="fn">77.18</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>是的，这个表面上的悖论成立：第一变貌之下，理则确实可以自由地选择无自由意志的进化。Ra 确认「这是正确的」——并顺势留了一道门：这样的早期理则，给自己的孩子选了哪条路？</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>那这些早期理则，是给不同的子理则同时选了服务自我与服务他人两条路径，还是只选了一条？ <span class="fn">77.19</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>只选了一条，而且无一例外是服务他人。<b class="en">The, shall we say, saga of polarity, its consequences and limits, were unimagined until experienced.</b>（容我们说，极性的传奇、它的后果与限制，在体验到之前是无法想象的。）没有尝过极性，就想象不出极性的账单——服务自我这条「传奇」，要等有人吃过亏才写得出来。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>所以早期理则并非「拒绝」自由意志，只是根本还没把它想出来？它是后来才作为第一变貌的延伸露头的？ <span class="fn">77.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">I am Ra. Yes.</b>（我是 Ra。是的——正如你所说。）这轮概括被逐字收下。极性不是被发明的，是被长出来的；而我们的太阳属于后来者——它是否早有预谋，还差最后一问。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>那我们自己的太阳呢？它是在计划之前，就已经知道极化的这一切？ <span class="fn">77.21 – 77.22</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>是——「完全正确」。于是发问者顺势递进：既然预知极性，这个理则便握有了选择加速形式的优势，把诸原型哲学基础规划为第三密度所得极性的函数。Ra 的确认升了级：<b class="en">This is exquisitely correct.</b>（这是完全精准正确的。）从「正确」到「精准正确」，一词之差——蓝图与极化的绑定是设计，不是巧合。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 单 色</div>
+      <p class="txt">不知道者不在乎：没有善恶之知的宇宙漫长、预定而单色，几乎不动。</p>
+      <p class="cor">彩蛋：路西法的职务是送光——全书最惊人的一次翻案。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节四 ============ -->
+  <section class="chapter">
+    <h2>四 · 两个请求：怎么读原型</h2>
+    <p class="arc">确认了我们的太阳预知极化、以原型规划加速，发问者想趁热打铁，逐张细读二十一个基础。Ra 应允——但先立两条规矩。</p>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>那还等什么？对这些基础的透彻了解，想必是进化研究的头等大事——我们从心智开始，逐张细读这二十一个基础，可以吗？ <span class="fn">77.23</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>可以，但有价码。Ra 应允的同时提出两个请求，第一个是：<b class="en">Firstly, that an attempt be made to state the student’s grasp of each archetype. We may then comment.</b>（第一，请先尝试陈述学生自己对每个原型的把握，然后我们可以评论。）先说你所见，再听我所评——课桌上没有现成的讲义。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>为什么不干脆由 Ra 直接讲？学生陈述、Ra 评论——这个次序为什么不能倒过来？ <span class="fn">77.23</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>因为教/学有天花板：<b class="en">We cannot teach/learn to the extent of learn/teaching.</b>（我们无法把教/学做到学/教的程度。）讲义给得再多，学/教仍发生在学生自己的心智之根里——正是第一节说的那个位置。Ra 能评论你的看见，不能替你看见。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>第二个请求呢？ <span class="fn">77.23</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>把一件事持续置于心前，<b class="en">as the candle before the eye</b>（如同眼前的烛火）：每个心/身/灵复合体应当、应该、确实必须以自己的方式感知每个原型。因此——<b class="en">Therefore, you may see that precision is not the goal; rather, quality of general concept complex perception is the goal.</b>（因此你可以看到，精确并不是目标；相反，对一般概念复合体感知的品质才是目标。）原型的功课没有标准答案，只有感知的品质高下。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 各 读</div>
+      <p class="txt">学生先自陈把握，Ra 方可评论；每个心/身/灵必须以自己的方式感知每个原型。</p>
+      <p class="cor">推论：先自陈所见，评论才有落点；先给讲义，根基无处扎根。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节五 ============ -->
+  <section class="chapter">
+    <h2>五 · 投资：密度的台阶怎么铺</h2>
+    <p class="arc">规矩立完，开读之前还有一笔底账要清：理则究竟怎样提供并设立各密度？Ra 用一个经济学的字眼作答。</p>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>两个请求都记下了。可开读之前还有一笔底账要清：我们的理则用完全的自由意志造极化——那各密度究竟是怎么被它提供和设立的？ <span class="fn">77.24</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先宣布：这将是本次工作最后一个完整问题——灵性攻击留下的伤痕必须料理，器皿需要休息。然后它请你看第二密度：<b class="en">Many come more rapidly to third density than others not because of an innate efficiency of catalysis but because of unusual opportunities for investment.</b>（许多实体比其他实体更快到达第三密度，不是因为催化作用的内在效率，而是因为不寻常的投资机会。）有人走得快，不是腿快，是机会砸得准。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>「投资」——这个字眼听着像生意。到底是谁在投资谁？ <span class="fn">77.24</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>层级之间的递送：<b class="en">In just such a way those of fourth density may invest third, those of fifth density may invest fourth.</b>（同样地，第四密度的存有可以投资第三密度，第五密度的存有可以投资第四密度。）台阶是一格一格被从上面垫高的——你脚下的那一格，多半有人垫过。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>那这套垫台阶的工程，做到哪一步为止？ <span class="fn">77.24</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>第五密度是个转折点：<b class="en">When fifth density has been obtained the process takes upon itself a momentum based upon the characteristics of wisdom when applied to circumstance.</b>（当第五密度被达成之后，这一过程便基于智慧应用于情况时的特性而获得自身的动能。）在此之前，理则本身就在提供投资机会——蓝图里的每一格台阶，都算进了计划。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 投 资</div>
+      <p class="txt">密度的台阶由投资铺成：四投三、五投四；过五之后，智慧自生动能。</p>
+      <p class="cor">推论：走得快的实体未必效率更高——机会本身就是变量。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>伤痕要料理，牌也约好要逐张读。可下一次集会的开篇第一问却是：仪式出了什么问题，以至于需要执行两次？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它原封不动地等在九天之后——1982 年 2 月 19 日，第 78 次集会的开篇第一问。 <span class="fn">→ 78.1</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 77.0 – 77.25 原文；英文引文逐字摘录，中文释义均为自拟。器皿例行问答（77.1 – 77.10、77.25）从简：集会前确受攻击；心悸与腹痛出自片剂 Pituitone 与 Spleentone，停服即可——对这位以灵性、心智与意志和谐维生约二十五年的载具，Ra 只荐心智与灵性之疗愈，并又一次指向那把关键钥匙：意志。Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-077';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

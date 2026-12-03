@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 45 次集会 · 一切都好 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>一切都好</h1>
+    <div class="sub">《一的法则》第 45 次集会 · 1981 年 4 月 6 日 · 卷二（27–50）—— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <section class="chapter">
+    <h2>一 · 极差的器皿：暂停奏效，但没有奇迹</h2>
+    <p class="arc">暂停了一段时日，重新坐下。第一句话自然是问候身体——问的却是「能不能开始」。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>休息了这么久，她现在的身体状况，可以开始了吗？ <span class="fn">45.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>恰恰相反。Ra 说这个器皿的身体复合体状况极差，她并没有休息好——只是她自己渴望接触：<b class="en">This instrument's condition as regards the bodily complex is extremely poor. This instrument is not rested. However, this instrument was eager for our contact.</b>（就身体复合体而言，这个器皿的状况极差。她并没有休息好。然而，这个器皿渴望与我们接触。）开场不是例行报告，是警报。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>那之前暂停的这段时间，到底起作用了吗？ <span class="fn">45.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>起了，而且避开的是具体的病。Ra 说，上一次接触时，这个器皿发展出肺部或肾脏疾病的概率相当显著：<b class="en">The probability of this instrument's development of what you would call disease, either of the pulmonary nature or the renal nature, was quite significant at our previous contact.</b>（在我们上一次接触时，这个器皿发展出你们所称疾病——无论肺部性质还是肾脏性质——的概率相当显著。）不是一句模糊的「有好处」，是一场被推开的严重机能失调。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>避开这场病，靠的只是「不接触」吗？ <span class="fn">45.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不止。Ra 点了两样别的东西：小组的祈祷支持，以及器皿自己不带急躁、坚持练习的决心——<b class="en">as was this instrument's unflagging determination to accept that which was best in the long run and thus maintain the exercises recommended without undue impatience</b>（同样有帮助的，是这个器皿坚定不移的决心：接受从长远来看最好的事物，不带过度的急躁，保持所推荐的练习）。「长远最好」这四个字，是她的处方，也是她的代价。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>那照这么说，是不是她越安静越好？ <span class="fn">45.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不——帮助她的东西彼此打架。Ra 说 <b class="en">those things which aid this instrument are in some ways contradictory and require balance</b>（那些帮助这个器皿的事物，在某些方面是相互矛盾、需要平衡的）：她既受益于休息，也受益于活跃性质的消遣。知道这一点之后，平衡反而更容易达成。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 配 平</div>
+      <p class="txt">对这位器皿「好」，不是一条单一方向的原则：休息与活跃的消遣都需要，要做的是配平，不是选边。</p>
+      <p class="cor">「为她好」没有通用公式——只有对这一个人的当下配平。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>二 · 流浪者的名册：受助者回来帮忙</h2>
+    <p class="arc">既然维持接触要付出这么大的身体代价，那么支撑这一切的流浪者们——究竟是谁？</p>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>先问个大的：现在这里的流浪者，有很大比例是 Ra 的吗？ <span class="fn">45.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>发问者问的是「能不能告诉我」。Ra 于是只答 <b class="en">I am Ra. I can.</b>（我是 Ra。我可以。）——问的是「能不能」，答的就是「能」。数字没有给：问题还没问准。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>好——那到底是不是？ <span class="fn">45.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>是。Ra 说 <b class="en">A significant portion of sixth-density wanderers are those of our social memory complex.</b>（第六密度的流浪者中，有相当一部分来自我们的社会记忆复合体。）另一大部分曾援助南美洲，还有一部分援助过亚特兰蒂斯——三支队伍，同一个第六密度。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>这三支队伍来自不同的「战场」，凭什么算同一伙？ <span class="fn">45.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>凭一个统一的感受。Ra 说这些团体 <b class="en">all sixth density and all brother and sister groups due to the unified feeling that as we had been aided by shapes such as the pyramid, so we could aid your peoples</b>（全都是第六密度、全都是兄弟姊妹团体——出于一个统一的感受：既然我们曾受到金字塔这类形状的帮助，我们也能帮助你们的人民）。流浪不是独身的悲悯，是受助之后的回礼。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 回 礼</div>
+      <p class="txt">流浪者回来，不是因为怜悯，而是因为曾被帮助：受金字塔之助，故以帮助回之。</p>
+      <p class="cor">慈悲在这里不是独角戏，是接力。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>三 · 答与不答的边界：能说「有」，不能说「是谁」</h2>
+    <p class="arc">名册翻完，目光自然落回桌边：那我们自己三个呢？</p>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>说我们自己：我们三人里，有属于 Ra 或其他团体的吗？ <span class="fn">45.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 答 <b class="en">I am Ra. Yes.</b>（我是 Ra。是的。）——又是逐字回答：问「有没有」，就答「有」。多的一个字也没有。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>那能说说我们各自属于哪个团体吗？ <span class="fn">45.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">I am Ra. No.</b>（我是 Ra。不能。）能答「有」却不能指认——这个「不能」底下压着一条还没说破的界线，它马上会被亲口命名。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>那我们三个，是不是都属于你提到的团体之一？ <span class="fn">45.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这次 Ra 先立界线，再开口：他说 <b class="en">We shall go to the limits of our attempts to refrain from infringement.</b>（我们将走到我们避免侵犯之努力所能到达的极限。）在「不侵犯」这条线以内，能给的都给：是的，三人皆有所属。至于是怎样的构成——下一问拆开。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>那就拆开说说：我们三个，各是什么来路？ <span class="fn">45.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 给出的名册是这样的：<b class="en">Two are a sixth-density origin, one a fifth-density harvestable to sixth but choosing to return as a wanderer due to a loving association between teacher and student. Thus you three form a greatly cohesive group.</b>（两人是第六密度起源；一人是第五密度、本可收割至第六，却因师生之间的有爱联结而选择作为流浪者返回。因此你们三人构成一个极其凝聚的团体。）凝聚跨过了密度——靠的不是同级，是那份师生的爱。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 不 侵 犯</div>
+      <p class="txt">能答「有没有」，不能答「是谁」：界线挡住的不是信息，是替另一个实体走他自己的路。</p>
+      <p class="cor">拒答本身也是回答——它把界线的位置原样指给你看。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>四 · 耳边的频道：左与右的磁场</h2>
+    <p class="arc">既然桌边三人来头不小，那么集会之外，「另一边」的信号也一直落在发问者自己身上——他耳边那些声音是什么？</p>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>现在回到我自己：我持续得到左右耳的音调，还有我说的「触觉接触」——那是什么？ <span class="fn">45.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 说这之前已经谈过了，请他询问更具体的细节。旧话题不做整段重讲——只做增量回答。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>那我在左右耳时不时感到的发痒呢？跟音调的意思有区别吗？ <span class="fn">45.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>没有区别。就意义而言，痒感与音调没有分别——信号的格式不同，频道相同。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>可为什么偏偏左耳是服务自我、右耳是服务他人？ <span class="fn">45.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>因为载具的结构。Ra 说 <b class="en">The nature of your physical vehicle is that there is a magnetic field, positive and negative, in complex patterns about the shells of your vehicle.</b>（你们物理载具的性质是这样的：在载具外壳的周围，存在着正负两极、模式复杂的磁场。）左右不是玄学方位，是磁场结构在肉身上的投影。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>那「负」的一极，为什么落在左边？ <span class="fn">45.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>因为头部左侧本身就是负极性的：<b class="en">The left portion of the head region of most entities is, upon the time/space continuum level, of a negative polarity.</b>（对大多数实体而言，头部左侧区域在时间/空间连续体的层面上是负极性的。）于是左耳收服务自我的接触，右耳收服务他人的接触——耳朵只是天线，极性早写在结构里。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 天 线</div>
+      <p class="txt">左右耳的分工不在玄学而在结构：载具外壳磁场的极性，决定哪只耳朵接哪个频道。</p>
+      <p class="cor">痒与音调同义——格式不重要，频道才重要。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>五 · 进化需要「我们」：社会记忆复合体的目的</h2>
+    <p class="arc">耳音把话题从一个人引向一群人。现在回到最大的一级组织：这一切背后的目的，究竟是什么？</p>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>那第四、五、六密度的正负社会记忆复合体，背后的目的或哲学是什么？ <span class="fn">45.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 给了一个总纲：<b class="en">The basic purpose of a social memory complex is that of evolution. Beyond a certain point the evolution of spirit is quite dependent upon the understanding of self and other-self as Creator.</b>（社会记忆复合体的基本目的就是进化。越过某个点之后，灵性的进化相当依赖于这样一种理解：自我与其他自我都是造物主。）「我们」不是为了抱团取暖，是进化的必要器官。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>等一下——社会复合体和社会记忆复合体，是一回事吗？ <span class="fn">45.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不是——一个是地基，一个是成熟态：<b class="en">This constitutes the basis for social complexes. When brought to maturity, they become social memory complexes.</b>（这构成了社会复合体的基础。当它们被带到成熟，就成为社会记忆复合体。）以「理解自我与其他自我为造物主」打底，长到成熟，记忆才彼此打通。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>那第四、五、六这三个密度的用法，是一样的吗？ <span class="fn">45.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不一样。<b class="en">The fourth density and sixth density find these quite necessary. The fifth positive uses social memory in attaining wisdom, though this is done individually. In fifth negative much is done without aid of others.</b>（第四密度与第六密度觉得社会记忆复合体相当必要；第五密度的正面路径用它获取智慧，尽管以个体的方式完成；第五密度的负面路径里，许多事在没有他人帮助的情况下进行。）必要性与密度的关系，不是一条直线。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>话正说到关键处——为什么就此停住？ <span class="fn">45.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>因为器皿撑不住了。Ra 明说 <b class="en">This is the last query as this instrument needs to be protected from depletion.</b>（这是最后一个询问，因为这个器皿需要被保护、以免被耗尽。）本集的短，不是设计，是保护。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>那我们还能做点什么，让她更舒服些、把接触改善一下吗？ <span class="fn">45.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 只说 <b class="en">All is well, my brothers.</b>（一切都好，我的兄弟们。）没有安排，没有清单——只有确认。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>……你说什么？我没听清。 <span class="fn">45.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 把那句话原样重复了一遍，然后才离开：<b class="en">I leave you now in the love and in the light of the One Infinite Creator. Go forth, then, rejoicing in the power and the peace of the One Infinite Creator.</b>（我现在在太一无限造物主的爱与光中离开你们；那么，向前去吧，在太一无限造物主的力量与和平中欢欣。）一句「一切都好」，说了两遍。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 我 们</div>
+      <p class="txt">社会记忆复合体是进化的器官：越过某个点，不把自我与其他自我理解为造物主，灵性就走不动。</p>
+      <p class="cor">而这一场的全部处方，只有四个字——一切都好。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>Ra 说了两遍「一切都好」。可这个「好」能护到多远？当器皿走下集会的坐垫、回到最寻常的日子——防线还完整吗？ <span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在九天之后——1981 年 4 月 15 日，第 46 次集会开篇：发问者说这一场最好只问一个问题，因为那个问题关乎器皿与他们所有人的心境。 → 46.1 – 46.2</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">本集器皿身体状况极差，Ra 在 45.11 之后主动宣布「这是最后一个询问」——全集仅十余问，例行评估从简。一问一答到此收束；剩下的一问，等在九天之后。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-045';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

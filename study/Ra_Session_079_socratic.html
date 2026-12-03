@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 79 次集会 · 帷幕初落 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>帷幕初落</h1>
+    <div class="sub">《一的法则》第 79 次集会 · 1982 年 2 月 24 日 · 卷四 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <section class="chapter">
+    <h2>一 · 工具箱：能量转移与魔法人格</h2>
+    <p class="arc">上一集收在「意指者必须成为复合体」的悬念上。本集从杂务开场：上次集会那次罕见的能量转移，器皿想先问清去向；随后才是仪式里的人格去留——而 Ra 的判准，从第一个字起就是「诚实」。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>上次集会的那次能量转移大得罕见。器皿想先问清楚：在她目前的状态下，接收过多的转移能量，有没有危险？ <span class="fn">79.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>没有（79.2）；而那次大转移，Ra 也确认完全属于性转移（79.3）。但它不是需要提防的副作用，而是被欢迎的助力：<b class="en">The function of this energy transfer is a most helpful one in that it serves to strengthen the shuttle through which the instreaming contact is received.</b>（这种能量转移的功能是极有帮助的：它的用途在于加固那根穿梭管道——流入的通讯，正是经由此管道被接收下来。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>「没有危险」记下了。那通讯进行当中，是谁、凭什么替器皿守着安全线？ <span class="fn">79.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>守线的是通讯自身：<b class="en">The contact itself will monitor the condition of the instrument and cease communication when the distortions of the instrument begin to fluctuate towards the distortions of weakness or pain.</b>（守线者是通讯自身：它时刻监视着器皿的状态，一旦器皿的变貌开始向虚弱或疼痛那类变貌摇摆，通讯就会自行终止。）能量转移管的则是另一头——通讯持续期间通道的强度。防护与加固，各司其职。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>那轮到我们自己了。驱逐仪式的结尾，我们总以一个手势解除魔法人格——能不能省掉它，好在执行一的圆圈时保持魔法人格？ <span class="fn">79.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 不发操作手册，先立判准：<b class="en">The practice of magical workings demands the most rigorous honesty. … As long as you have some doubt, it is inadvisable.</b>（魔法工作的实践要求最严格的诚实：若你评估自己能在整个工作中维持魔法人格，那便好；只要存有一丝怀疑，就不宜为之。）所以答案是因人而异的：自评撑得住，便可省；有一丝怀疑，就照旧。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>那器皿本人呢——她该带着魔法人格进入出神吗？ <span class="fn">79.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不，且理由很具体：她不具备在这种情形下运作魔法人格所需的技能，带着它入定，会比以清醒人格作管道脆弱得多。这项工作的确在基本意义上是魔法性的，但 Ra 的尺度一如往常：<b class="en">However, it is inappropriate to move more quickly than one’s feet may walk.</b>（然而，走得比自己的脚所能承载的速度更快，是不恰当的。）</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 诚 实</div>
+      <p class="txt">魔法工作的第一块基石不是能力，是诚实：自评撑得住才走快一步，只要有一丝怀疑，就退回已知的安全做法。</p>
+      <p class="cor">器皿不带魔法人格入定，不是因为她弱——恰恰相反：以清醒的自己作管道，反而更结实。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>二 · 原点：帷幕之前的世界</h2>
+    <p class="arc">工具箱清点完毕，正题开始。既然上一集说「意指者必须成为复合体」，要掂出这句话的分量，就得先回到自由意志尚未延伸的世界——给「帷幕改变了什么」立一个原点。</p>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>那就把时钟拨回去。在只有服务他人极性进化的那次体验里，关于前世记忆的帷幕，对这些实体是有效的吗？ <span class="fn">79.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这个方向先吃了颗软钉子——Ra 说此类材料先前已涵盖，请针对具体兴趣提问（79.6）。等问句足够具体，回答干脆得不能再干脆：<b class="en">I am Ra. No.</b>（没有——那些实体身上不存在帷幕。）他们记得自己的来处。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>没有帷幕的转世，机制跟我们今天一样吗——也在周期里反复进出一具具第三密度的身体？ <span class="fn">79.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>一样。Ra 补上了周期参数：<b class="en">The optimal incarnative period is somewhere close to a measure you call a millennium. This is, as you may say, a constant regardless of other factors of the third-density experience.</b>（最佳的投生周期接近你们所称的一千年；如你们可以这么说的，这是一个常数，不随第三密度体验的其他因素而改变。）也就是说，变的不是「来去几次」，是「记得多少」。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>由此我做一个假设：这道帷幕——对转世前之事的意识记忆的丧失——是延伸第一变貌的主要工具？ <span class="fn">79.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>假设被修剪了一下：<b class="en">Your correctness is limited. This was the first tool.</b>（你的正确性是有限的：这确实只是第一个工具。）第一个，但不是唯一——此后没有新增的种类，<b class="en">There have been refinements.</b>（此后有的只是种种精炼。）帷幕不是孤立事件，是一系列工具的头一件。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>那设计者与动机也就清楚了：理则在思考「成为它所不是」的机制时，首先设计出的，就是在物理转世期间把潜意识与意识分开——这正确吗？ <span class="fn">79.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">I am Ra. Yes.</b>（是的——正是如此。）帷幕是理则为「成为它所不是」而主动设计的机制，不是谁失手落下的事故。工具既已点名，接下来该清点工具落下之前的库存了。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 原 点</div>
+      <p class="txt">比较需要原点：帷幕之前的世界——前世敞开、千年一身、九个原型——是一切「改变了什么」的参照系。</p>
+      <p class="cor">那不是天堂，只是一间还没装门的教室。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>三 · 清点：九个原型的简单时代</h2>
+    <p class="arc">第一个工具既已确认，就轮到清点库存：帷幕落下之前，理则的原型心智里有几张牌？发问者开始数数——中途撞上了本集最惊险的两分钟。</p>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>那么——帷幕之前，当时理则的造物里，有多少个原型？ <span class="fn">79.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>问题刚出口，Ra 突然请求耐心：器皿的左臂与手部爆发出疼痛的变貌，请勿触碰，Ra 将检视心智复合体、自行重置肢体（79.13）；两分钟停顿后，发问者重述问题，得到的回答只有一句：<b class="en">There were nine.</b>（那时的原型，共有九个。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>九个——我猜是心智三、身体三、灵性三？顺手再对一次塔罗：心智的三张，是魔法师、皇帝和战车？ <span class="fn">79.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>前一半正确，后一半落空：3×3 的结构是对的，塔罗对应则不正确——那时还没有今天的牌可对。真正的问题是结构本身：<b class="en">The body, the mind, and the spirit each contained and functioned under the aegis of the Matrix, the Potentiator, and the Significator.</b>（身体、心智、灵性这三者，各自都包含着、并且都在矩阵、赋能者与意指者的护佑之下运作。）还有一处伏笔：心/身/灵的意指者，并不等同于心/身/灵复合体的意指者。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>那「必须成为复合体」的意指者，总该是今天的牌拼出来的吧——心智的第三到第七张、身体的第十张、灵性的第十七张？ <span class="fn">79.19</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>也不正确。Ra 把定义放得极低、也极硬：<b class="en">To be complex is to consist of more than one characteristic element or concept.</b>（所谓成为复合体，即由不止一个特征元素或概念所构成。）复合不是把一摞牌拼装起来，而是长出多于一个的面向。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>那就把这三样讲透——矩阵、赋能者、意指者，尤其在意识与潜意识尚未分裂的年代，它们如何彼此不同？ <span class="fn">79.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 给出九格全描，心智的两格最要紧：<b class="en">The Matrix of Mind is that from which all comes. It is unmoving yet is the activator in potentiation of all mind activity. The Potentiator of the Mind is that great resource which may be seen as the sea into which the consciousness dips ever deeper and more thoroughly in order to create, ideate, and become more self-conscious.</b>（心智的矩阵是万物由之而来的那个源头：它纹丝不动，却是在潜能中激活一切心智活动的启动者。心智的赋能者则是那座巨大的资源库，你可以把它看成一片大海——意识往其中潜得越深、越彻底，就越能够去创造、去构思、去变得更有自我意识。）其余各格亦有对位：身体的矩阵是心智的对立镜像——不受限制的运动，身体的赋能者是被通知后调节活动的一方；灵性与时间/空间更近，矩阵如最深的黑暗，赋能者如最突然的觉醒与照亮。而这是原型一至九，在子理则的自由意志实现之前的描述。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 三 元</div>
+      <p class="txt">矩阵是万物所由来的源点，赋能者是可无限取用的深海，意指者是「这是谁」——帷幕之前，九格各自简单。</p>
+      <p class="cor">那时没有塔罗可对——发问者的第一次猜牌，输给了时代本身。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>四 · 落幕：帷幕实验与选择的诞生</h2>
+    <p class="arc">九格清点完毕，意指者还只是「简单的」。于是那个悬着的问题终于落地：第一个工具落下的那一刻，究竟发生了什么？</p>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>我猜第一个改变，是让心智的矩阵与赋能者之间的沟通，在转世期间相对不可用、彼此隔绝？ <span class="fn">79.21</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>又一次措辞校准——Ra 拒绝「不可用」这个词：<b class="en">We would perhaps rather term the condition as relatively more mystery-filled than relatively unavailable.</b>（我们或许更愿意把这个状态称作「相对更充满神秘」，而不是「相对不可用」。）帷幕确实落在矩阵与赋能者之间（79.22），也就是我们今天所说的意识与潜意识心智之间（79.23）。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>那设计意图我想是这样的：把个体化的部分与沟通着总体心智的赋能者分隔开，让意识心智在第一变貌下获得更大的自由——让「未受教育的」意识部分得以诞生？ <span class="fn">79.24</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">This is roughly correct.</b>（这大致上是正确的。）发问者趁势请 Ra「去粗糙化」，得到的却是一句挂起：先有中间材料，方能阐述（79.25）——这条线，本集没有再接上。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>那这个简单实验做完、产物被观察之后，才轮到更大的复杂性？ <span class="fn">79.26</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不存在「一次实验」：如 Ra 所说，有过大量连续的实验（79.26）。至于它们共同的成绩单，一句话：<b class="en">The result of these experiments has been a more vivid, varied, and intense experience of Creator by Creator.</b>（这些实验的结果是：造物主对造物主的体验，变得更生动、更多样、也更强烈。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>那么关键的一问：第一次帷幕，就造出了服务自我的极性吗？ <span class="fn">79.28</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>造出了，而且不止它：<b class="en">The early, if we may use this term, Logoi produced service-to-self and service-to-others mind/body/spirit complexes immediately.</b>（早期的理则——容我们使用这个词——立刻就造出了服务自我与服务他人的心/身/灵复合体。）但可收割性并未立至，于是原型的精炼随即快速展开。两极是即时的，成熟不是。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>那此刻的体系还是九个原型吗？还有——「选择」在那一刻存在吗？ <span class="fn">79.31</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>有九个原型，还有许多影子（79.29）——影子不是小型偏见，而是尚未完全构想的有益结构的初期思想（79.30）。至于选择：<b class="en">Implicit in the veiling, or separation of two archetypes, is the concept of choice.</b>（在遮蔽之中——也就是两个原型的分离之中——已然隐含着选择的概念。）分离本身即选择；而精炼这个概念，花了许多体验。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 选 择</div>
+      <p class="txt">分离即选择：帷幕在矩阵与赋能者之间拉开的刹那，光明与黑暗同时有了地址，而成熟需要许多体验。</p>
+      <p class="cor">潜能掉了，神秘涨了——「更充满神秘」是 Ra 给这道帷幕的唯一形容词。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>五 · 账本：潜能减半，意志登场</h2>
+    <p class="arc">帷幕既落、选择既生，发问者把这个节点看成一个哲学事件——他甚至猜它是魔法体系的开端。Ra 不接话头，只把账本摊开。</p>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>那我先问账本：在延伸自由意志之前——比如第四密度行将结束之时——魔法潜能是不是比改变之后大得多？ <span class="fn">79.32</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>大得多，但有一笔对冲：<b class="en">the magical potential in third and fourth density was then far greater than after the change. However, there was far, far less desire or will to use this potential.</b>（当时第三与第四密度的魔法潜能，远比改变之后来得巨大；然而，想去使用这份潜能的欲望或意志，却远远、远远地更少。）至于「这是魔法体系的开端」那个哲学观察，Ra 未置可否——答，只答所问。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>潜能为什么反而变小了？说到底，Ra 口中的「魔法」究竟是什么？ <span class="fn">79.33</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>定义一句话：<b class="en">Magical ability is the ability to consciously use the so-called unconscious. Therefore, there was maximal ability prior to the innovation of sub-Logoi’s free will.</b>（魔法能力，是有意识地运用那所谓无意识的能力；因此，在子理则的自由意志这项创新之前，能力处于最大值。）帷幕切断的是直接通路——遮蔽之前能力最大，遮蔽之后，你得先学会「有意识地」跨越帷幕，魔法才重新成为可能。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>那么带着这道帷幕活着的我们，今天的牌该怎么对？魔法师与女祭司，就是被帷幕隔开的矩阵与赋能者吧？ <span class="fn">79.34</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这一问被挡了回来：<b class="en">We are unable to answer this query without intervening material.</b>（若缺了中间的铺垫材料，我们无法回答这个问题。）和 79.25 的「去粗糙化」一样，又一条线被真实地挂起——直指下一集。直接对牌的路堵死了，发问者换了个策略。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 意 志</div>
+      <p class="txt">帷幕降低了魔法的潜能，却第一次造出了「想用」的意志——魔法从天赋变成功课。</p>
+      <p class="cor">定义即门槛：有意识地使用无意识——先失去直接通路，才谈得上「有意识地」。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>六 · 对牌：逐枚校准今天的心智</h2>
+    <p class="arc">整体对照的路被堵住，那就一枚一枚来。发问者从第三张摸起，一路校准到全篇最暗的那张牌——被否了三次，也被称赞了一次。</p>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>那换个问法：女皇是心智的催化剂，皇帝是心智的体验——储存在无意识中、造出持续偏见的材料。这样说对吗？ <span class="fn">79.35</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>方向对了，语言太硬：<b class="en">Though far too rigid in your statements, you perceive correct relationships. There is a great deal of dynamic interrelationship in these first four archetypes.</b>（尽管你的陈述过于僵硬，你所感知到的关系是正确的：在这前四个原型之间，存在着大量的动态相互交织。）僵化的对应迟早要被动态的关系取代——本节其余的猜牌，几乎都输在「太僵」二字上。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>教皇我先跳过——我实在不明白它。恋人呢？它总该是意识与无意识的融合，或两者之间的沟通吧？ <span class="fn">79.40</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>仍然错过核心：恋人更恰当的名字是「心智的转变」——<b class="en">As you observe Archetype Six you may see the student of the mysteries being transformed by the need to choose betwixt the light and the dark in mind.</b>（当你观察原型六，你会看见那位奥秘的学生，正因必须在心智的光明与黑暗之间作出抉择而被转变。）不是融合，是抉择带来的蜕变。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>那战车呢——它是不是前六者行动的顶点，甚至可能移除帷幕？ <span class="fn">79.41</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这次 Ra 给了本集最高的评价：<b class="en">This is most perceptive. The Archetype Seven is one difficult to enunciate. We may call it the Path, the Way, or the Great Way of the Mind.</b>（这是极具洞察力的。原型七是一个难以言明的原型：我们可以称它为路径、道路，或心智的伟大道路。）它的基础是对原型一至六的反映与实质性总结——心智如由皇家狮子或骏马牵引的战车，庄严地穿越它所构想的材料。随后 Ra 主动预警：器皿的疼痛正在加重，只够再提一个完整的问题。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q24">
+      <button class="q"><span class="mark">问 24</span>那就用这最后一个名额，问最暗的那张牌。我问过它是不是调节者（79.36）、是不是心与身之间的连接（79.38），都被否了——关于教皇，我仍然在黑暗中。它究竟是什么？ <span class="fn">79.42</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 给出本集最深的一层：<b class="en">The Hierophant is the original archetype of mind which has been made complex through the subtile movements of the conscious and unconscious.</b>（教皇是心智的原始原型：它经由意识与潜意识这两者的精微运动，而变得复杂。）心智的复杂性是进化出来的，而非经验从赋能者到矩阵的简单融合——心智本身成了拥有自由意志、尤其是意志的行动者：它有求知的意志，但要用知识做什么？又为何寻求？可同一个问题另有一层暗纹：在 79.37，Ra 曾称教皇为身体复合体的意指者，此刻又以心智意指者的身份谈论它。同一张牌，两个席位。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 六 律 · 复 杂</div>
+      <p class="txt">意指者由简单的「这是谁」长成拥有意志的行动者——复杂性不是拼装出来的，是进化出来的。</p>
+      <p class="cor">而全篇最暗的那张牌，答案要等三天后的开场更正。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q25">
+      <button class="q"><span class="mark">问 25</span>同一张牌，两个席位——教皇究竟是身体复合体的意指者，还是心智复合体的意指者？这张变复杂的牌，到底是谁的肖像？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在三天之后——1982 年 2 月 27 日，第 80 次集会开篇：Ra 未等发问，便主动更正了先前材料中的一处错误。 <span class="fn">→ 80.0</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">例行问答从简：器皿状态「如前所述」（79.1）；集会中段 Ra 因器皿左臂与手部的疼痛突发而请众人勿触、自行重置肢体，两分钟后才继续（79.13）；结尾嘱其戴上一直忽略的护手，本次工作因此略缩短（79.43）。答案忠于 79.0–79.44 原文；英文引文逐字摘录，中文释义皆自拟——Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-079';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

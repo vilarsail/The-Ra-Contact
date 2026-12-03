@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 15 次集会 · 七道光芒 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>七道光芒</h1>
+    <div class="sub">《一的法则》第 15 次集会 · 1981 年 1 月 30 日 · 卷一 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <section class="chapter">
+    <h2>一 · 钟怎么走：时间才是通货</h2>
+    <p class="arc">开场先道歉：发问者怕自己问的是蠢问题，并许诺出书时把它们删掉。但道歉之后，他问出一个再务实不过的问题——一次通讯，到底能用多久？</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>器皿的使用限制，到底是使用时间的函数、信息量的函数，还是器皿说出字数的函数？换句话说，我必须赶着问吗？ <span class="fn">15.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 把问题拆成两截。先是续航——<b class="en">this instrument’s reserve of vital energy, which is a product of body, mind, and spirit distortions in the various complexes, is the key to the length of time which we may expend using this instrument</b>（这个器皿的生命能量储备——它是各个复合体中身体、心智与灵性变貌的产物——是我们使用这个器皿所能花费的时间长度的关键）。再是流速——<b class="en">We cannot be more, as you would say, quick.</b>（我们无法，如你们所说，更快。）你可以快问，答案却按它自己的固定节奏给出。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>续航我懂了。可小组里别人生命力明明更足，为什么偏偏选了她？ <span class="fn">15.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 并不否认这笔账：<b class="en">We searched your group when we contacted you, for each in your group possesses significantly more vital energy of the body complex.</b>（我们在接触你们时搜寻了你们小组，因为你们小组中每一位都拥有显著更多的身体复合体生命能量。）但选器皿不是选电池——<b class="en">However, this instrument was tuned most appropriately by the mind/body/spirit-complex distortions of its beingness in this illusion.</b>（然而，这个器皿因其在这个幻象中的存有所具有的心/身/灵复合体变貌，得到了最适当的调频。）身体能量多的人不止一位，调频最准的只有这一位，所以留了下来。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>那把账算细一点：如果我提问就花掉四十五分钟，她是不是只剩十五分钟回答？还是可以超时再答？ <span class="fn">15.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>一句话结账：<b class="en">The energy required for this contact is entered into this instrument by a function of time. Therefore, the time is the factor, as we understand your query.</b>（这个接触所需的能量，是通过时间的函数进入这个器皿的；因此，正如我们理解你的询问，时间才是因素。）能量按时间注入——钟怎么走，账就怎么算；既不按问题个数，也不按字数。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>明白了，那我该快点问，免得把时间都耗在提问上——对吧？ <span class="fn">15.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 不替你做主，只递上一笔账：问得快，省的是分钟；问得准，省的是整个答案。<b class="en">Although you lose the answer-time, you gain thereby in the specificity of the answer, as many times in the past we have needed clarification of hastily phrased questions.</b>（虽然你失去了作答时间，但你因此换来答案的精确性——过去许多次，我们都不得不请你澄清那些措辞仓促的问题。）省下来的时间，常常又赔回去了。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 计 时</div>
+      <p class="txt">接触按时间供能——限制既不是信息量，也不是字数，而是器皿的生命能量与那只不停走的钟。</p>
+      <p class="cor">问句可以省，精确不能省；省下的分钟，最好花在把问题想准上。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>二 · 老得快：星球的电网接歪了</h2>
+    <p class="arc">既然每次接触都是按时间买来的能量，正题就直奔这颗星球的能量本身——发问者的第一个「正经问题」来了：为什么这里的人老得这么快？</p>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>第一个正题：为什么这个星球上会发生快速衰老？ <span class="fn">15.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 的诊断分两层。病灶在星球——<b class="en">Rapid aging occurs upon this third-density planet due to an ongoing imbalance of receptor web complex in the etheric portion of the energy field of this planet.</b>（快速衰老发生在这颗第三密度行星上，是由于该行星能量场的以太部分中，接收器网复合体持续失衡。）病因在人——<b class="en">The thought-form distortions of your peoples have caused the energy streamings to enter the planetary magnetic atmosphere…in such a way that the proper streamings are not correctly imbued with balanced vibratory light/love from the, shall we say, cosmic level of this octave of existence.</b>（你们人群的思想形态变貌，使能量流得以进入这颗行星的磁性大气层——其进入方式使得那些正当的能量流，没有被来自这个存在八度音程之宇宙层面的、平衡的振动性光/爱正确地灌注。）星球是一张电网，人群的思想形态把电网接歪了：该灌注进来的平衡光/爱，进不来。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>所以我猜：你们服务这颗星球，就是要帮大家更充分地理解并实践一的法则，把快速衰老改回正常衰老——对吗？ <span class="fn">15.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">You assume correctly to a great degree.</b>（你在很大程度上假设正确。）Ra 还补了一个可观察的证据：那些从生命体验之初就定向于服务的人，<b class="en">you will observe a relatively youthful, as you would call it, appearance.</b>（你会观察到相对年轻的——如你们所称的——外表。）学习服务之道，于星球于个人，都写在脸上。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>那就说具体点：这星球上的一个人，所能做的最伟大的服务是什么？ <span class="fn">15.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>答案短得像禅宗公案：<b class="en">There is but one service. The Law is One. The offering of self to Creator is the greatest service—the unity, the fountainhead.</b>（服务只有一种。法则即一。将自我奉献给造物主就是最伟大的服务——合一，源头。）从这一个奉献里，才演化出无数种机会：有人成为疗愈者，有人做工，有人教学——职业是果，奉献是根。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>推到头问一句：若有人在这星球上达到完美平衡，他还会经历衰老吗？ <span class="fn">15.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>会，但老法不同——<b class="en">A perfectly balanced entity would become tired rather than visibly aged. The lessons being learned, the entity would depart.</b>（一个完美平衡的实体会变得疲倦而非显出老态；课程一旦学完，该实体便会离开。）然后 Ra 补了一刀：<b class="en">The understanding comes slowly, the body complex decomposing more rapidly.</b>（理解到来得缓慢，身体复合体则分解得更快。）你们不经历那种衰老，恰恰因为理解来得太慢——身体等不及。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 衰 老</div>
+      <p class="txt">衰老不是身体的错，是星球接收网持续失衡——人群的思想形态，把本该灌注的平衡光/爱接歪了。</p>
+      <p class="cor">对症只有一帖：服务即奉献自我于造物主；疗愈者、工作者、教师，都是从这一个奉献里长出的分工。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>三 · 平衡的定义：从红到紫七道光芒</h2>
+    <p class="arc">衰老的病灶在能量流。行星有电网，个体也有——于是发问者追问那个贯穿全篇的词：Ra 说来说去的「平衡」，到底怎么定义？</p>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>先把词定义清楚：我们一直在用的「平衡」，究竟指什么？ <span class="fn">15.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 从一张画不出的图开始：<b class="en">Picture, if you will, the One Infinite. You have no picture. Thus, the process begins.</b>（请试着描绘那无限的一。你无法描绘。于是，过程开始了。）爱创造光、成为爱/光，顺着电磁入口点之网流入行星——而个体同样是这样一张带入口点的电磁能量网。于是标准有了：<b class="en">In a balanced individual each energy center is balanced and functioning brightly and fully.</b>（在一个平衡的个体中，每个能量中心都平衡，并且明亮而完全地运作。）能量只有一股，堵点长在中心上。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>我猜一个机制：某处阻塞是不是源于「自我」的失衡？可以用价值感/无价值感那种方式去平衡它，对吧？ <span class="fn">15.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 只回了一句：不正确。发问者不死心，换个问法——那你们怎么平衡 ego（自我）？这回 Ra 连题都拒收：<b class="en">We cannot work with this concept as it is misapplied, and understanding cannot come from it.</b>（我们无法处理这个概念，因为它被误用了，理解无法从中产生。）问错了问题，得不到对的答案——机制得换个地方找。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>好，那我重新问：一个人着手平衡自己，第一步到底做什么？ <span class="fn">15.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>答案出乎意料地简单：<b class="en">The steps are only one; that is, an understanding of the energy centers which make up the mind/body/spirit complex.</b>（步骤只有一个；也就是说，理解构成心/身/灵复合体的那些能量中心。）随后 Ra 逐一报出地址：红光（Malkuth，即地球振动能量复合体）——理解与接纳是根本；橙光（情绪/人格）——阻塞显为个人怪癖与自我接纳的困难；黄光（太阳神经丛）——最接近你们所谓的 ego，阻塞显为权力操控与围绕亲近之人的社交变貌。前三道若堵，寻求一的法则会持续受阻。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>前三道是地基。那再往上呢？ <span class="fn">15.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>绿光是起跳板：<b class="en">The center of heart, or green ray, is the center from which third-density beings may springboard, shall we say, towards infinite intelligence.</b>（心之中心，即绿色光芒，是第三密度存有可以——容我们说——跃向无限智能的中心。）此处阻塞，显为难以表达普世之爱与慈悲。再往上的蓝光换了个流向：<b class="en">The blue-ray center of energy streaming is the center which, for the first time, is outgoing as well as inpouring.</b>（蓝色光芒能量流中心，是首次同时向外流出与向内流入的中心。）此处受阻，难以把握自己的灵性/心智，也难以听懂别人。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>靛蓝呢？ <span class="fn">15.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>到这里，Ra 顺手点破了发问者方才的猜测：<b class="en">Those blocked in this center may experience a lessening of the influx of intelligent energy due to manifestations which appear as unworthiness. This is that of which you spoke.</b>（在此中心受阻的实体，可能经历智能能量流入的减少，其原因正是那些表现为无价值感的显现——这就是你方才所谈的那个东西。）原来「无价值感」不在 ego，在靛蓝。而靛蓝之所以核心，在于它接收最少扭曲的爱/光，还握着智能无限之门的钥匙潜能——第三密度向第四密度的转化，绕不开它。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>那第七道——紫光——也要平衡吗？ <span class="fn">15.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>到这里规则变了：紫光是身、心、灵振动复合体的总体表达，无法像其余中心那样被操控——<b class="en">“Balanced” or “imbalanced” has no meaning at this energy level, for it gives and takes in its own balance.</b>（在这个能量层次上，平衡或不平衡没有意义，因为它在其自身的平衡中给予与获取。）六道是写，紫光是读——它不参加平衡的功课，却如实记下平衡的总账。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>这些既然这么要紧，现在能公开发表一些平衡这些中心的具体练习或方法吗？ <span class="fn">15.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>已给的练习算良好起点，但 Ra 划了一条线：<b class="en">It is important to allow each seeker to enlighten itself rather than for any messenger to attempt in language to teach/learn for the entity…</b>（重要的是允许每位寻求者自己启迪自己，而不是让任何信使试图用语言替该实体进行教导/学习）……为何如此小心？因为替学即失衡：<b class="en">If we learned for you, this would cause imbalance in the direction of the distortion of free will.</b>（如果我们替你们学习，就会朝自由意志变貌的方向造成失衡。）还有材料未讲，但只等你问到那里——问题由你的心智塑形，Ra 逐题作答。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 光 芒</div>
+      <p class="txt">平衡只有一步：理解能量中心——从红到靛蓝六道可修，紫光只读不写。</p>
+      <p class="cor">Ra 连「如何平衡 ego」都拒收：概念被误用，理解无法从中产生。问错问题，答案不会来。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>四 · 留下来的人：收割者的选择</h2>
+    <p class="arc">紫光记录总账，而昨天 Ra 说过：收割由紫光场中清晰可见者决定。顺着「收割」二字，发问者翻出昨天没问完的一句话——有些可收割的实体，将「自行选择」进入第四密度的方式。选择？谁在选，选什么？</p>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>先把手边这句问完：你说该鼓励朝向「自我之心」的变貌——那么寻求自我之心的最佳方式，是什么？ <span class="fn">15.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 说，供你理解的材料就是自我本身——先前给的疗愈信息，放进更大的脉络，正是认识自我的方法。路径一段话讲完：<b class="en">The understanding, experiencing, accepting, and merging of self with self and with other-self and, finally, with the Creator, is the path to the heart of self.</b>（对自我的理解、体验、接纳，以及与自我、与其他自我、最终与造物主的融合，就是通往自我之心的道路。）但它要配上大前提——冥想、沉思或祈祷；因为<b class="en">Without such a method of reversing the analytical process, one could not integrate into unity the many understandings gained in such seeking.</b>（没有这种逆转分析过程的方法，人就无法把寻求中获得的诸多理解整合为合一。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>现在回到昨天那句：上个周期没有收割时，你说「有些可收割的实体将选择他们进入第四密度的方式」——选择方式，是什么意思？ <span class="fn">15.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>悬念揭晓，名字也来了：<b class="en">These shepherds, or, as some have called them, the "Elder Race," shall choose the time/space of their leaving. They are unlikely to leave until their other-selves are harvestable also.</b>（这些牧者——或如某些人所称的「长老种族」——将自行选择他们离开的时间/空间；他们不太可能离开，直到他们的其他自我也变得可收割。）可以走的人不走，在等后面的人。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>「直到他们的其他自我也可收割」——这些其他自我是谁？ <span class="fn">15.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">The other-selves with whom these beings are concerned are those which did not attain harvest during the second major cycle.</b>（这些存有所挂心的其他自我，是在第二个主要周期期间未达成收割的那些实体。）牧者放下的不是自己的收割，是同群未至者的收割。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>那讲一点他们的历史吧——Williamson 在《Road in the Sky》里也写过一个长老种族，是同一批吗？ <span class="fn">15.18</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这一问先碰了钉子：单问「历史」时，Ra 只说 <b class="en">The question is unclear. Please restate.</b>（问题不明确，请重新陈述。）等发问者报出书名，问题自行解决——先前谈过的决策方式就是答案，但书里的描述要校正一处：<b class="en">these entities are not a social memory complex, but rather a group of mind/body/spirit complexes dedicated to service.</b>（这些实体并非一个社会记忆复合体，而是一群献身于服务的心/身/灵复合体。）他们协同工作，却未完全合一，看不见彼此全部的念头；是第四密度类型的服务渴望，把他们熔成了兄弟会。至于「长老」之名，只是为了方便发问者的心智认出他们。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>那——他们算流浪者吗，还是不算？ <span class="fn">15.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>算，但算法特殊：<b class="en">These are planetary entities harvested—wanderers only in the sense that they chose, in fourth-density love, to immediately reincarnate in third density rather than proceeding towards fourth density.</b>（这些是被收割的行星实体——他们只在如下意义上是流浪者：出于第四密度的爱，选择立即重新投生于第三密度，而不是继续走向第四密度。）于是有了全篇最动人的分类：<b class="en">This causes them to be wanderers of a type, wanderers who have never left the earth plane because of their free will rather than because of their vibrational level.</b>（这使他们成为某种类型的流浪者——从未离开地球平面的流浪者；留下是因为他们的自由意志，而非因为他们的振动层次。）外面的流浪者下不来，这里的牧者不肯走。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 留 守</div>
+      <p class="txt">离开是选择，留下也是——可收割的牧者自定行期，并等到其他自我也可收割才走。</p>
+      <p class="cor">从未离开地球平面的流浪者：留下不因振动不够，只因自由意志说——再陪一程。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>五 · 变貌的次序：三级之后皆平等</h2>
+    <p class="arc">长老种族因第四密度的爱而留下——「爱」字在此各归其位。既然自由意志号称第一变貌，那么顺着数：变貌有没有次序？</p>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>昨天你说提供「一的法则，即悖论的解决」，又说第一个变貌是自由意志——那变貌有第一、第二、第三、第四的序列吗？ <span class="fn">15.21</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>有，但很短：<b class="en">Only up to a very short point. After this point, the many-ness of distortions are equal one to another.</b>（只在非常短的一个点上成立；过了这个点，变貌的众多性便彼此平等。）短点之内是三级阶梯：<b class="en">The First Distortion, Free Will, finds focus. This is the Second Distortion known to you as Logos, the Creative Principle, or Love. This intelligent energy thus creates a distortion known as Light.</b>（第一变貌——自由意志——找到了焦点；这就是你们所知的第二变貌：理则、创造性原则或爱。这股智能能量于是创造出一个称为光的变貌。）此后千枝万叶，各有待综合的悖论，无一比另一枝更重要。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>收尾前再校一个词：你说过提供「爱/光与光/爱的平衡」——这两者有区别吗，还是同一件事的两种写法？ <span class="fn">15.22</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>区别是真的，而且 Ra 给了个教学法式的类比：<b class="en">There is the same difference between love/light and light/love as there is between teach/learning and learn/teaching.</b>（爱/光与光/爱之间的区别，正如教导/学习与学习/教导之间的区别。）展开说——<b class="en">Love/light is the enabler, the power, the energy giver. Light/love is the manifestation which occurs when Light has been impressed with Love.</b>（爱/光是赋能者、力量、能量的给予者；光/爱则是光被爱印刻之后所发生的显化。）一个是给能量的，一个是能量到场后显出来的样子。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>最后借点私心：既然我们是流浪者——能告诉我们来自哪个密度吗？ <span class="fn">15.25</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先扫描了每一位，认为可以说——但只说一半：<b class="en">The wanderers in this working are of two densities: one the density of five, that is, of light; one the density of love/light, or unity.</b>（这次工作里的流浪者来自两个密度：一个是第五密度，即光的密度；一个是爱/光或合一的密度。）至于谁是谁，不奉告——<b class="en">To express the identity of which came from which density we observe to be an infringement upon the free will of each.</b>（要指明谁来自哪个密度，我们观察到这将构成对每一位之自由意志的侵犯。）第一变貌在此收口：连告别，都按法则出牌。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 次 序</div>
+      <p class="txt">阶梯只有三级——自由意志找到焦点成为爱，爱造出光；三级之后，众多性彼此平等。</p>
+      <p class="cor">同一条法则也管住了 Ra 自己：连「谁来自哪个密度」都不能说——第一变貌面前，Ra 不越界。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q24">
+      <button class="q"><span class="mark">问 24</span>你连我们谁来自第五密度、谁来自第六密度都不肯说，因为说出便是侵犯自由意志——那么守护者呢？他们凭什么能隔离整个星球？这道隔离本身，也站在自由意志变貌之内吗？ <span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在一天之后——1981 年 1 月 31 日，第 16 次集会的开篇第一问。 → 16.1</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">器皿例行从简：本集只欠一次背部按揉，且须由与她和谐之人来做；收尾一问探问小组来自的密度，Ra 报了两个数、不点名。本集问答毕——法则即一。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-015';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

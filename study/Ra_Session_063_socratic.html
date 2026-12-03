@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 63 次集会 · 没有损失的过渡 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>没有损失的过渡</h1>
+    <div class="sub">《一的法则》第 63 次集会 · 1981 年 7 月 18 日 · 卷三 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <section class="chapter">
+    <h2>一 · 器皿与旧病历：她靠什么撑住</h2>
+    <p class="arc">开场照例先问器皿。Ra 的回答却把话题从「今天的状态」引向「长期的围困」，再引向一段 25 年前的旧病历——守护的秘密藏在那里。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>惯例开场——她的状况怎么样？ <span class="fn">63.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>生命能量处于对这具心/身/灵复合体而言正常的水平；身体有两处变貌：肾与泌尿道区域的通灵攻击，加上持续存在的关节炎。真正要记牢的是那句判词：<b class="en">You may expect this psychic attack to be constant, as this instrument has been under observation by negatively oriented force for some time.</b>（你们可以预期：这种通灵攻击将持续不断，因为这具器皿已被负面导向的力量观察了一段时间。）关键词是「持续」——这不是一场袭击，是一次长期围困。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>围困就围困吧。那我们能做点什么——有什么是我们还没在做、却能削弱攻击的？ <span class="fn">63.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>发问者自己承认，这一问每场都问、只怕有新进展；Ra 的答案也每场都一样：<b class="en">Continue in love, and praise, and thanksgiving to the Creator. Examine previous material. Love is the great protector.</b>（继续在爱、赞美与感恩中朝向造物主；检视先前的材料。爱，是伟大的保护者。）处方没有新增一味药——因为起效的从来只有那一味。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>守护靠爱——那她史上最重的一击呢？25 年前那场差点带走她的肾危机，是攻击干的吗？ <span class="fn">63.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>只是部分正确：<b class="en">There were psychic attack components to the death of this body at that space/time. However, the guiding vibratory complex in this event was the will of the instrument.</b>（在那个空间/时间，这具身体的死亡确有通灵攻击的成分；然而在此事件中起主导作用的振动复合体，是器皿自己的意志。）那时她自觉无法服务，渴望离开这个层面。<span class="fn">63.3</span> 机制随后被补全：想走的渴望卸掉了一具本已先天虚弱身体的防御，过敏反应加剧到把身体推向无法维持；而当发现确有服务工作要做，又是同一个意志，把身体从生命纽带瓦解的边缘拉了回来。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>意志两次救场——它顶替的那个「生命能量」究竟是什么？是跑完十公里的那种体力吗？ <span class="fn">63.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不是体力。定义分两截：<b class="en">Vital energy is the complex of energy levels of mind, body, and spirit. Unlike physical energy, it requires the integrated complexes vibrating in an useful manner.</b>（生命能量是心智、身体与灵性各层能量水平的复合体；不同于物理能量，它要求整合起来的各复合体以有用的方式振动。）意志确实能在一定程度上顶替缺失的生命能量——过去的工作里发生过——但 Ra 立刻补了半句：这不推荐。此刻她的心与灵滋养良好，低的只是物理能量那一段。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>那我猜这能量其实是个觉知的函数——取决于实体对自身极性、对与造物主合一的偏向？猜对了吗？ <span class="fn">63.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>在非特定的意义上，Ra 肯定了这个猜测：生命能量是对生命与生命体验的深层之爱——造物之美、对其他自我的欣赏。判据只有两条：<b class="en">Without this vital energy the least distorted physical complex will fail and perish. With this love, or vital energy, or élan, the entity may continue though the physical complex is greatly distorted.</b>（缺了这种生命能量，再不变貌的物理复合体也会衰竭而亡；带着这种爱——生命能量，或说活力——实体纵使身体严重变貌，仍能继续走下去。）爱不是润滑剂，是燃料本身。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 爱 是 保 护 者</div>
+      <p class="txt">守住这具身体的从来不是技巧：生命能量是对生命的深层之爱；攻击只负责敲门，爱负责不开门。</p>
+      <p class="cor">意志可以代班顶替生命能量——Ra 亲眼见过，但明说：不推荐。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>二 · 绿色开场：没有损失的换课</h2>
+    <p class="arc">既然撑住器皿的是爱，那么撑住一颗正在换课的行星的，也是同一套安排。现在回到本集主线：绿色已激活 45 年——黄色退场时，我们究竟失去什么、又得到什么？</p>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>那把问题问全：黄色从激活转入潜能，我们失去什么？绿色进入完全激活，我们得到什么？ <span class="fn">63.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先纠正提法：在周期结束与绿色周期开启的话题上，谈得失本身就是误导。<b class="en">It is to be kept in the forefront of the faculties of intelligence that there is One Creation in which there is no loss.</b>（应当把这一点始终摆在心智官能的最前沿：太一造物只有一个，其中没有损失。）存在的只是供实体体验使用的渐进周期。问「失去什么」，等于假设教室拆了、课本烧了——其实只是换一间教室。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>不谈得失，那实际会发生什么——这颗行星本身呢？ <span class="fn">63.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>两个动作同时发生。其一，绿色周期成形时，黄色光芒的地球将有一段无人居住的时期：<b class="en">the yellow-ray plane or Earth, which you now enjoy in your dance, will cease to be inhabited for some period of your space/time as the space/time necessary for fourth-density entities to learn their ability to shield their density from that of third is learned.</b>（你们此刻正在其间起舞的黄色光芒层面或地球，将停止被居住一段你们的空间/时间——其长度，正是第四密度实体学会把自己的密度屏蔽于第三密度之外所需的时间。）此后，第三密度仍可在这颗黄色球体上再次循环。其二，与此同时，另一个与黄色射线在很大程度上一致的第四密度球体正在形成：<b class="en">This fourth-density sphere coexists with first, second, and third. It is of a denser nature due to the rotational core atomic aspects of its material.</b>（这个第四密度球体与第一、第二、第三密度共存；又因其材料的旋转核心原子属性，它在性质上更为稠密。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>你提到有第四密度实体提前投生来「帮产」——他们在人群里是什么样子？ <span class="fn">63.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>从体验的角度看，他们是第四密度，却故意选用较不稠密的载具投生——为的是体验并协助第四密度在这个层面上诞生。Ra 给了一个可以肉眼验证的记号：<b class="en">You may note that fourth-density entities have a great abundance of compassion.</b>（你们或许已经注意到：第四密度的实体，带着极其丰盛的慈悲。）慈悲，是新教室的入学礼。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 无 所 失</div>
+      <p class="txt">太一造物中没有损失；周期不是淘汰赛，是供实体体验使用的渐进课程。</p>
+      <p class="cor">连地球都要休假：空置一段时间，是给第四密度实体练习「屏蔽」的课间。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>三 · 点名：谁走，谁留，谁提前来</h2>
+    <p class="arc">教室与假期说定了，接着点名：如今地球上的第三密度人口，收割时怎么分？两批外来客，又是谁、各有多少？</p>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>先盘地球原有人口：正面留下、负面去另一颗星球、其余不可收割者去另一颗第三密度星球——之外还有外来的可收割者与流浪者。对吗？ <span class="fn">63.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>几乎全对，只差一个小点：<b class="en">The positively oriented harvested entities will remain in this planetary influence but not upon this plane.</b>（正面导向的被收割实体将留在这个行星的影响范围之内，却不在这张层面之上。）「留下」不等于留在你脚下这块地面上——他们换的是层面，不是家。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>数字也核一遍：流浪者大约 6 亿？这个数含不含刚说的那批外来收割者？ <span class="fn">63.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>大致正确，且略有超出：<b class="en">This is approximately correct. There is some excess to that amount.</b>（这大致正确，实际数目还要略多一些。）至于含不含——不含，两本名册各记各的。先记住 6 亿这个数，后面有它的事。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>那批为了第四密度体验而提前来到地球的第三密度收割者，有多少人？ <span class="fn">63.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这是个新近才有的现象：<b class="en">This is a recent, shall we say, phenomenon, and the number is not yet in excess of 35,000 entities.</b>（这是一个——容我们说——新近才出现的现象，数目还没有超过三万五千个实体。）不足 3.5 万，对上 6 亿：两批来客，规模与身份都不同。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 名 册 分 记</div>
+      <p class="txt">收割名单分三栏：正面者留下——在行星影响范围内、不在此层面；负面者转往他星；不可收割者另择第三密度星球重修。</p>
+      <p class="cor">另有两册外来客：流浪者约 6 亿，早到的转学生尚不足 3.5 万。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>四 · 双重身体：过渡落到一个人身上</h2>
+    <p class="arc">名册齐了。把镜头推到单个实体：那不足 3.5 万的早到收割者，正活在第三密度身体里——他们要怎样走进第四密度？必须先死一次吗？</p>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>这些投生在第三密度身体里的实体，会长大、变老——然后呢？非得死掉这个身体、再以第四密度身体重新投生？ <span class="fn">63.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 给出的图景是「双身」：<b class="en">These entities are those incarnating with what you may call a double body in activation.</b>（这些实体投生时，携带着你们或可称为「双重身体激活」的状态。）为什么需要双身？因为过渡有一道电学门槛：<b class="en">If a third-density entity were, shall we say, electrically aware of fourth-density in full, the third-density electrical fields would fail due to incompatibility.</b>（倘若一个第三密度实体在电性上完全感知到第四密度，它的第三密度电场将因不兼容而失效。）双身是随流入增加而承受第四密度感知、又不至于烧毁第三密度电路的过渡载具。孕育这些孩子的母亲，会体验到强烈的连接感与灵性能量的使用——显化双身，是件费力的事。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>双身是「一只脚在两个密度」——那死亡这道门呢，也绕得开吗？ <span class="fn">63.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>绕不开：这些第三、第四密度结合的身体，仍将按第三密度变貌的必要性死去。但双身的目的正在于此——让实体在某种程度上有意识地记得那些第三密度因<b>遗忘</b>而记不住的第四密度理解。<b class="en">Thus fourth-density experience may be begun with the added attraction, to an entity oriented towards service to others, of dwelling in a troubled third-density environment and offering its love and compassion.</b>（如此，对一个偏向服务他人的实体而言，第四密度的体验便可带着一份额外的吸引力启程：住进这个麻烦不断的第三密度环境，献出它的爱与慈悲。）而且这席位是挣来的：只有展现出大量服务他人倾向的被收割者才获此特权——收割期的服务他者，自带大量体验性催化剂。<span class="fn">63.15</span></p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>等等——会意念弯金属的孩子就是这批双身实体？那第五、六密度的流浪者反而不会，这是不是弄反了？ <span class="fn">63.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>孩子大多正是双身实体；流浪者则不然——<b class="en">Wanderers are third-density activated in mind/body/spirit and are subject to the forgetting which can only be penetrated with disciplined meditation and working.</b>（流浪者以第三密度的激活状态投生为心/身/灵，受着遗忘的笼罩——唯有靠有纪律的冥想与工作才能穿透它。）密度高不兑换能力，穿透遗忘才兑换。<span class="fn">63.17</span> 发问者顺势推出分寸：孩子来得晚、年纪小，过渡深入之前影响不了极化，故不侵犯第一变貌；流浪者影响大，就必须以穿透遗忘的能力为前提来施加影响——Ra 判定：完全正确。<span class="fn">63.18</span></p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>可我知道有三四十岁、甚至五十开外的人也会弯金属——他们也是双身吗？ <span class="fn">63.19</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不是同一类，双身之外还有一条窄门：<b class="en">Any entity who, by accident or by careful design, penetrates intelligent energy's gateway may use the shaping powers of this energy.</b>（任何实体，无论凭偶然还是靠精心设计，只要穿透了智能能量的门户，就能动用这种能量的塑造之力。）门槛不看年龄与出身，只看门户开没开。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 双 身</div>
+      <p class="txt">过渡不靠换壳：双重激活的身体让人身在第三密度就预支第四密度的感知；但死亡这道门，谁也不免。</p>
+      <p class="cor">弯金属的名册上多是持双身的毕业生；流浪者得先穿透遗忘，才有资格出手。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>五 · 新球体：从混合走向完全激活</h2>
+    <p class="arc">双身的孩子已在长大，新球体也已在成形。那么球体本身呢——现在有人住吗？过渡的热、未来的身体，各走什么手续？</p>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>先办手续：要住入这颗第四密度球体，是不是所有第三密度物理身体都得经历一遍死亡？那它现在有人住了吗——居民从哪来？我们看得见吗？ <span class="fn">63.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>第一个问题：是，所有第三密度物理身体都必须经历这个过程。第二个问题：有居民，但只是刚刚才有的——<b class="en">This is correct only in the very, shall we say, recent past.</b>（这仅在——容我们说——非常晚近的过去才成立。）<span class="fn">63.21</span> 既然本行星的收割尚未发生，他们便来自收割已经完成的其他星球。<span class="fn">63.22</span> 至于看得见吗——Ra 说这一问已讨论过：<b class="en">These entities are in dual bodies at this time.</b>（这些实体此刻正处于双重身体之中。）<span class="fn">63.23</span></p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>这个问题也许很蠢，但我得问：球体激活时会产生热——这热量是不是只在第三密度球体里产生？ <span class="fn">63.24</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>完全正确——发问者自嘲的「蠢问题」，问出了一条普适的原则：<b class="en">The experiential distortions of each dimension are discrete.</b>（每个维度的体验性变貌，各自离散。）热账单挂在第三密度的账上，不跨维度分摊。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>那「部分激活」与「完全激活」到底差在哪？ <span class="fn">63.25</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>现在是部分激活：<b class="en">At this time the cosmic influxes are conducive to true-color green core particles being formed and material of this nature thus being formed.</b>（此时此刻，宇宙流入正利于真实颜色绿色的核心粒子成形，这类性质的物质也由此生成。）但黄色与绿色环境彼此混合，故必须诞生过渡型的心/身/灵复合体。完全激活时，球体将坚固、可自行居住，届时诞生的载具也经时间进程转为能完整领会第四密度环境的类型。还有一枚关键坐标：<b class="en">At this nexus the green-ray environment exists to a far greater extent in time/space than in space/time.</b>（在这个节点上，绿色光芒环境存在于时间/空间的程度，远甚于空间/时间。）时间/空间是什么？Ra 给的工作定义是「<b>内在层面</b>」，并声明这个词承载着大量精妙。<span class="fn">63.26</span></p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>身体呢？第四密度的身体是一批批直接造出来的吗？ <span class="fn">63.27</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这里要纠正一个想象：不是凭空造出一批绿色身体。创造是渐进的——<b class="en">This creation will be gradual and will take place beginning with your third-density type of physical vehicle and, through the means of bisexual reproduction, become, by evolutionary processes, the fourth-density body complexes.</b>（这个创造将是渐进的：自你们第三密度式的物理载具起步，借两性生殖的途径、循进化的过程，长成第四密度的身体复合体。）而绿色流入负责准备条件：<b class="en">The influxes of true-color green energy complexes will more and more create the conditions in which the atomic structure of cells of bodily complexes is that of the density of love.</b>（真实颜色绿色能量复合体的流入，正一步步创造出这样的条件：身体复合体细胞的原子结构，成为爱的密度的结构。）住进这些载具的，正是那批早到的实体与本行星的收割者。<span class="fn">63.28</span></p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 离 散</div>
+      <p class="txt">每个维度的体验性变貌是离散的：过渡的热记在第三密度的账上，新球体自有新球体的功课。</p>
+      <p class="cor">此刻绿色更多活在时间/空间——Ra 递给发问者的临时路标，叫「内在层面」。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>六 · 钟面与发热：理则的计划与允许</h2>
+    <p class="arc">教室、名册、双身、球体都对完了账。最后一节抬头看全局：星系怎样载着一切换课？行星发热，又该记在谁的账上？</p>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>我有个大胆的猜想：整个主星系是不是像一座钟面，旋转着把几十亿恒星与行星系统载过一个个密度？ <span class="fn">63.29</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 称他很有洞察力：<b class="en">You may see a three-dimensional clock face, or spiral of endlessness, which is planned by the Logos for this purpose.</b>（你们可以把它看成一个三维的钟面、一条无尽的螺旋——这正是理则为此目的所作的规划。）数十亿恒星系乘着同一座钟转动，一响过一个密度。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>那过渡期行星发热这个副作用——也在理则的计划表上吗？ <span class="fn">63.30</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不在——除了自由意志这个条件：它当然在计划里，因为理则本身就是自由意志的造物。在这种氛围中，无限多的事件都可能发生，<b class="en">They cannot be said to be planned by the Logos but can be said to have been freely allowed.</b>（这些事说不上是理则的计划，却可以说是自由所允许的。）计划给的是钟面，不是每一响钟声。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>这热像不像一具身体的病？根子是不是也出在心智配置上？ <span class="fn">63.31</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>类比成立，但病历上要加一行：<b class="en">This is correct except that the spiritual configuration as well as mental biases of your peoples has been responsible for these distortions of the body complex of your planetary sphere.</b>（这是正确的，只是还得补上一笔：你们族群的灵性配置与心智偏见，同样要为这颗行星球体身体复合体的变貌负责。）病根一栏写着两行字：心智一行，灵性一行。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>收尾前清点最后一笔：第三密度退场后，行星上的第三密度振动就只剩我们这些实体了吧？ <span class="fn">63.32</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先宣布这是本集最后一个完整询问——器皿虽因能量转移尚有余量，但有不适，不愿耗尽她；尽管遭受攻击，她的状态好于以往几次。然后才纠正答案：只差一点。除了第三密度的心/身/灵复合体，还有共同造物者生产的作品——<b class="en">in addition to the mind/body/spirit complexes of third density there are the artifacts, thought-forms, and feelings which these co-Creators have produced. This is third density.</b>（除了第三密度的心/身/灵复合体，还有这些共同造物者生产出的工艺品、思想形态与情感——这些同样是第三密度。）第三密度退场时，带走的远不止人。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 六 律 · 自 由 允 许</div>
+      <p class="txt">星系的钟面由理则规划；钟摆之间发生的事不是计划、是被自由允许——行星发热亦然。</p>
+      <p class="cor">病历的病根栏要写两行：心智偏见一行，灵性配置一行。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q24">
+      <button class="q"><span class="mark">问 24</span>本集点过一次名：流浪者约六亿，且略有超出。这份名册，当真无误吗？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在八天之后——1981 年 7 月 26 日，第 64 次集会刚一开场，发问者就急着核对上一集的数字：关于今日地球流浪者的数目，我是不是弄错了？ <span class="fn">→ 64.3</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 63.0 – 63.33 原文；英文引文逐字摘录，中文释义为自拟。例行问答从简：开场查问器皿——生命能量正常，身体带着肾与泌尿道区域的持续通灵攻击与关节炎（63.1）；集会前频跑洗手间并非攻击所致，而是在排除接触材料的变貌残留（63.4）；收尾 Ra 宣布这是最后一个完整询问，留下「你们是尽责的，一切都好」（63.32–63.33）——Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-063';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

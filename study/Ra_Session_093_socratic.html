@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 93 次集会 · 恒常的太阳 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>恒常的太阳</h1>
+    <div class="sub">《一的法则》第 93 次集会 · 1982 年 8 月 18 日 · 卷四 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <section class="chapter">
+    <h2>一 · 两副面孔：磁铁、辐射与吸收</h2>
+    <p class="arc">上一卷收在原型研读的门槛外；进门前，发问者想先把地基再夯一遍——幻象建立在极性之上，那么极性的定义，是否还能更完整？</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>我们先前已说过：当前幻象的地基是极性的概念，两极就是服务他人与服务自我。可这两个词真的是全部了吗——还有没有更完整、更雄辩、更能点醒人的定义？ <span class="fn">93.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 的回答分两截。第一截是泼冷水：就第三密度而言，恐怕难有比「服务他人/服务自我」更精辟的说法——因为心/身/灵复合体的变貌，惯于把哲学概念放进伦理或活动的框架里去感知。第二截是开门：<b class="en">However, we might consider the polarities using slightly variant terms. In this way a possible enrichment of insight might be achieved for some.</b>（不过，我们可以用略有不同的术语来考虑极性——这样，或许能让某些人得到更丰富的洞见。）于是接下来，是三种换法的连发。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>那就按你说的，把两极想成磁铁的负极与正极——那总能分出高下吧？哪边是「好」的那一边？行为也一样，总判得出善恶吧？ <span class="fn">93.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>恰恰不能——而且「不能」得比想象中彻底：<b class="en">it is quite impossible to judge the polarity of an act or an entity, just as it is impossible to judge the relative goodness of the negative and positive poles of the magnet.</b>（在此语境下要注意：判断一个行为或一个实体的极性是完全不可能的——正如无法判断磁铁正负两极的相对好坏。）注意这话的次序：连「是哪一极」都判不了，更遑论「哪极更好」。判断这条路一堵死，描述就只剩纯机制的语言可走。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>那就换一套不带伦理味的说法——正负两极，各自到底在「做」什么？ <span class="fn">93.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>机制语言来了：<b class="en">Another method of viewing polarities might involve the concept of radiation/absorption. That which is positive is radiant; that which is negative is absorbent.</b>（另一种看待极性的方法，或可涉及辐射/吸收的概念：那正面者，是辐射的；那负面者，是吸收的。）服务他人者向外辐射，服务自我者向内吸收——两种运动方向，构成第三密度的基本地形。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>好，机制清楚了。那它是什么时候出现的？我的理解是：面纱之前只有电性极性、辐射/吸收这些物理极性，服务他人/服务自我是面纱之后才进化出来、加进造物清单的新选项——对吗？ <span class="fn">93.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 只给了一个字：不。被请求纠正后，他才展开：极性根本不是面纱的产物——<b class="en">The description of polarity as service to self and service to others, from the beginning of our creation, dwelt within the architecture of the primal Logos.</b>（作为「服务自我」与「服务他人」的极性描述，从我们造物的一开始，就栖居于原始逻各斯的架构之中。）面纱之前它也在缓慢工作，只是行动对意识的冲击还不够可感，难成大用；直到面纱落下——<b class="en">The veiling process made the polarity far more effective.</b>（面纱过程使这种极性远为有效。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>恒常的极化……那我打个比方：大气里极化造出雷暴、闪电和大量活动——意识的极化，是不是也这样造出更生动的经验？ <span class="fn">93.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>类比有一处浅薄：一个实体的注意力只在风暴持续期间聚焦于风暴；<b class="en">However, the storm-producing conditions are not constant, whereas the polarizing conditions are constant.</b>（然而，产生风暴的条件并不恒常，而极化的条件却是恒常的。）风暴是一阵子的天气，极化是恒常的气候。<b class="en">Given this disclaimer, we may agree with your analogy.</b>（鉴于这一免责声明，我们可以同意你的类比。）</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 无 善 恶</div>
+      <p class="txt">正者辐射，负者吸收；极性是形而上的机制，不是道德的标签——如同磁铁两极，无法判断哪边更好。</p>
+      <p class="cor">面纱没有发明极性，它只是让极性第一次变得「可感」。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>二 · 第三张牌：为极化而设的入场券</h2>
+    <p class="arc">极性的来历已经查明：比面纱更老。那么面纱之后，逻各斯为极化添置的第一件新工具是什么？发问者转向第三张塔罗牌。</p>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>两极恒常工作着。现在回到牌：第三张塔罗牌，按我的理解是面纱之后第一个被添加的原型，而且我猜它被特意「加载」成尽可能促成极化——因为这似乎正是这个逻各斯在进化中的主要目标之一。我有任何一点说对吗？ <span class="fn">93.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这一次 Ra 先不回答。他请求耐心：必须先检查器皿的心智复合体，尝试移动她的左臂——若不能缓解疼痛便要离开。三十二秒后：<b class="en">There will continue to be pain flares. However, the critical portion of the intense pain has been alleviated by repositioning.</b>（疼痛的发作仍会继续；不过，最剧烈的那段疼痛，已经靠重新安置得到了缓解。）然后才是答案：<b class="en">Your supposition is correct.</b>（你的假设是正确的。）这张牌，确实是为极化而设的。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>那就看画。可画里似乎没什么极性的大暗示——除非说轮中那些杯子：一部分着黑色，杯身又有一段白色。这是不是说，每个经验都随机带着正负两种用途？ <span class="fn">93.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>假设很有心思，但出处错了：黑白杯子是占星学添进概念复合体的东西，请保留极性概念、释放杯子。你真正处理的元素原本不动——<b class="en">The element you deal with is not in motion in its original form, but is, indeed, the abiding sun which, from the spirit, shines in protection over all catalyst available from the beginning of complexity to the discerning mind/body/spirit complex.</b>（你所处理的元素，在其原始形式中并不在运动；它其实是那颗恒常的太阳——从灵性中照耀，护佑着从复杂性肇始以来、一切可供有辨别力的心/身/灵复合体获得的催化剂。）太阳恒常，杯子才是那阵「随机」的天气。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>太阳护佑催化剂——那极性本身，究竟画在这幅画的哪里？ <span class="fn">93.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>两处。其一，坐者所坐的那块非白非暗的方块：那是物质幻象提供的众多机会。其二，坐姿——实体面对机会的方式：<b class="en">It does not meet opportunity straight on but glances off to one side or another.</b>（它并不迎面直视机会，而是瞥向这一侧或那一侧。）极性不在道具里，在视线的偏向里。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>瞥向哪一侧——画里有暗示吗？ <span class="fn">93.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>有，而且倾向明显：<b class="en">the offering of the illusion will often seem to suggest the opportunities lying upon the left-hand path or, as you might refer to it more simply, the service-to-self path.</b>（在图像里你会注意到一个暗示：幻象所提供的东西，常常似乎在指向左手道途上的机会——或者，如你可以更简单地称呼它：服务自我的道途。）幻象的第一眼，往往像在替你选好左转——认出这一点，正是心智催化剂本质的一部分。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>还有那双脚：踩着的平台后部为暗、前部为亮，并不安稳。我猜这意味着——站上去的实体可以朝任一道途摇摆，左手或右手。有说对吗？ <span class="fn">93.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>说对了，而且说得很准：<b class="en">This is most perceptive.</b>（这是非常敏锐的感知。）平台的明暗与不稳，画的正是第三密度的处境：前路后路皆敞开，站姿由你自己定。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 太 阳 常 在</div>
+      <p class="txt">元素不动：恒常的太阳自灵性照耀，护佑一切可得催化剂；极性不在牌面道具里，在坐者瞥向哪一侧。</p>
+      <p class="cor">幻象似乎总先递上左手的选项——认出这一点，才算看懂这张牌。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>三 · 鸟与催化剂：无意识而来，由谁处理就属于谁</h2>
+    <p class="arc">骨架读完了：太阳恒常、坐姿偏斜、平台不稳。现在看牌上最灵动的存在——那只鸟，以及它带来的东西。</p>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>平台会摇摆，那总得有什么在两道途之间飞。那只鸟——我猜它是个信使：翅膀的位置画出两条道途，送来可用于任一极化的催化剂？ <span class="fn">93.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>有翼生物的位置确有意义，这一感知正确；但 Ra 给出了「更正确的感知」——重点不是送信，是起飞：<b class="en">the mind/body/spirit complex is, having made contact with its potentiated self, now beginning its flight towards that great Logos which is that which is sought by the adept.</b>（更正确的感知是认识到：心/身/灵复合体在与它被赋能的自我建立接触之后，如今开始了它的飞行——飞向那伟大的逻各斯，行家所寻求的正是它。）鸟不是外来的消息，是内在潜能被点亮后的第一阵振翅。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>那为什么持鸟的是女性、脚下踏着的符号又是女性？这双重呼应，在说催化剂是什么性质？ <span class="fn">93.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>说催化剂的来历：<b class="en">the nature of catalyst is overwhelmingly of an unconsciousness, coming from that which is not of the mind and which has no connection with the intellect, as you call it, which precedes or is concomitant with catalytic action.</b>（即催化剂的本质压倒性地是无意识的：它来自不属于心智之处，与你们称为智力的东西毫无关联；它先于催化行动而存在，或与之相伴而生。）也正因为如此，<b class="en">Without conscious intent the use of catalyst is never processed through mentation, ideation, and imagination.</b>（没有有意识的意图，催化剂的使用永远不会经过思维、构思与想象的处理。）催化剂先到你手里，思考是第二步的事。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>说得玄了。落到一个具体的人身上——心智的催化剂到底是什么活动？Ra 能给个例子吗？ <span class="fn">93.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>例子根本不用远求，此刻满屋都是：<b class="en">All that assaults your senses is catalyst.</b>（一切冲击你感官的东西，都是催化剂。）Ra 借器皿对小组说话，是催化剂；在场每人身体配置带来的舒适与不适，也是催化剂。一句话收拢：<b class="en">In fact all that is unprocessed that has come before the notice of a mind/body/spirit complex is catalyst.</b>（事实上，一切未经处理的、来到一个心/身/灵复合体注意面前的，都是催化剂。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>那「灵性的催化剂」呢——和身体的、心智的，是三种不同的东西吗？我们此刻也在接收它吗？ <span class="fn">93.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>三分法不在催化剂那边，在处理者这边：<b class="en">Catalyst being processed by the body is catalyst for the body. Catalyst being processed by the mind is catalyst for the mind. Catalyst being processed by the spirit is catalyst for the spirit.</b>（由身体处理的催化剂，是身体的催化剂；由心智处理的催化剂，是心智的催化剂；由灵性处理的催化剂，是灵性的催化剂。）同一场集会，落在身体上是冷暖，落在心智上是言语，落在灵性上是灵性自身的养分——个体再以自己独有的方式、带着自己的偏见，把任何催化剂造成独有的经验。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 无 意 识</div>
+      <p class="txt">催化剂无意识而来、先于思考；由谁处理就属于谁——没有有意识的意图，它绝不经过思维、构思与想象。</p>
+      <p class="cor">你以为自己在看牌——其实牌早已越过面纱，替你落好了第一眼。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>四 · 原型是蓝图：塔罗何用、读到哪里为止</h2>
+    <p class="arc">催化剂无意识而来、由谁处理就属于谁——那么这套处理，有没有一份「出厂说明」？于是原型登场。</p>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>顺着问下去：「心智的催化剂」这个原型，是不是就是逻各斯为心智催化剂的活动、使用或行动，所立的最有效计划之模型？ <span class="fn">93.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>是的——<b class="en">I am Ra. Yes.</b>（我是Ra。是的——正是如此。）但别急着把「计划」两个字抄进笔记本：Ra 收下了「模型」，却对「计划」这个用词另有一句话，就压在下一问。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>那么行家一旦熟悉了每个原型，就能最有效地使用逻各斯的进化——计划？ <span class="fn">93.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>恰恰要在「计划」上急刹车：<b class="en">In the archetypical mind one has the resource of not specifically a plan for evolution, but rather a blueprint or architecture of the nature of evolution.</b>（在原型心智中，一个人拥有的资源，并不是一份具体的进化计划，而是进化本质的一张蓝图、一座架构。）Ra 自己也承认这差别细小，却分量十足：<b class="en">This may seem to be a small distinction, but it has significance in perceiving more clearly the use of this resource of the deep mind.</b>（这看似是一个微小的区别，但在更清晰地领会深层心智这一资源的用途时，它意义重大。）照图纸施工的是你，图纸从不替你施工。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>蓝图、架构……那回到源头：Ra 当年呈现这些图像，是为了让当时的埃及行家加速个人进化？除此之外，还有别的理由吗？ <span class="fn">93.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>动机正确。至于「别的用途」——对不行家的人，没有：<b class="en">To the student, the tarot images offer a resource for learn/teaching the processes of evolution. To any other entity these images are pictures and no more.</b>（对学生而言，塔罗图像提供了一个学习/教导进化过程的资源；对任何其他实体而言，这些图像只是图画，仅此而已。）同一叠牌，在学生手里是地图，在别人手里是插画。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>可我记得 Ra 在早先的集会里，说过塔罗是一套占卜系统。那又算什么？ <span class="fn">93.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>那是后人的改装，不是出厂配置：<b class="en">Due to the influence of the Chaldees, the system of archetypical images was incorporated by the priests of that period into a system of astrologically based study, learning, and divination. This was not a purpose for which Ra developed the tarot.</b>（由于迦勒底人的影响，原型图像系统被那个时期的祭司并入了一套以占星学为基础的研究、学习与占卜体系——这不是Ra发展塔罗的目的。）地图被拿去算命，地图本身没有变，变的只是用图的人。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 蓝 图</div>
+      <p class="txt">原型给的不是一份进化计划，而是进化本质的蓝图与架构；塔罗对行家是地图，对路人只是图画。</p>
+      <p class="cor">把地图当占卜手册，是迦勒底人干的事——地图用来认路，不用来算命。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>五 · 半透的衣、魔杖与蛇</h2>
+    <p class="arc">蓝图在手，重返图像：剩下的细节——魔杖、透明的衣衫、头顶的蛇——各自该保留，还是该释放？</p>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>先看右手：那根魔杖，顶上还顶着个圆形的魔法球。我猜「心智的催化剂」是在暗示——这根杖所描绘的魔法，终有一天用得上？ <span class="fn">93.18</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>一放一留：<b class="en">The wand is astrological in its origin and as an image may be released from its stricture.</b>（魔杖在起源上是占星学的，作为一个图像，可以从它的束缚形式中释放。）但顶端的球体要留下——<b class="en">The sphere of spiritual power is an indication, indeed, that each opportunity is pregnant with the most extravagant magical possibilities for the far-seeing adept.</b>（灵性力量的球体，确实是一个指示：每一个机会，都为有远见的行家孕育着最丰盛的魔法可能性。）杖可以扔，球不能扔：每个机会里都藏着魔法，差的只是一双看得见的眼睛。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>再看那身衣服：透明得能看穿。这是不是表示，面纱对心智催化过程是半渗透的？ <span class="fn">93.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这一问先吃了记暂停——疼痛发作，Ra 请发问者重述问题，才在次优条件下作答。内容上分两截：这个感知不能说不正确；但图像本意的暗示，仍是呼应催化剂的无意识本质——外在催化剂穿面纱而来。再往深处说一层：<b class="en">All that you perceive seems to be consciously perceived. This is not the correct supposition. All that you perceive is perceived as catalyst unconsciously.</b>（你所感知的一切，似乎都是被有意识地感知的——这个假设并不正确；你所感知的一切，都是无意识地作为催化剂被感知的。）等心智开始领会时，<b class="en">that catalyst has been filtered through the veil, and in some cases much is veiled in the most apparently clear perception.</b>（待心智开始领会催化剂时，该催化剂已经穿过面纱被过滤；在某些情形里，最看似清晰的感知中，也有许多被遮蔽着。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>最后是头顶那两条蛇——是Ra加的吗？它们表示什么？还有，蛇本身有极性吗？ <span class="fn">93.22</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>蛇是文化性的，不是Ra的私货：<b class="en">In the culture to which these images were given the serpent was the symbol of wisdom.</b>（在图像被给予的那个文化里，蛇是智慧的象征。）而它确有极性：正面含义的蛇出现在图像人物的靛蓝光芒位置，负面含义的蛇则蹲在太阳神经丛中心。在另一个与你们共存却不属于你们的文化里，它还有一层呼应——<b class="en">the serpent as symbol of that which some call the kundalini, and which we have discussed in previous material.</b>（即蛇作为某些人所谓的「昆达里尼」的象征——这一点，我们在先前的材料里已经讨论过。）同一个符号，位置定了极性。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 半 透</div>
+      <p class="txt">面纱不是墙，是膜：外催化剂穿它而来，感知经它而滤——最清晰的所见，也常有遮蔽。</p>
+      <p class="cor">蛇在头顶是智慧，在太阳丛是权术——同一个符号，位置定极性。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>六 · 止步之处与一枚谜题</h2>
+    <p class="arc">符号读得差不多了。收尾只剩两件事：教导/学习的边界画在哪里，以及一枚 Ra 拒绝代解的谜题。</p>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>这张牌还有别的方面，Ra 此时可以评论吗？ <span class="fn">93.23</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>换个学生也许会看出许多方面——但 Ra 守住一条界线：<b class="en">it is the nature of teach/learning to avoid trespass into the realms of learn/teaching for the student.</b>（教导/学习的本质，就是避免侵入学生自身的学习/教导领域。）能做的是陪读：<b class="en">We are quite agreed to comment upon all observations that the student may make. We cannot speak further than this for any student.</b>（我们非常乐意评论学生可能做出的一切观察；但除此之外，我们对任何学生都无法再说更多了。）牌不替你看，只陪你看出什么、评到什么。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>那我这些提问，对后来的学生算什么？ <span class="fn">93.23</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>算铺路。预期之中，<b class="en">it is expected that each student shall naturally have an unique experience of perception dealing with each image</b>（预期的是：每个学生自然会对每一张图像，拥有属于他自己的独特感知经验），所以发问者不须问全、也不该问全；只须提出一部分问题，为每个原型建起一系列概念——好让后来的学生，能在更知情的基础上研究原型心智。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q24">
+      <button class="q"><span class="mark">问 24</span>Ra 刚报过能量余额，够再问一问——那就用它问到底：安萨特十字架的形状，究竟有什么意义？ <span class="fn">93.24</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>图像里藏着数学比例，会把洞见给予喜欢谜题的人——但 <b class="en">We shall not untangle the riddle.</b>（我们不会去解开这个谜题。）能指给我们的是结构：<b class="en">Thus the crux ansata is intended to be seen as an image of the eternal in and through manifestation, and beyond manifestation, through the sacrifice and transformation of that which is manifest.</b>（因此，安萨特十字应被看作「永恒」的一幅图像：永恒在显化之中、通过显化，并越过显化——经由那被显化之物的牺牲与转化。）圆是灵性的魔法，十字是唯经失去才被珍视的显化本质。谜面给你，谜底自己解。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 六 律 · 止 步</div>
+      <p class="txt">教导/学习的边界：只评论学生自己长出的观察，不替学生完成他自己的学习/教导。</p>
+      <p class="cor">连谜题也不代解——安萨特十字里的数学比例，留给喜欢谜题的人。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q25">
+      <button class="q"><span class="mark">问 25</span>那位第五密度访客整场都「静止」着；器皿却在通讯中两度疼到必须暂停。集会末尾 Ra 说一切都好、校准被很好地守护着——可这剧痛，究竟是谁的手笔？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在八天之后——1982 年 8 月 26 日，第 94 次集会：器皿亲笔递上问题，问那位第五密度朋友，是否该为集会期间与刚结束时的剧痛变貌负责。 <span class="fn">→ 94.2</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 93.0 – 93.24 原文；英文引文逐字摘录，中文释义为自拟。例行问答从简：器皿身体能量更接近零标记、生命能量增强（93.1）；第五密度负面访客仍在小组身边，因不知如何扩大其选定任务而静止（93.2）；Ra 两度暂停通讯为器皿重新安置手臂（93.7、93.19）；收尾时确认漩涡水疗大有助益——Adonai（93.24）。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-093';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

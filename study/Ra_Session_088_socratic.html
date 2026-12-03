@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 88 次集会 · 成为原型 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>成为原型</h1>
+    <div class="sub">《一的法则》第 88 次集会 · 1982 年 5 月 29 日 · 卷四 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <section class="chapter">
+    <h2>一 · 无声的攻防：疼痛、仆从与意志的考验</h2>
+    <p class="arc">照例的问候与照例的问询，今天却不例行——能量账本上有两笔新账：一笔来自经年的疼痛，一笔来自看不见的访客。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>照例先问：器皿今天的状况如何？ <span class="fn">88.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>账面不轻松，但 Ra 的评估语气很平静：<b class="en">The physical complex energy deficit is considerable at this space/time. There has been also a significant loss of the vital energies.</b>（此刻这个空间/时间里，肉体一方的能量亏空相当可观，生命能量也明显见了底。）不过虚弱尚未越过底线——这些能量仍稳稳落在你们可称为「力量」的变貌之内，工作可以继续。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>那就继续。可这亏空总得有个来路吧？你们教过那么多补充办法，眼下哪种最合适？ <span class="fn">88.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>补法没有新方：把已经学到的一切认真用上。但 Ra 特意单独点名一处肉体变貌——<b class="en">The fourth-density negative minions which visit your group at this time are energizing a somewhat severe complex of imbalances in the manual appendages of this instrument</b>（此刻造访你们小组的第四密度负面仆从，正在给器皿双手附肢里一处相当严重的失衡复合体加力）——因此请小心，避免对双手的任何不必要使用；胸部区域的失衡也稍受波及。Ra 甚至预判了反应：她不会喜欢这个建议，所以补了一句「建议进行适当的讨论」——先讲物理，再讲人情。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>既然仆从都上门了，那位常来的第五密度同伴呢？我猜它还在休假？ <span class="fn">88.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>猜对一半，Ra 的短答只有两截：<b class="en">Your fifth-density companion is not accompanying you at this time. However, it is not resting.</b>（那位第五密度同伴眼下不在场；不过它也绝没有闲着——缺席不等于放假。）一句短答把「不在场」和「安全」干净地分开：它没来，不是因为它歇了。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>先把视线收回器皿自己：她集会前又急着去洗手间——是生命能量太低闹的？ <span class="fn">88.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>是部分原因，底下还有账目：她长期承受的疼痛水平，人群里很少有人能不大量耗能地扛住；出于关心而被劝阻的排解活动，又添了一层消耗。结果反而成全了一次考验——<b class="en">The will to be of service to the Creator through the means of offering itself as instrument in these workings, therefore, was given an opportunity for the testing of resolve.</b>（于是，那借着在这些工作中献出自身为器皿来服务造物主的意志，便得到了一次考验其决心的机会。）她没有动用肉体能量，动用的是生命能量：点燃意志、补足意志，再一次有意识地选择了服务。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 照 护 即 防 线</div>
+      <p class="txt">疼痛耗掉的能量，意志可以补回来；双手的失衡却是一笔不许再添的债——照护器皿，就是照护接触本身。</p>
+      <p class="cor">连「她不会喜欢这个建议」都提前说了——Ra 的战术里没有意外。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>二 · 一张照片的分量：三条魔法底线</h2>
+    <p class="arc">既然器皿的状态牵动着每一次工作，那么工作留下的记录——出版社为付印的《一的法则》索要的照片——也必须经得起魔法层面的追问。</p>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>现在回到正事：出版社要配图，拍这个布置、器皿和这些物件——魔法上是利是弊？ <span class="fn">88.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>现实层面的可取性完全是你们辨别力的事，但魔法考量确实存在，Ra 一口气给了三条。其一：只拍真实的工作，不容任何虚假或材料替代——这个小组能避免的失真，正如 Ra 不愿自己的言语有失真。其二：<b class="en">it is inadvisable to photograph the instrument or any portion of the working room while the instrument is in trance. This is a narrow-band contact</b>（器皿处于出神状态时，拍摄她本人或工作房间的任何部分都不可取——这是一次窄频带接触）——电与电磁能量该在时要恒定，不该在时要全无。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>等一下，你说「三条」才讲了两条——第三条是什么？ <span class="fn">88.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>第三条管的是拍照时的人：一旦器皿知道要拍照，<b class="en">during the entire picture-taking, whether before or after the working, the instrument be required to continuously respond to speech, thus assuring that no trance is imminent.</b>（在整个拍照期间，无论是在工作之前还是之后，都必须要求器皿持续回应言语，从而确保出神绝不会临近。）三条合起来就是：真实、避开出神、全程说话。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>那我照这三条来安排：集会结束、她被唤醒后、移动她之前，让她一直跟我们说话，我拍下她此刻的配置，再补几张她和我们的照片——这算不算最优解之一？ <span class="fn">88.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>算。Ra 只追加一条总纲：<b class="en">We ask that any photographs tell the truth, that they be dated and shine with a clarity so that there is no shadow of any but genuine expression which may be offered to those which seek truth.</b>（我们要求任何照片都讲述真相、标注日期、以清晰度闪耀，除真诚表达外不留任何阴影——它们将被提供给那些寻求真理的人。）琐事至此被讲成了行家功课：不是快点抹掉一个不重要的细节，而是借它再一次，不带任何伪装地做你自己。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 图 像 如 言 语</div>
+      <p class="txt">窄频带容不得杂音，照片也容不得失真：该在的能量恒定，不该在的能量全无——讲真话的照片，才配承载这件事。</p>
+      <p class="cor">防出神的办法朴素得可爱：拍照前让器皿一直说话。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>三 · 塔罗生于金星：为「看见」立门牌</h2>
+    <p class="arc">照片要讲真话，书里真正的课程更要经得起追根溯源。于是问题从出版细节跳回源头：这套塔罗，最初是谁、在哪里、为谁造出来的？</p>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>回到根上问：塔罗这个概念，最早是在哪里形成、在哪里被记录的？ <span class="fn">88.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>出生地只有一个，答得不假思索——<b class="en">The concept of the tarot originated within the planetary influence you call Venus.</b>（塔罗这个概念，起源于你们称之为金星的行星影响。）至于细节，就得像现在这样一问一问地挖了。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>金星——那它是给当时住在金星上的实体用的，还是金星人做出来教地球人的？ <span class="fn">88.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>两个说法都不完全对——它不是「为谁」外加设计的成品：<b class="en">The tarot was devised by the third-density population of Venus a great measure of your space/time in your past.</b>（塔罗是金星第三密度人口，在你们过去的漫长空间/时间里设计出来的。）关键在金星第三密度的功课本身：与他自我的关系、性能量转移、哲学与形而上研究，都远比地球深入和谐——对原型心智许多、许多世代的打磨，产出这件发展魔法人格的训练辅助；先为自己所用，后来才开到了埃及。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>我猜个机制：最初部分穿透面纱的金星实体，窥见了原型心智与面纱过程的本质，据此设计了塔罗来教别人——对吗？ <span class="fn">88.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>一次命中。<b class="en">I am Ra. It is so.</b>（我是 Ra；正是如此。）穿透面纱者的洞见，被翻译成后来者可以修的功课——塔罗从一开始就是一座桥。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>既然设计意在教导，那如今手头这份二十二张牌的名单，和 Ra 原版一致吗？至少原型总数该是二十二个吧？ <span class="fn">88.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 拒绝做这种考据：每个原型都是概念复合体，个体乃至同种族、同行星影响者看见它的方式都独一无二，重建描述性术语的微小差异「没有启发性」。但 Ra 主动交出一个真正的进展——<b class="en">The one great breakthrough which was made after our work in third density was done was the proper emphasis given to the Arcanum Number Twenty-Two which we have called The Choice.</b>（在我们的第三密度工作完成之后所取得的一个重大突破，是给了第二十二号奥秘——我们称之为「选择」——以恰当的强调。）金星人知道这个统一性原型存在，却没给它恰当的概念复合体；补上这一课的，是后来的人。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 门 牌 不 是 房 间</div>
+      <p class="txt">二十二块门牌挂了千百年，名字与写法尽可不同；门牌后头的房间——原型本身——才是要进去的地方。</p>
+      <p class="cor">最大的补课发生在最后一块牌：「选择」——连金星人都没把它用足。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>四 · 原型不可浓缩：没有速查表</h2>
+    <p class="arc">既然二十二个原型出自许多世代的打磨，最诱人的念头随之而来：既然心、身、灵三组都走「催化剂→体验→转化→大道」，能不能把它们压成一条流水线？Ra 在这里给出本集最重的一次纠偏。</p>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>那我来试试抄近路：三组的指涉者都被催化剂作用，产出体验、转化、大道——区别只是作用部位不同。浓缩成一句话：让催化剂更高效地制造转化。请你纠正。 <span class="fn">88.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 的诊断先于纠正：<b class="en">correctness is so plaited up with tendrils of the most fundamental misunderstanding</b>（在你的陈述里，正确与最根本的误解之卷须缠绕得如此之深）——直接改写很困难，只能逐条评论，请你允许概念重新对齐。第一条评论就是地基：<b class="en">To attempt to condense the archetypes is to make an erroneous attempt. Each archetype is a significant ding an sich, or thing in itself, with its own complex of concepts.</b>（试图浓缩原型是错误的尝试；每一个原型都是一个重要的自在之物，拥有它自己的概念复合体。）其后两条：审视原型间的关系虽有启发，却次于领会每个原型对智力与直觉心智同时成立的格式塔；原型与身体、灵性并无直接联系，一切都须经潜意识的高层上调至显意识，再从那里「逃往它们被吩咐去的地方」。说完，Ra 请发问者重新提问，以便答得更精确。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>概念既然这么大，教法里也许藏着理解它的线索。Ra 当年在第三密度，用过类似塔罗的卡片来训练吗？ <span class="fn">88.18</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">I am Ra. No.</b>（我是 Ra；不用。）一张牌配一个观想的点子，从未被我们想到过——工具既不同，路径自然要另问。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>不用卡片，那用什么？ <span class="fn">88.19</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>用心智本身。Ra 拿你们文化里现成的例子作比：弥撒之中，一小块食物被观想为心智上配置、却完全真实的耶稣。<b class="en">It was by this method of sustained visualization over a period of training that we worked with these concepts.</b>（我们正是借着在一段训练期内持续观想的方法，来与这些概念一同工作的。）这些概念偶尔也被画下来，但「一卡一观想」的念头从未出现过。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>观想在学生心里生出来，那老师怎么把信息递过去？总得有个通道吧？ <span class="fn">88.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>通道就是口耳：<b class="en">The process was cabalistic; that is, of the oral tradition of mouth to ear.</b>（这个过程是卡巴拉式的——属于口耳相传的口头传统。）没有讲义，没有图谱，只有嘴对耳朵的传递。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>那后来教埃及人，也是这套口传？牌又是怎么冒出来的？ <span class="fn">88.21</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>过程相同，但牌是学生的作业：<b class="en">those which were teach/learners after us first drew these images to the best of their ability within the place of initiation and later began the use of what you call cards bearing these visualizations' representations.</b>（在我们之后的那些教导/学习者，先在启蒙之地尽力绘出这些图像，后来才开始使用你们所称的、承载这些观想表象的卡片。）换句话说：卡片是埃及学生画出来的，不是 Ra 带来的教材。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>那宫廷奥秘和小奥秘，总该是 Ra 教导的一部分了吧？ <span class="fn">88.22</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>也不是——族谱在这里分岔：<b class="en">Those cards of which you speak were the product of the influence of those of Chaldea and Sumer.</b>（你所说的那些卡片，是迦勒底与苏美尔影响的产物。）主奥秘承载原型；宫廷与小奥秘，是另一条河汇进来的水。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 一 牌 一 宇 宙</div>
+      <p class="txt">每个原型都是自在之物，带着自己的概念复合体与旋律——谁也替代不了谁，浓缩即失真。</p>
+      <p class="cor">想抄近路的人，会先被正确与误解缠绕的卷须绊住；Ra 的解法是请你重新问一遍。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>五 · 占卜与大奥秘分家：星图与舵轮</h2>
+    <p class="arc">纠偏之后再看牌堆：里面其实混着两种东西——算命用的牌，与承载原型的主奥秘。它们的分界线在哪里？</p>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>牌的出身查清了。可你之前提过塔罗能用来占卜——占星牌凭什么读得出一个人的路数？ <span class="fn">88.23</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先要求分家：作为占卜方法的塔罗，与作为二十二原型之代表的主奥秘，必须先分开。占星的门道在于你们的本性：<b class="en">Your own nature is water in that you as mind/body/spirit complexes are easily impressed and moved.</b>（你们的本性是水——作为心/身/灵复合体，你们很容易被影响、被推动。）行星影响进入地球的能量网络时推动众生，如月亮推动海水；而这段守夜的本质，是不只被推动，还要教导自己在心、身、灵中运动的偏好方式。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>那行星的影响，是从哪一刻进入一个人的？ <span class="fn">88.23</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>两次主要流入，一头一尾：<b class="en">each entity experiences two major planetary influxes: that of the conception—which has to do with the physical, yellow-ray manifestation of the incarnation—and that of the moment you call birth when the breath is first drawn into the body complex of chemical yellow ray.</b>（每个实体都会经历两次主要的行星流入：一次在受孕之时——与转世中肉体黄色光芒的显化有关——另一次在你们称为出生的时刻，呼吸第一次被吸入化学黄色光芒的肉体复合体。）通晓星辰配置的启蒙者，由此能看见一幅相当广泛绘制的地图：这个实体已经、正在或可能旅行的国度。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>那主奥秘混进占卜牌堆会怎样？它自己又能用来占卜吗？ <span class="fn">88.23</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>洗进占星取向的牌堆后，这些原型会被执牌者的灵性印象磁化，成为占卜者与问事者之间的联结器皿，结果往往看似有趣、对提问者的配置有意义。但界限在此划清：<b class="en">In and of themselves the Major Arcana have no rightful place in divination, but rather are tools for the further knowledge of the self by the self for the purpose of entering a more profoundly, acutely realized present moment.</b>（就主奥秘本身而言，它在占卜中没有正当的位置；它是自我用来进一步认识自我的工具，目的在于进入一个更深刻、更敏锐地实现的当下时刻。）占卜读你被什么推动；主奥秘练你如何运动。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 地 图 不 是 舵 轮</div>
+      <p class="txt">占星读的是你被什么推动，主奥秘练的是你如何运动——地图再细，也替不了掌舵的手。</p>
+      <p class="cor">本性如水并非缺陷；容易被打动，正是这门课能开课的前提。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>六 · 三阶段课程：成为原型</h2>
+    <p class="arc">分家分清了，剩下的才是正课：Ra 把一整套「如何学原型」的课程计划摊开在桌面上——从看图，到配对，到成为。</p>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>分家分完了，压轴该是教学本身：把二十二个原型教给启蒙者的完整课程，是什么样的？ <span class="fn">88.24</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>阶段一是看图。图像按「一、八、十五；二、九、十六……七、十四、二十一」的次序依次呈现，最后单独呈现二十二——同类原型在心智、身体、灵性三个层面并排而立，学生把心智的矩阵与身体、灵性的矩阵对照着看。<b class="en">In this way the fundamental relationships between mind, body, and spirit could begin to be discovered</b>（如此，心智、身体与灵性之间的基本关系便可以开始被发现了）。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>三联看完，然后呢？ <span class="fn">88.24</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>阶段二是成对：一和二、三和四、五（单独）、六和七——身体与灵性的原型照此套用。唯独指涉者被留下不配对：<b class="en">You will note that the consideration of the Significator was left unpaired, for the Significator shall be paired with Archetype Twenty-Two.</b>（你会注意到，对指涉者的考量被留作不配对，因为指涉者应当与第二十二号原型相配对。）第五号牌孤零零挂着——不是遗漏，是这门课埋到最后才揭的底牌。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>学生已把握了品质与共振——第三阶段还能往哪走？ <span class="fn">88.24</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>往「成为」走：借助其他灵性演化的辅助，鼓励启蒙者学习成为每一个原型；而最重要的，是尽可能知道何时采用某个原型的角色，在灵性或形而上层面才是有帮助的。课程至此没有考卷，Ra 只留下一句声明：<b class="en">We have no dogma to offer. Each perceives that which is needful and helpful to the self.</b>（我们没有教条可以提供；每一个人都感知那对自我而言必要而有益的东西。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q24">
+      <button class="q"><span class="mark">问 24</span>课程表交完了。收线之前，还有什么要嘱咐的？ <span class="fn">88.25</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>只有一句警告，回到开场那双手：<b class="en">if allowed to proceed without abatement, what you call your surgery shall be almost immediately necessary.</b>（若不加缓解地任其发展，你们所称的手术将几乎是立即必要的。）然后是一句肯定：排列是好的，你们一直很细致。警告与肯定各占一半，集会就此在爱与光中道别。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 六 律 · 看 图 · 配 对 · 成 为</div>
+      <p class="txt">原型的学法只有三级台阶：并排看图认出旋律，成对比较听出差异，最后把角色穿在身上——并且知道何时穿上、何时脱下。</p>
+      <p class="cor">指涉者永远留到最后配对：这门课的终点，是你与你的「选择」面对面。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q25">
+      <button class="q"><span class="mark">问 25</span>于是那句「并没有在休息」有了回响：十一天后的一次密集冥想里，器皿遇上一个不表明身份、请它离开也不走的实体——当时发生了什么？ <span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在十一天之后——1982 年 6 月 9 日，第 89 次集会的开篇之问。 → 89.2</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">例行问答从简：香炉宁令燃尽、勿使烟多（88.4）；器皿偶有「渗入」，如婴儿初闻词语、尚不能掌握，属这些工作性质的正常成长（88.5）；胸前小水晶有益，前提是充能者以正面方式运作（88.7）。Ra 在太一无限造物主的爱与光中离开——向前去，欢欣鼓舞。Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-088';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

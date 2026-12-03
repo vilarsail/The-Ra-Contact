@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 53 次集会 · 接触的印记 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>接触的印记</h1>
+    <div class="sub">《一的法则》第 53 次集会 · 1981 年 5 月 25 日 · 卷三 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <!-- ============ 节一 ============ -->
+  <section class="chapter">
+    <h2>一 · 集会之前：疼痛是谁的意志</h2>
+    <p class="arc">老规矩，先问器皿。密集期已过，发问者替她捎来两个切身的问题：每天一小时的锻炼，与集会前那阵熟悉的疼痛。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>她集会前总是感到疼痛——这是猎户攻击吗？ <span class="fn">53.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>主因不在攻击，而在她自己的潜意识意志：<b class="en">This will is extremely strong and requires the mind/body/spirit complex to reserve all available physical and vital energies for the contact.</b>（这意志极其强大，要求心/身/灵复合体把一切可用的身体与生命能量都保留给即将到来的接触。）能量被调拨一空，身体便剧烈趋向虚弱，不适由此而生。心灵攻击也是真的——它加重了先前已有的状况，痉挛、头晕与心智复合体的变貌正出于此。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>那她能改成每天只锻炼一次吗？强度撑得住吗？ <span class="fn">53.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>可以——既然密集期已经结束，锻炼一次即可。Ra 扫描后找到的是一条极限线：<b class="en">the current period of exercise at the limit of this instrument’s strength</b>（当前的锻炼时段，正处于这器皿力量的极限）。长远看，这会累积增强生命能量，是好事；短期内却令她疲惫，所以还须记得 Ra 先前关于照料身体的告诫。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>有一位新朋友想在近期列席集会，可以吗？ <span class="fn">53.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>可以——这个心/身/灵复合体在灵性上属于这个团体，是受欢迎的。Ra 建议在其列席前先安排特别的冥想时段，并寄给这位实体一张 James Allen 的照片，上面写着他表明爱与光的字迹；冥想时持着它，能让两个同样朝向孤独与害羞的实体和平地和谐相见，不在问候交换上浪费一分能量。同样，也可以把这位实体的照片寄给 James Allen。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 调 拨</div>
+      <p class="txt">集会前的虚弱，主因不是攻击，而是潜意识意志把全部可用能量预支给了接触。</p>
+      <p class="cor">攻击也真实——它加重旧况，并带来痉挛、头晕与心智变貌。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节二 ============ -->
+  <section class="chapter">
+    <h2>二 · 边缘问题：一场个案的解剖</h2>
+    <p class="arc">既然疼痛是潜意识意志为「接触」预支能量的代价，那么镜头就该转向接触的另一端——发问者刚从拉勒米回来，要为第一册的读者澄清一个误解。</p>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>这一集净是些「短暂问题」，值得花一次集会吗？ <span class="fn">53.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>值得——第一册的读者里有 UFO 经历者与流浪者（wanderer，自愿从更高密度投生来助人的灵魂），现有材料可能让他们误解自己的经历。但这类问题有代价：问到接触 Betty Andreasson 的实体所属时，Ra 称之为边缘问题——<b class="en">We will make the concession towards information with some loss of polarity due to free will being abridged.</b>（我们将做出让步给出信息，但由于自由意志被缩减，会损失一些极性。）并请求此类问题保持在最低限度。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>那就解剖这个案例——星际联邦对 Betty Andreasson 到底做了什么？ <span class="fn">53.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>星际联邦（Confederation，正面导向、服务他人的群体联盟）成员经过仔细挑选，去接触一位振动相仿的实体；为既植入联邦意象又不废除自由意志，他们<b class="en">use the symbols of death, resurrection, love, and peace as a means of creating, upon the thought level, the time/space illusion of a systematic train of events which give the message of love and hope</b>（使用死亡、复活、爱与和平的符号作为手段，在思想层面上造出一系列系统事件的时间/空间幻象，传达爱与希望的讯息）。项目呈报土星议会批准后执行；这类接触的特征是思想过程无痛，讯息讲的是新的黎明时代，而非末日。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>要不要把这段信息留作私人材料，好替你省下极性？ <span class="fn">53.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不必替 Ra 做减法：<b class="en">That which we offer you is freely given and subject only to your discretion.</b>（我们所给予你们的，是自由给予的，只由你们的判断力支配。）发表与否，是你的裁量，不是他的负担。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>那案例里提到的「蓝皮书」呢？总能讲讲了吧？ <span class="fn">53.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不能——这就是全部的回答。边缘问题问到第二层，让步就见了底。拒答不是怠慢：自由意志被缩减到哪里，回答就停在哪里。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 边 际</div>
+      <p class="txt">每回答一个边缘问题，回答者都要付出极性；馈赠自由给予，也自由地拒绝。</p>
+      <p class="cor">整场追问的尽头，是 Ra 的一个「不能」。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节三 ============ -->
+  <section class="chapter">
+    <h2>三 · 唤醒：联邦接触的全部目的</h2>
+    <p class="arc">个案解剖完毕，于是把问题放大到普遍机制——联邦对这颗星球上的人，究竟用什么形式与技术接触？</p>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>联邦到底有哪些接触形式与技术？ <span class="fn">53.6 – 53.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>发问者先得到一个克制的「我们可以」，追问之后答案才展开，而它出人意料：<b class="en">The most efficient mode of contact is that which you experience at this space/time.</b>（最有效的接触模式，就是你们此刻在这个空间/时间所体验的。）——正是这场通灵本身。对自由意志的侵犯极不受欢迎，因此构成所谓「近距离接触」的思想投射，只以流浪者为对象。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>能举一个流浪者被接触的实例吗？他会体验到什么？ <span class="fn">53.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Morris：他朋友圈里的人经历过负面接触，他却对那接触无动于衷——肉眼根本看不见。随后内在声音引他独自前往另一处，一个实体以先前接触的思想-形态（thought-form，由思想构成、带有形状与外观的体验载体）模样现身，只是凝视着他。凝视唤起了他寻求真相的渴望——<b class="en">The feeling of being awakened or activated is the goal of this type of contact.</b>（被唤醒或被激活的感觉，就是这类接触的目标。）持续多久、用什么意象，全随这位流浪者的潜意识期望而定。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>那流浪者会遇到「着陆的」联邦思想-形态飞行器吗？ <span class="fn">53.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>发生过，但比猎户型的所谓「近距离接触」少见得多。Ra 顺手把题眼拆了：<b class="en">for are not all encounters of a nature of self with self? Therefore, how can any encounter be less than very, very close?</b>（难道一切相遇不都是自我与自我的相遇吗？因此，哪有接触不是非常、非常近的呢？）「近距离」三个字，从题目上就不成立。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>唤醒的方式千差万别，它们共同的核心是什么？ <span class="fn">53.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">The center of each approach is the entrance into the conscious and subconscious in such a way as to avoid causing fear and to maximize the potential for an understandable subjective experience which has meaning for the entity.</b>（每种方法的核心，都是以不引起恐惧的方式进入意识与潜意识，并最大化对该实体有意义的、可理解的主观体验的潜力。）许多唤醒发生在睡眠中，其余穿插在清醒时段的活动里；方法灵活，并不必经过「近距离接触」那一套。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 唤 醒</div>
+      <p class="txt">联邦接触不为出示证据，只为唤醒；意象按流浪者的潜意识期望量体裁衣。</p>
+      <p class="cor">推论：许多唤醒发生在睡眠里——飞碟并非必需品。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节四 ============ -->
+  <section class="chapter">
+    <h2>四 · 身体检查：一个词，两种用途</h2>
+    <p class="arc">既然意象随潜意识期望塑形，那么最出名的那套意象——「身体检查」——就该单独拿出来问。</p>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>「身体检查综合征」和流浪者、和这两方接触有什么关系？ <span class="fn">53.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>关键在期望：实体的潜意识期望，决定着星际联邦思想-形态实体所提供的体验之性质与细节。<b class="en">Thus if a wanderer expects a physical examination, it will, perforce, be experienced with as little distortion towards alarm or discomfort as is allowable by the nature of the expectations of the subconscious distortions of the wanderer.</b>（因此，如果一位流浪者期待身体检查，它必然会被体验——以这位流浪者潜意识变貌的期望性质所允许的、尽可能少的惊恐或不适。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>等等——那被带上联邦与猎户飞行器的人，不都是在经历看似身体检查的体验？ <span class="fn">53.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">Your query indicates incorrect thinking.</b>（你的询问表明不正确的思维。）猎户（Orion，负面导向、服务自我的集团）把身体检查用作恐吓个体的手段，让人感到自己像实验室动物那样的高级第二密度存有；一些人的性经验是这类体验的子类型——意图是展示猎户对地球居民的控制。而思想-形态体验是主观的，大多并不发生在这个密度里。同一个「检查」，联邦顺着你的期望给，猎户顺着它的意图制造恐惧。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>所以「近距离接触」是双重的——既可能来自联邦，也可能来自猎户？ <span class="fn">53.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>正确。Ra 又补了一个不容乐观的比例：<b class="en">the preponderance of contacts is Orion-oriented</b>（大多数的接触是猎户导向的）。读到 UFO 经历的人，该先知道这个比例，再来谈自己的体验。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 双 义</div>
+      <p class="txt">同一套「身体检查」剧本：联邦顺着你的期望减痛，猎户顺着它的意图制造恐惧。</p>
+      <p class="cor">推论：判断之前，先问是谁在借这个体验说话。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节五 ============ -->
+  <section class="chapter">
+    <h2>五 · 猎户的算术：挑谁、怕谁、怎么辨</h2>
+    <p class="arc">比例既然偏向猎户，那么它如何挑人、又怕什么，就成了下一组问题——先从最意外的相遇问起。</p>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>正面极化的流浪者，也会撞上猎户的「近距离接触」吗？为什么？ <span class="fn">53.10 – 53.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>会，但相当罕见：要么猎户没料到将要遇到的正面性有多深，要么存心想把这份正面性从存在层面移除。它的惯用打法是挑软处下手——<b class="en">Orion tactics normally are those which choose the simple distortions of mind which indicate less mental and spiritual complex activity.</b>（猎户的策略通常是选择那些较为简单的心智变貌，它们表明心智与灵性复合体的活动较少。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>那猎户会瞄准收割光谱两端的高极化实体——正面与负面都算——吗？ <span class="fn">53.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 坦言此问难以准确回答，但给出了最典型的做法：<b class="en">The most typical approach of Orion entities is to choose what you might call the weaker-minded entity that it might suggest a greater amount of Orion philosophy to be disseminated.</b>（猎户实体最典型的做法，是选择你们可称之为心智较弱的实体，以便它能建议传播更多的猎户哲学。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>那高极化者为什么反而碰不得？猎户的风险在哪？ <span class="fn">53.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>少数猎户会被高极化的负面行星实体召唤来分享信息——正如 Ra 此刻所做的——但代价是被对方反过来指挥、下单：<b class="en">The resulting struggle for mastery, if lost, is damaging to the polarity of the Orion group.</b>（由此产生的控制权之争若落败，便会损害猎户集团的极性。）误触高极化的正面实体更是几乎必然重创猎户部队，除非能把被误触的实体去极化——而这几乎闻所未闻。<b class="en">Therefore, the Orion group prefers to make physical contact only with the weaker-minded entity.</b>（因此，猎户集团宁可只与心智较弱的实体做物理接触。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>那么一个经历了「近距离接触」的人，该怎么判断自己遇上的是谁？ <span class="fn">53.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>审视接触的核心，以及它对你的影响：<b class="en">If there is fear and doom, the contact was quite likely of a negative nature. If the result is hope, friendly feelings, and the awakening of a positive feeling of purposeful service to others, the marks of Confederation contact are evident.</b>（若有恐惧与末日感，接触极可能是负面性质的；若结果是希望、友好的感觉，以及一种有目的的服务他人之正面感觉的觉醒，星际联邦接触的印记便显而易见。）不查飞行器的牌照，查你心里结出的果。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 试 金 石</div>
+      <p class="txt">辨别接触，不看外形与技术，看它的核心与它在你心里结出的果。</p>
+      <p class="cor">推论：恐惧与末日指向猎户，希望与服务的觉醒指向联邦。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节六 ============ -->
+  <section class="chapter">
+    <h2>六 · 尾声：长相、独行与校准</h2>
+    <p class="arc">于是剩下的零散问答，正好拿这块试金石照一照——远处的人群，与身边的发问者自己。</p>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>联邦实体长什么样？能混进人群冒充地球人吗？ <span class="fn">53.18 – 53.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">The fourth-density Confederation entity looks variously depending upon the, shall we say, derivation of its physical vehicle.</b>（第四密度的星际联邦实体样貌各异，取决于其物理载具的来源。）至于能以地球人面貌行走人间的——<b class="en">Those of this nature are most often fifth-density.</b>（这类性质的实体，大多是第五密度的。）发问者顺势确认：猎户集团在第四、第五密度上的分布同理。所以外貌从来不是分辨联邦与猎户的依据，试金石只在接触之后起作用。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>那能说说她身上那么多银色斑点是怎么回事吗？ <span class="fn">53.21</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">This is infringement. No.</b>（这构成侵犯。不能。）问到第三者的私人经历，连边缘让步也没有了。自由意志的红线，对同伴同样生效。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>那发问者自己呢——为什么他在 Carl Raschke 的演讲期间病了？ <span class="fn">53.22</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 扫描了他的思想，确认猜得无误，才肯说出：他分配到的演讲时刻临近，由于一些正面实体强烈渴望认识一的法则，他遭遇了猎户攻击。而且<b class="en">This may be expected, especially when you are not in a group lending strength to each other.</b>（这是可以预期的，尤其当你并不在一个彼此借力的团体之中时。）独行传法，等于独自面对整套攻击战术。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>最后一件私事——他与器皿童年时的球状闪电经历呢？ <span class="fn">53.23</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这已是本次工作的最后一个询问。Ra 只给了一句：<b class="en">You were being visited by your people to be wished well.</b>（你们当时正被你们的族人们拜访，为的是道一声祝福。）那道光不是袭击，是探望。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>问了这么多短暂问题，抱歉——有什么能改善通讯或帮助器皿的吗？ <span class="fn">53.24</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>发问者为极性的损失致歉，Ra 只答：器皿很好。叮嘱也短：<b class="en">Please guard your alignments carefully.</b>（请仔细守护你们的校准。）随后是惯常的送别——在太一无限造物主的爱与光中，向前去，在力量与和平中欢欣鼓舞。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 六 律 · 校 准</div>
+      <p class="txt">短暂问题问完，留下的功课只有一句：守护校准。</p>
+      <p class="cor">推论：团体是借力处，独行是消耗处。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q24">
+      <button class="q"><span class="mark">问 24</span>飞碟、凝视与思想-形态都说完了——可有些接触不走天空，走内在：一位同伴曾收到向导的讯息，「你生存的关键，间接地，经由紧张而来。」向导的话为何这样绕？「紧张」怎么会是生存的钥匙？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在四天之后——1981 年 5 月 29 日，第 54 次集会的开篇之问。 <span class="fn">→ 54.2</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 53.0 – 53.24 原文；英文引文逐字摘录，中文为自拟。例行问答从简：器皿状况如前（53.1），锻炼改为每日一次、正处力量极限；新朋友的列席安排（53.2）一并带过。Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-053';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

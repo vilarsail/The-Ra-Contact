@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 73 次集会 · 行家的工坊 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>行家的工坊</h1>
+    <div class="sub">《一的法则》第 73 次集会 · 1981 年 10 月 21 日 · 卷三（51–75）—— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <!-- ============ 节一 ============ -->
+  <section class="chapter">
+    <h2>一 · 号令：光听光的号，暗听暗的号</h2>
+    <p class="arc">开场先清点装备——仪式灵不灵、力量唤不唤得动；发问者带着一条旧笔记来对账。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>我们每次开场前做的驱逐仪式，对这次通讯到底有没有用？ <span class="fn">73.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>有，而且越用越灵。<b class="en">The ritual described has gained with each working in making efficacious the purity of contact needed, not only for the Ra contact, but for any working of the adept.</b>（这套驱逐仪式每做一次便精进一分，把接触所需的那份纯净越磨越亮——而且它滋养的不只是 Ra 通讯，是行家手下的任何一门工作。）注意后半句的分量：仪式不是 Ra 通讯的专属配件，而是行家任何工作的通用基础设施——这句话给全集定了调。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>仪式是通用件，那力量本身呢？我记得你说过，一心服务他人的自由意志能唤起大量光之力量——服务自我极性是不是也一字不差地成立？ <span class="fn">73.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不正确，但微妙地不正确。<b class="en">This is incorrect but subtly so. In invocation and evocation of what may be termed negative entities or qualities, the expression alerts the positively oriented equivalent. However, those upon the service-to-others path wait to be called and can only send love.</b>（不对，却错得微妙：当你开口召唤所谓负面的实体或品质时，被惊动的反而是正面导向的对应者；而走在服务他人路径上的存在，只等着被召唤，并且只会送出爱。）也就是说，两边连应答的门风都不一样：负面一喊就来，正面却守在门外等你敲门——而且它手里只有爱一样东西。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>好，那把不对称先放一边：至少「意志越纯、力量越大」这条公式，两条路总该对称了吧？ <span class="fn">73.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这一次完全正确——Ra 索性逐字重述了一遍：<b class="en">Those who are upon the service-to-others path may call upon the light strength in direct proportion to the strength and purity of their will to serve. Those upon the service-to-self path may call upon the dark strength in direct proportion to the strength and purity of their will to serve.</b>（走服务他人之路的实体，能召唤多少光之力量，与其服务意志的强度和纯度恰成正比；走服务自我之路的实体，能召唤多少黑暗力量，也服从同一条正比式。）同一条公式，两种货色：正者召光，负者召暗。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 号 令</div>
+      <p class="txt">你唤得动多少力量，只由服务意志的强度与纯度定夺；公式对称，货色永不对换。</p>
+      <p class="cor">推论：喊负面名字的，惊动的是正面的耳朵。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节二 ============ -->
+  <section class="chapter">
+    <h2>二 · 中柱之辩：起点不在脚</h2>
+    <p class="arc">既然阀门找到了——意志与纯度——下一问自然是：行家到底该怎么拧？发问者兑现他预告过的学习法：先猜，错给 Ra 看。</p>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>我先认个错：今天我会猜错很多次，请你逐个纠正。第一猜押在中柱练习上——它让行家观想光从头顶降到脚。可你说过造物主从脚进入向上走，那行家该观想光从脚进、先点亮红色中心再逐级向上。对吗？ <span class="fn">73.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">I am Ra. No.</b>（我是 Ra。不。）你把两笔账揉成了一笔：造物主自下而上的自来光是一回事，行家的召唤是另一回事——这两笔账，得分开算。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>那你能告诉我，我错在哪吗？ <span class="fn">73.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">I am Ra. Yes.</b>（我是 Ra。可以。）不过动手拆之前，Ra 先铺了块地基：假定行家在魔法工作之前，已尽其所能让各能量中心顺畅而平衡地运作——魔法不是从零救火，是在调好的琴上弹。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>好，请拆。我到底错在哪？ <span class="fn">73.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>拆出两个概念。其一是微观宇宙心/身/灵中发展光的伟大方式——那是平日里的平衡功夫；其二才是工作的站点。第一站：<b class="en">All magical workings are based upon evocation and/or invocation. The first invocation of any magical working is that invocation of the magical personality, as you are familiar with this term.</b>（一切魔法工作都立在唤起或召唤之上；而任何魔法工作的第一道召唤，永远是对那个你早已熟知的魔法人格的召唤。）用「穿上某物」的动作请它就位，没有服饰护符时，做个手势即可；第二站，唤起伟大的生命十字——把魔法人格延伸，以成为造物主。而无论哪一站，都走同一口总闸：<b class="en">Again, all invocations and evocations are drawn through the violet energy center.</b>（再说一遍：一切召唤与唤起，都经由紫罗兰能量中心汲取。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>那从脚进入的螺旋光，和从头顶召唤的光，究竟是什么关系？ <span class="fn">73.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>一自动，一有意。<b class="en">The action of the upward spiraling light drawn by the will to meet the inner light of the One Infinite Creator may be likened to the beating of the heart … The calling of the adept may be likened to those nerve and muscle actions over which the mind/body/spirit complex has conscious control.</b>（那股由意志牵引、上升去会合太一无限造物主内在之光的螺旋光，可以比作心跳、比作肺周肌肉的运作，比作副交感神经系统的种种机能；而行家的召唤，则可以比作那些听凭心/身/灵复合体有意识指挥的神经与肌肉动作。）上行光像心跳，你管不着，也不必管；行家的召唤像抬手，全凭意识指挥。所谓工作，就是让抬手的那只手，去会合那颗自己跳动的心。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>那两股光相遇之处——我记得你以前说过，那里立着一把尺子？ <span class="fn">73.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>正确。上行光与内在光交汇的位置，正是衡量这个心/身/灵复合体发展到什么程度的标尺。所以观想的方向感不是玄学洁癖——方向一错，尺子量的就不是你以为在量的东西。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 站 点</div>
+      <p class="txt">第一站穿上魔法人格，第二站延伸为造物主；一切召唤从紫罗兰总闸过——观想的起点从来不在脚。</p>
+      <p class="cor">推论：脚下的光自己会爬，行家召的是另一股。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节三 ============ -->
+  <section class="chapter">
+    <h2>三 · 靛蓝门户：三把钥匙</h2>
+    <p class="arc">两股光的汇合处既然定位了，下一问顺流而下：行家落笔的第一笔，该画在哪条能量线上？</p>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>召唤这股光时，观想从哪儿起笔？用途不同——疗愈、通讯、或单纯对造物与造物主的觉知——起点会不会跟着变？ <span class="fn">73.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不变，一律从靛蓝起笔。<b class="en">Each visualization, regardless of the point of the working, begins with some work within the indigo ray. As you may be aware, the ritual which you have begun is completely working within the indigo ray. This is well, for it is the gateway.</b>（每一幅观想，无论这次工作落在哪个点上，都从靛蓝光芒里的一段功夫起笔。你们已经着手的那套仪式，正是完全在靛蓝光芒里运作——这很好，因为它是门户。）靛蓝是门户，你们的驱逐仪式整个就在靛蓝里运作——这恰好回头解释了第一节那句评语：仪式为什么是行家任何工作的通用件。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>那观想到位、光也召到了，一次工作就算完成了吗？ <span class="fn">73.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>没有——那仍只是准备。上行光与造物主内在之火的交合，只是行家真正工作前的铺垫；<b class="en">There is some crystallization of the energy centers used during each working so that the magician becomes, more and more, that which it seeks.</b>（每次工作中被动用的能量中心都会发生某种结晶化，好让魔法师一点一点地，变成它所追寻的那个东西。）更妙的是被唤起的魔法人格：它是时间/空间里的心/身/灵对应体，唯一的机会就是借第三密度的催化经验快速获益——行家每做一次工，都在给造物的更大一份喂催化剂。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>听起来，渴望和意志是这整个过程的关键？ <span class="fn">73.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>还差一把。<b class="en">In the magical personality desire, will, and polarity are the keys.</b>（在魔法人格之中，关键有三：渴望、意志，以及极性。）Ra 补上的第三把是极性——你要朝哪个方向服务，力量就朝哪个方向叠。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>那按这三把钥匙，那些大传福音者渴望大、意志大、极性恐怕也不小，怎么常显得没效力？是缺信息或缺觉知吗？ <span class="fn">73.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>部分正确。<b class="en">In examining the polarity of a service-to-others working, the free will must be seen as paramount. Those entities of which you speak are attempting to generate positive changes in consciousness while abridging free will.</b>（审视任何服务他人的工作时，自由意志必须被奉为至高；你说的那类实体，正试图一边制造意识上的正面改变、一边缩减自由意志。）堵点不在觉知，在不肯松手——缩减了自由意志，工作的魔法性质当场断流。除非有人自由地渴望接受，那扇门才开。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 门 户</div>
+      <p class="txt">观想一律从靛蓝门户起笔；钥匙三把——渴望、意志、极性——三把齐转，门才开。</p>
+      <p class="cor">推论：卡门的从来不是力道不足，是多拧了半圈。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节四 ============ -->
+  <section class="chapter">
+    <h2>四 · 耶稣的两句叮嘱</h2>
+    <p class="arc">自由意志既然高到能掐断任何工作，那就该有一个人把它供到了极致——发问者想起了拿撒勒的耶稣。</p>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>拿撒勒的耶稣，在这种通讯上的导向是什么？ <span class="fn">73.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>正面到近乎苛刻。<b class="en">It offered itself as teacher to those mind/body/spirit complexes which gathered to hear, and even then spoke as through a veil so as to leave room for those not wishing to hear.</b>（它把自己作为老师，提供给那些聚拢来聆听的心/身/灵复合体；即便如此，它也仿佛隔着帷幕说话，好为那些不愿聆听的人留出余地。）疗愈也是同一个味道：被请求时常常照做，却总以两句叮嘱收尾——病是因你自己的信心好的（经由紫罗兰光芒允许并接纳变化，进入智能能量之门）；以及，总是说：「不要告诉任何人。」一句把功劳推回病人，一句把声名锁进暗处。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>可这不就撞上悖论了吗——旁人亲眼看见魔法事件发生，自由意志难道没被部分缩减？这是任何做疗愈的人一出手就躲不开的死结。 <span class="fn">73.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 说：对我们而言没有悖论。<b class="en">The workings which seem magical and, therefore, seem to infringe upon free will do not, in themselves, do so, for the distortions of perception are as many as the witnesses, and each witness sees what it desires to see.</b>（那些看似魔法、因而看似侵犯自由意志的工作，就其自身而言并不侵犯——因为感知的变貌与见证者一样多，每个见证者都只看见它渴望看见的东西。）真正的界线在作者署名：把事件的作者归于自己或自己的技能，才算侵犯；声明工作只是「通过」自己的人，不侵犯。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>等等，让我复述一遍——你是说，声明「没有工作来自它、只是经由它」的那种人，也在侵犯自由意志？ <span class="fn">73.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>恰好说反了。<b class="en">This is incorrect. We said that in that event there is no infringement.</b>（这不正确。我们说的是：在那种情形里，并没有侵犯发生。）方向再摆正一次：经由而不占有，就没有侵犯。别小看这次口误——它就是本集留下的那笔悬账，篇末未答之问见。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>那他身边为什么要带上十二个门徒？ <span class="fn">73.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 反问得漂亮：<b class="en">What is the purpose of teach/learning if there be no learn/teachers?</b>（倘若没有学习/教导者，教导/学习还能有什么目的？）教学要成立，就得既有教的人，也有学的人；被吸引来的人，他不问结果一律接纳——说话本身就是它的使命，荣耀与责任是一体两面。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 不 侵</div>
+      <p class="txt">工作经由你，不来自你：作者栏永远填造物主，自由意志就完好无损。</p>
+      <p class="cor">推论：「不要告诉任何人」不是谦虚，是工程参数。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节五 ============ -->
+  <section class="chapter">
+    <h2>五 · 火的练习：疗愈是双源供水</h2>
+    <p class="arc">现在回到那股上行光。当魔法人格不落座于仪式、而落座于绿色光芒中心时，召唤就有了一个具体的名字——疗愈。</p>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>在火的练习里，疗愈者用的就是从头顶进入的那股能量吗？ <span class="fn">73.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>正确，但要加装一个关键部件。<b class="en">When the magical personality has been seated in the green-ray energy center for healing work, the energy then may be seen to be the crystalline center through which body energy is channeled. Thus this particular form of healing uses both the energy of the adept and the energy of the upward spiraling light.</b>（当魔法人格为了疗愈之工而落座于绿色光芒能量中心，能量便可以被看作流经一个结晶中心的身体能量；因此这种特定形式的疗愈，同时动用行家的能量与那股向上螺旋的光。）落座之后，绿色中心会越来越亮——Ra 特意注明，这亮是结晶化，不是过度激活。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>绿色中心亮起来之后，能量具体怎么走？ <span class="fn">73.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>先小螺旋，后大圆，两圈都是顺时针：身体能量先从绿中心扫向右肩、过头、右肘、太阳神经丛，到左手，把全身能量收进一条管道；然后这条管道再顺时针转大圆——从左手到双脚、右手、头顶、左手，如此循环。两股能量就在这条管道里汇成一股，向请求疗愈的实体倾泻。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>这股光送到病人身上，会发生什么？ <span class="fn">73.18</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>效果是极化——而被疗愈者握着最后一道阀。<b class="en">The effect is that of polarization. The entity may or may not accept any percentage of this polarized life-energy which is being offered.</b>（效果是极化。这份被提供的极化生命能，对方可以照单接受，也可以分毫不取。）按手让能量的引导与接受都更具体；这不是国王密室式的整桶灌注，而是给能量低的人一个积聚的机会——许多叫作疾病的变貌，可借此得到帮助。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>让我搭个总模型请你纠错：能量中心的阻塞，挡住了维持七个身体之一的上行光，遂成疾病；疗愈者引导光，若病人心智上愿意接受，光便进入并重配当初的变貌。哪里错了？ <span class="fn">73.19</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">Your mistakes were small. We would not, at this time, attempt a great deal of refinement of that statement as there is preliminary material which will undoubtedly come forward.</b>（你的错误很小。但此时我们不打算对那个陈述做大量精修，因为还有一些初步材料，迟早会自行浮现。）只补三笔：许多疗愈形式只用行家能量，火的练习才额外带动身体能量；真诚却未愈者，可以想想投生前自己选下的功课——更有帮助的援助，是建议他冥想这些限制的肯定性用途；此时，靛蓝光芒的工作往往有助。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 结 晶</div>
+      <p class="txt">疗愈是双源供水：行家的能量与上行螺旋光在绿色中心汇流；亮度量的是结晶度，不是音量。</p>
+      <p class="cor">推论：病人手里始终留着一只阀——一分不收，也是他的自由。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节六 ============ -->
+  <section class="chapter">
+    <h2>六 · 转移的家族：没有两次相同的给予</h2>
+    <p class="arc">疗愈原来只是一次能量转移。那么收拢整幅地图：转移这件事，一共有多少种写法？</p>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>收尾前问个总纲：服务他人路径上最要紧的，是不是借冥想、仪式与日益增长的欣赏，养出一种「振动上升、与万有合一」的心态？ <span class="fn">73.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不纠正，只扩展。<b class="en">We shall not correct this statement but shall expand upon it by suggesting that to those qualities you may add the living day by day, and moment by moment, for the true adept lives more and more as it is.</b>（我们不纠正这个说法，只往里面添加一样：在那些品质之外，再加上日复一日、时时刻刻地生活——因为真正的行家，活得越来越像它本来的样子。）最朴素的一项反而最容易被漏掉：行家的功夫不在工位上，在过日子的每一格。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>那么两个或更多心/身/灵复合体之间的能量转移，一共能有多少种？ <span class="fn">73.21</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>无限。<b class="en">The number is infinite, for is not each mind/body/spirit complex unique?</b>（数量是无限的——每一个心/身/灵复合体，难道不都是独一无二的吗？）Ra 用反问作答：既然每个复合体都独一无二，每一次给出与接受，自然也独一无二。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>能给这个家族画一张谱系吗？ <span class="fn">73.22</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先声明这是本次工作的最后一个完整问题，然后铺开全图：火的练习——转移微妙，每次在给出与接受上都独一份，这正是阵列无限的原因；性能量转移——绿色光芒活跃者在非魔法层面即会发生，双方都奉献于造物主时转移加倍，再向上精炼，通往高等性魔法；心智能量转移——最常见于师徒、以及倾听者与说话者之间，分量取决于给出的纯度与收取的品质；而居于一切核心的是灵性能量转移：<b class="en">The spiritual energy transfers are at the heart of all energy transfers, as a knowledge of self and other-self as Creator is paramount, and this is spiritual work.</b>（灵性能量转移位于一切能量转移的心脏：认出自我与他我皆是造物主，这是至要之事，而这正是灵性的工作。）说完，Ra 照例问了一句：离去之前，还有简短的问题吗？</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 六 律 · 转 移</div>
+      <p class="txt">转移无限多样，因为给出者与接受者各自独一无二；一切转移的心脏，是认出彼此皆是造物主。</p>
+      <p class="cor">推论：师徒之间、听者与诉者之间，用的也是同一本账——给多纯，收多真。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q24">
+      <button class="q"><span class="mark">问 24</span>有——散会前补一笔悬账：今天那句「没有工作来自它、只是经由它」，我听到时前后拧了个方向，Ra 当场替我扳正。可这句被扳正的话背后——是我听岔了，还是当时的通讯本身出了岔子？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它原封不动地等在七天之后——1981 年 10 月 28 日，第 74 次集会的开篇第二问。 <span class="fn">→ 74.2</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 73.1 – 73.22 原文；英文引文逐字摘录，中文释义自拟。器皿例行问答按惯例从简：状况如前，唯生命能已近常值（73.1）；散会叮嘱只有两件——蜡烛不可淌蜡，颈垫再软一点（73.23）。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-073';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

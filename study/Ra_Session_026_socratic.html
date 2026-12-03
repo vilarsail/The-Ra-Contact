@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 26 次集会 · 不丢一灵 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>不丢一灵</h1>
+    <div class="sub">《一的法则》第 26 次集会 · 1981 年 2 月 17 日 · 卷一终章 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <section class="chapter">
+    <h2>一 · 三千年之问：完整的不在这个密度</h2>
+    <p class="arc">卷一的末场以核对开场——而 Ra 对第一个含混处的处理，把整晚的语气定了调：不替你决定，不给你完整，只把条件与碎片摆上台面。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>开场照例先核对：这两天我们为器皿做的那些改动，会影响通讯吗？我们这边设置得还好吧？ <span class="fn">26.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>会影响——而且 Ra 顺手校准了问题的指向：不是「妥当了没」，而是「改动造成了什么」。<b class="en">We meant that the changes affect this communication.</b>（我们的意思是：这些改动影响了这次通讯。）那要不要就此停掉？Ra 不接这个决定，只摆条件：<b class="en">You may do as you wish. However, we would be unable to use this instrument at this space/time nexus without these modifications.</b>（你们可以按自己的意愿行事；然而，若没有这些调整，我们将无法在这个空间/时间节点使用这个器皿。）不劝进，不劝退——决定权原样奉还。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>既然能继续——那我把镜头拉远。在当前周期的最后三千年里，一的法则有没有以书面或口述的方式，像我们此刻这样完整地传递过？ <span class="fn">26.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>没有，而且不可能有：这个密度里不存在一的法则的完整信息来源。但 Ra 指了一个去处——<b class="en">However, certain of your writings passed to you as your so-called holy works have portions of this law.</b>（然而，某些作为你们所谓的圣书传到你们手中的作品里，含有这一法则的部分。）你们一直在读它，只是读到的从来是碎片。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>圣书……说白了就是圣经吧？那旧约和新约，哪一边含的一的法则更多？ <span class="fn">26.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 的算法很工程：把两卷中与一的法则相关的部分各自抽出来，<b class="en">…the content is approximately equal. However, the so-called Old Testament has a larger amount of negatively influenced material, as you would call it.</b>（……其内容大致相等；然而，你们所称的旧约含有更大分量的、被负面影响的材料。）法均匀地漏进两卷书；负面材料却偏心。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>行，那换个问法：那些「负面影响的材料」里，猎户座的影响大约占百分之几？两约各给个数，总可以吧？ <span class="fn">26.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>又被挡了回来。Ra 说这要留给寻求者自行判断——我们说话不是为了评判，这样的陈述会被某些读者读成审判。<b class="en">We can only suggest a careful reading and inward digestion of the contents. The understandings will become obvious.</b>（我们只能建议仔细阅读并向内消化其内容；领悟自会变得显而易见。）百分比会替你思考，消化才让你思考。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>好，那把镜头拉回最近这八十年。Ra 你们自己，或者任何别的来源，有没有把一的法则传给过我们人群里的某个实体？ <span class="fn">26.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 自己：这八十年，没有。别的来源：<b class="en">The Ways of One have seldom been communicated, although there are rare instances in the previous eight zero [80] of your years, as you measure time.</b>（「一的道途」很少被传递，尽管在你们时间度量的过去八十年里存在一些罕见的实例。）倒是有另一路通讯异常密集——<b class="en">There have been many communications from fourth density due to the drawing towards the harvest to fourth density.</b>（由于朝向第四密度收割的牵引，来自第四密度的通讯有许多。）那是「普遍之爱与理解之道」；更深的教法，只留给理解深度足以吸引它的实体。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 自 酌</div>
+      <p class="txt">去留由你们自便，称量由寻求者自酌：Ra 摆条件和碎片，从不代做决定，也从不代替评判。</p>
+      <p class="cor">所以「猎户座占几成」永远不会有一份标准答案——秤一交出去，思考就停了。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>二 · 两百年前的信号：老灵魂回来了</h2>
+    <p class="arc">既然收割将近、第四密度的讯息蜂拥而至，那该反问联邦自己了：你们的动作，是从什么时候、因为什么开始加快的？</p>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>联邦明明一直在帮地球，为什么偏在这个大周期的末段、工业革命之后才明显提速？是想让我们在最后百来年里多些闲暇吗——这是全部理由吗？ <span class="fn">26.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不是全部。真正的信号在人身上：约两百年前，<b class="en">…there began to be a significant amount of entities who, by seniority, were incarnating for learn/teaching purposes rather than for the lesser of the learn/teachings of those less aware of the process. This was our signal to enable communication to take place.</b>（……开始有相当数量的实体凭借资历投生，目的是学习/教导，而非为那些对此过程觉知较低的实体充当较浅的学习/教导。这就是我们允许通讯发生的信号。）流浪者也约在同期现身——先带来含自由意志变貌的观念，作为携带更具体信息者的前提：<b class="en">The thought must precede the action.</b>（思想必须先于行动。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>说到提前投生的——亚伯拉罕·林肯，会不会就是一位流浪者？ <span class="fn">26.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不是。Ra 的辨正：<b class="en">This entity was a normal, shall we say, Earth being which chose to leave the vehicle and allow an entity to use it on a permanent basis.</b>（该实体是一个正常的——容我们说——地球存有，他选择离开载具，允许另一个实体永久性地使用它。）这种现象比流浪者还要罕见。要找流浪者，得换一份名单：<b class="en">You would do better considering the incarnations of wanderers such as the one known as Thomas, the one known as Benjamin.</b>（你们不如去考察那些流浪者的投生，比如那位名为托马斯的、那位名为本杰明的。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>托马斯·爱迪生，本杰明·富兰克林？ <span class="fn">26.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>半对半错。Ra 只纠正一半：<b class="en">We were intending to convey the sound vibration complex, Thomas Jefferson.</b>（我们意在传达的声音振动复合体，是托马斯·杰斐逊。）本杰明——富兰克林，正确。一个声音之差，把发明家换成了观念的起草者。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>那个借用林肯身体的实体，来自哪个密度？是正面的吗？还有——林肯的遇刺，跟猎户座有关系吗？ <span class="fn">26.19</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>该实体是第四振动，正面，无误。而暗杀——是的，受到猎户座或同类负面势力的影响。一位正面的第四密度借用者，一场负面推动的刺杀：连一个正面人物的历史结局，也没能逃开这场拉锯。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 思 想 先 行</div>
+      <p class="txt">联邦提速不看钟表，看投生：资历老灵魂是信号；先给自由意志的观念，再放具体的信息。</p>
+      <p class="cor">顺带修正一个习惯——林肯不是流浪者，他是把载具借出去的房东。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>三 · 核爆的裂口：联邦最重的一项服务</h2>
+    <p class="arc">流浪者带来的观念，却被扭成了毁灭工具。平衡被打破的那一刻，联邦一项从未明说的服务开始了——不是阻止爆炸，是接住灵魂。</p>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>那把镜头拉回最近这三四十年：UFO 活动骤增，最初的原因到底是什么？ <span class="fn">26.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>是核武。星际联邦提供给爱因斯坦的信息被扭曲，毁灭工具开始被造出——<b class="en">Information which Confederation sources had offered to your entity, Albert [Einstein], became perverted, and instruments of destruction began to be created, examples of this being the Manhattan Project and its product.</b>（星际联邦来源提供给你们的实体阿尔伯特[爱因斯坦]的信息被扭曲了，毁灭工具开始被造出——曼哈顿计划及其产物就是例子。）经流浪者特斯拉传出的信息，也被拿去做潜在毁灭的试验：你们所谓的费城实验。于是联邦感到迫切的需要，以思想形态介入，去平衡这些本为助人、却被扭成毁灭的变貌。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>所以你们是故意营造 UFO 的神秘气氛，再用心灵感应发送一堆可接受也可拒绝的信息，好让人开始认真思考自己行为的后果——我猜对了吗？ <span class="fn">26.21</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>部分正确。还有一项你们没想到的服务，而且已经完成：<b class="en">Firstly, the integration of souls or spirits, if you will, in the event of use of these nuclear devices in your space/time continuum. This the Confederation has already done.</b>（首先，是在你们的空间/时间连续体中使用这些核装置的情况下，对灵魂或灵的整合——这件事星际联邦已经做了。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>等等，「整合灵魂」是什么意思？核弹跟灵魂有什么关系——展开讲讲。 <span class="fn">26.22</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>关系在「过渡」上。<b class="en">The use of intelligent energy transforming matter into energy is of such a nature among these weapons that the transition from space/time third density to time/space third density, or what you may call your heaven worlds, is interrupted in many cases.</b>（这些武器中智能能量把物质转化为能量的使用方式，使得从空间/时间第三密度到时间/空间第三密度——或你们可称之为天堂世界——的过渡，在许多情况下被中断。）因此联邦把自己提供出来，在过渡中继续完成灵魂或灵复合体的整合。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>以广岛或长崎为例——你们具体是怎么做的？ <span class="fn">26.23</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>那些被毁灭者不是死于辐射，而是死于能量释放的创伤：身/心/灵复合体失效之外，连灵复合体——那个独特的振动复合体——也被彻底打乱，失去重新整合的可能。这将意味着<b class="en">…the loss to the Creator of part of the Creator…</b>（……造物主失去造物主的一部分……），因此联邦获准的不是阻止事件，而是确保脱离身体的心/身/灵复合体存活。结果，在那两场事件中——<b class="en">…losing no spirit, or portion, or holograph, or microcosm of the macrocosmic Infinite One.</b>（……没有丢失一个灵、一个部分、一个全息影像、或宏观宇宙之无限太一的一个微观宇宙。）靠的是对维度能量场的理解：更高、更密集的能量场，控制较低者。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>那我能不能这样总结：你们会允许核战争发生，但你们能把这种死法调整得不那么痛——至少不比中弹或老死更痛？ <span class="fn">26.25</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不正确。Ra 只修正这两个词：<b class="en">It would be more traumatic. However, the entity would remain an entity.</b>（那会更加创伤；然而，该实体仍将保持为一个实体。）联邦救不了痛感，只救得了完整。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>那广岛长崎的受难者呢——一个本可在周期末被收割的实体，被核弹夺去性命，会因这创伤错过收割吗？行星又要怎么疗愈？ <span class="fn">26.28</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不会。受难者至今甚至尚未完全开始疗愈，但正被尽可能地帮助；而<b class="en">Once the healing has taken place the harvest may go forth unimpeded.</b>（疗愈一旦完成，收割便可以不受阻碍地进行。）只是账记在行星头上——整个行星将为此经历疗愈，受害者和加害者不作区分。至于疗愈的机制：<b class="en">Healing is a process of acceptance, forgiveness, and, if possible, restitution.</b>（疗愈是接纳、宽恕、以及——如若可能——弥补的过程。）弥补在时间/空间里无从进行，所以许多人此刻正趁肉身在弥补：对行星领域生起爱的感受，去抚慰、疗愈这些行动留下的伤痕与失衡。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 不 丢 一 灵</div>
+      <p class="txt">联邦不被允许阻止核爆，只被允许保证灵魂存活：更高、更密集的能量场控制较低者，造物主的一部分不可丢失。</p>
+      <p class="cor">创伤不会因此减少，底线只有一条——实体仍是一个实体。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>四 · 窗口与掠夺：谁在污染谁</h2>
+    <p class="arc">灵魂保住了，可另一条战线还开着。UFO 热潮引来成群的接触团体，人人都报称收到讯息——而往这些管道里灌东西的，不止联邦。</p>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>那么所有已发生的着陆事件——除了艾森豪威尔被接触的那一次——全都是猎户座或同类团体的？ <span class="fn">26.33</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>是，除了一类例外：<b class="en">Except for isolated instances of those of, shall we say, no affiliation, this is correct.</b>（除了那些——容我们说——无归属者的孤立实例之外，这是正确的。）例外只有一种：谁也不代表的。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>那被着陆接触的实体，是不是都得先「呼叫」猎户座才会被找上？总有人压根没呼唤过他们吧？ <span class="fn">26.34</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不必——这道题得去钻第四密度负面的理解深处。一旦经由你们所谓的窗口抵达第三密度空间/时间，<b class="en">…these crusaders may plunder as they will, the results completely a function of the polarity of the, shall we say, witness, subject, or victim.</b>（……这些十字军便可随心所欲地掠夺，结果完全取决于——容我们说——目击者、对象或受害者的极性。）这不是随机的恶，而是真诚的信条：<b class="en">This is due to the sincere belief of fourth-density negative that to love self is to love all.</b>（这是因为第四密度负面存有真诚地相信：爱自己就是爱一切。）每个被教导或被奴役的其他自我，都因此得到一位教他爱自己的老师——预期收成，是第四密度负面的收割。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>那从联邦拿到心电感应的团体，被猎户座污染的有多少？有没有保持纯净的管道？给个比例总行了吧。 <span class="fn">26.36</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>又一次拒绝——给出这种数据，将侵犯一些在世者的自由意志。Ra 只请各团体自行掂量哲学与「具体信息」的轻重，然后交出本集真正的钥匙：<b class="en">It is not the specificity of the information which attracts negative influences; it is the importance placed upon it.</b>（吸引负面影响的，不是信息的具体性，而是被放在其上的重要性。）具体的信息如青草，当季开花、枯萎、又因光重生；而 Ra 的收束是：<b class="en">Each entity is only superficially that which blooms and dies. In the deeper sense, there is no end to beingness.</b>（每个实体只是表面上那会绽放并凋零之物；在更深层的意义上，存在没有尽头。）</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 重 量</div>
+      <p class="txt">吸引负面影响的不是信息的具体性，而是被赋予的重要性：秤压得越重，蚀得越快。</p>
+      <p class="cor">青草枯萎又重生，爱与光不枯——Ra 拒给百分比，是在替你卸秤。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>五 · 收尾的主菜：六道光</h2>
+    <p class="arc">近代史讲完，器皿递上她自己的问题——一个 Ra 称为「更进阶」的问题。于是这场卷一终章的主菜上桌：性行为中，能量如何沿光芒转移与阻塞。</p>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>器皿问：参与两性生殖的行为，会造成哪些正负的能量阻塞与转移？一个想遵循一的法则的人，在这个领域能积极做什么？ <span class="fn">26.38</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先框定：这在严格意义上是更进阶的问题；因问得具体，只能给一般性答复。然后从最底层起头——<b class="en">The first energy transfer is red ray. It is a random transfer having to do only with your reproductive system.</b>（第一种能量转移是红色光芒：一种随机转移，只与你们的生殖系统有关。）真正的功课，在它上面几层。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>那往上的橙色、黄色两层呢？ <span class="fn">26.38</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>若只有一方在这两层振动，阻塞先至——振动的那一方，会对这项活动生出永无止境的胃口。而这两层真正想要的，<b class="en">What these vibratory levels are seeking is green-ray activity.</b>（这些振动层次所寻求的，是绿色光芒的活动。）若在橙黄发生了转移，则朝负面极化：<b class="en">…one being seen as object rather than other-self, the other seeing itself as plunderer, or master, of the situation.</b>（……一方被视作对象而非其他自我，另一方则自视为这一情境中的掠夺者或主宰者。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>那它们求而不得的绿光——究竟怎么才能成了？ <span class="fn">26.38</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>两条路。双方都在绿光振动：转移相互强化——女性/负极把能量从存有之根向上抽经各能量中心，肉体得焕发；男性/正极得灵感，滋养灵的部分；双方极化，各自释出富余。而它只有一处会卡住：<b class="en">…this energy transfer being blocked only if one or both entities have fear of possession, of being possessed, of desiring possession, or desiring being possessed.</b>（……这种能量转移唯有在一方或双方实体怀有对占有、被占有、渴望占有、或渴望被占有的恐惧时，才会被阻塞。）若只有一方给绿光：不给的一方能量受阻，挫败与胃口俱增；给出的一方，则略向服务他人极化。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>再往上呢？蓝光、靛蓝，还有据说能接触智能无限的紫光——它们也吃这套阻塞逻辑吗？ <span class="fn">26.38</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>蓝光已颇罕见，助益却极大：它关乎能毫无保留、毫无恐惧地表达自我。靛蓝更是极罕见——<b class="en">This is the sacramental portion of the body complex whereby contact may be made through the violet ray with intelligent infinity.</b>（这是身体复合体中圣事性的部分，借此可经由紫色光芒与智能无限建立接触。）而这两层根本不设「阻塞」这一关：<b class="en">…if both entities are not ready for this energy, it is not visible, and neither transfer nor blockage may take place.</b>（……若双方实体尚未准备好承载这种能量，它便不可见，转移与阻塞皆无从发生。）Ra 还顺带揭了老底：这个器皿曾在 LSD 体验中令猎户座无从下手——正因她把其他自我完全打开至绿色光芒，并部分打开至蓝色互动。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>说到这个——器皿自己插了最后一个问题：我因使用 LSD 而经历的衰弱效应要持续多久？能做点什么让我舒服些？ <span class="fn">26.40</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>三个太阴周期——<b class="en">…the period of weakness of bodily complex is approximately three of your lunar cycles, the first ingestion causing approximately one of your lunar cycles; the second having a cumulative or doubling effect.</b>（……身体复合体的虚弱期约为你们的三个太阴周期：第一次摄入造成约一个太阴周期；第二次则产生累积或加倍的效应。）至于舒适——不必了：<b class="en">Secondly, this instrument is well. You are most conscientious.</b>（其次，这个器皿状况良好；你们非常尽责。）</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 无 阻</div>
+      <p class="txt">蓝、靛蓝两层无从阻塞：能量对未备者不可见，转移与阻塞皆无从发生。</p>
+      <p class="cor">配电器一拔，引擎再强也不点火——高处的门槛不在防，在备。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q24">
+      <button class="q"><span class="mark">问 24</span>靛蓝的圣事，借紫色光芒与「智能无限」接触——可这个词，卷一讲了二十六场，从来没有下过定义。它到底是什么？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在四天之后——1981 年 2 月 21 日，卷二第一次集会的开篇：发问者宣布开始第二本书，要从造物的开端问起，而第一个请求就是——我们使用的第一个词是智能无限，请为它下定义。 <span class="fn">→ 27.3</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">本集的例行问答只有一件反复做的事：请 Ra 让器皿咳嗽（26.9、26.14、26.24、26.29、26.35、26.37、26.39）——维持通道的常规动作，不单独立题。卷一至此收束；Ra 临别的祝词是：在太一造物主的力量与平安中，欢欣、喜悦、雀跃前行——Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-026';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

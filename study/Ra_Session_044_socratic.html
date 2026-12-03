@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 44 次集会 · 被绑住的手 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>被绑住的手</h1>
+    <div class="sub">《一的法则》第 44 次集会 · 1981 年 3 月 28 日 · 卷二 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <!-- ============ 节一 ============ -->
+  <section class="chapter">
+    <h2>一 · 硬撑：意志在替身体付账</h2>
+    <p class="arc">器皿对自己的生命力起了疑问，小组评估起来也犯难——那就请扫描过她的 Ra 亲自说说。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>器皿拿不准自己还剩多少生命力，我们评估也评估不准——你扫过了，能直接给个说法吗？ <span class="fn">44.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>能评，而且这次能开口——前提是器皿自己决定遵循「最谨慎的评估」而非「最渴望的」，扫描才不算侵犯。扫描结果：性能量转移在某些工作里曾是她的额外生命资源，这次没有。<b class="en">However, this is not so at this working and, therefore, the will of the instrument drives its bodily complex.</b>（然而本次工作并非如此——于是此刻，是这位器皿的意志在驱动它的身体复合体。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>意志驱动身体——听着不正是我们一直敬佩的「硬骨头」吗，怎么到你这儿成了险情？ <span class="fn">44.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>意志没有被否认——Ra 依旧认它是核心而珍贵的机能，险情出在应用：把意志当电门，去硬开一台透支的身体。<b class="en">The faculty of will, while recognized as most central and valuable, could in this application cause serious distortion in bodily complex of the instrument.</b>（意志这一机能虽被承认为最核心、最宝贵，但在这种应用之下，却可能给器皿的身体复合体造成严重变貌。）Ra 顺带点破一层：把自己烧掉的那种服务——殉道——未必有益。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>那按你的意思，「还要不要继续」这件事，她该把判断交给谁？ <span class="fn">44.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>交给支持小组——他们的利益远比她个人来得平衡。允许决定被做出，而不期望、不执着于结果。Ra 把话说得很重，长期接触的希望就系在这一步上：<b class="en">Our hopes, may we say, for long-term contact through this instrument depend upon its maturing ability to be of service to other-selves by accepting their help and thus remaining a viable instrument.</b>（容我们说，经由这位器皿维持长期接触的希望，取决于它日渐成熟的能力——通过接受其他自我的帮助来服务他们，从而让自己始终是一个可用的器皿。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>那今天这场就照此办理——请你一觉得必要，就尽快终止接触，行吗？ <span class="fn">44.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>行，但 Ra 先交了底——<b class="en">In your way of speaking our hands are, to a certain extent, tied.</b>（照你们说话的方式来讲，我们的手在一定程度上是被缚住的。）器皿已动用高价换来的内在储备，Ra 有荣幸与责任把这份能量用到最好，能量见低自会提出结束。想完全不付这个代价只有一条路：不做这场工作——Ra 自己点破：这是一个两难。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 殉 道</div>
+      <p class="txt">服务他人不包括把自己烧掉；靠接受帮助保持可用，本身就是那项服务的一半。</p>
+      <p class="cor">推论：意志照旧是核心而珍贵的机能——只是别拿它当发电机的电门。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节二 ============ -->
+  <section class="chapter">
+    <h2>二 · 信号：左耳的那一声</h2>
+    <p class="arc">决定先悬着。发问者拉住一根线头：开场通讯那一瞬，他左耳里响起过一个音调——在这段负面干扰最烈的日子里，先弄清干扰长什么样。</p>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>你刚开始通讯时，我左耳里听见一个音调——那是什么？ <span class="fn">44.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不是问候。Ra 的判断只有一句：<b class="en">This was a negatively oriented signal.</b>（那是一个负面导向的信号。）也就是说，那声左耳之音来自干扰的一方——正对上 Ra 开场时说的：这段日子是受负面影响的干扰最强烈的时期。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>那反过来，正面信号长什么样？我总得知道该竖起哪只耳朵。 <span class="fn">44.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>有两种。<b class="en">First, in the right ear location the signal indicates a sign that you are being given some unworded message saying, "Listen. Take heed."</b>（其一在右耳位置：这信号提示，你正被给予一则无言的讯息，对你说——「聆听。留心。」）其二不在耳朵里：头顶上方的音调，那是对某个想法的平衡确认。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>负面的花样只有音调这一种吗？ <span class="fn">44.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不止。音调只是门槛，往里还有思想形态、词语形态与幻象——但 Ra 补了半句安抚：<b class="en">You are able to receive thought-forms, word-forms, and visions. However, you seem able to discriminate.</b>（你能接收思想形态、词语形态与幻象。不过——你似乎分得清。）频道全开着，滤网也随身带着。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>可为什么偏偏是我？我为什么对这些负面性质的频道是开放的？ <span class="fn">44.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 不给理由，只丢回一个问题：<b class="en">Are you not all things?</b>（你难道不就是一切万有吗？）这一问把「为什么是我」翻成了「你是谁」：对万有开放的存有，四面八方的敲门声都会进来。而上一问里那句「你似乎分得清」，就是 Ra 留给他的全部底气。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 辨 别</div>
+      <p class="txt">信号只报信，不担保来源；认信号的关键从来不在耳朵，在辨别。</p>
+      <p class="cor">推论：敞开的门挡不住敲门——好在听的人分得清谁在敲。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节三 ============ -->
+  <section class="chapter">
+    <h2>三 · 流失：停下也退不了账</h2>
+    <p class="arc">信号的事问清了，回到悬着的决定——发问者拍板：先停，攒够能量再继续。可话音未落，Ra 抢先开了口，回应一个还没被问出的问题。</p>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>那我们现在就终止，让器皿先攒够必要的能量再继续？ <span class="fn">44.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>可以，但先把一笔账摆上台面。Ra 自陈在回应一个未被提出的询问、并为这次侵犯请求原谅——因为结论已经定了：<b class="en">The energy has been lost to the instrument, dedicated to this purpose only.</b>（能量已经从这位器皿身上流失了，它只被奉献给这一个目的。）停不停，这笔钱都退不回来。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>等等——会还没开，能量怎么就「已经」流失了？ <span class="fn">44.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>因为奉献在渴望的那一刻就完成了。这场工作中的每一位都已自觉把当下的存在奉献给服务他人，器皿又经长年的通灵把这份奉献磨得极其具体。<b class="en">Thus once the vital energy is dedicated by the instrument to our communications, even if the working did not occur, this vital energy would be lost to the day-by-day experience of the instrument.</b>（因此，生命能量一旦被器皿奉献给我们的通讯，即使工作并未举行，这份能量也已经从它日复一日的体验中流失。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>那这套机制落到操作上是什么？总该有个能执行的结论吧。 <span class="fn">44.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>有：别让器皿的意志碰集会的时刻表。<b class="en">Thus we indicated the importance of the instrument's releasing of the will from the process of determining the times of working, for if the instrument desires contact, the energy is gathered and thus lost for ordinary or mundane purposes.</b>（因此我们指出，让器皿的意志从「决定工作时间」的流程中释放出来是何等重要——因为器皿只要渴望接触，能量就会被聚拢，从此从普通或世俗的用途里流失。）渴望即扣款，与开不开场无关。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>那……既然账已经付了，不如把今天这场开完；往后集会时机由我们小组全程监测、独自裁决。我这样理解对吗？ <span class="fn">44.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>对——而且对得比想象的更彻底，Ra 给了这个安排分量十足的认可，同时留下一个事实：<b class="en">This instrument's determination to continue contact during this period has already extended the low energy period.</b>（这位器皿在这一时期里想要继续接触的那份决心，已经把低能量期拉长了。）一次次的硬撑，正是低能量期被拖长的原因——时刻表从此收归小组。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 奉 献</div>
+      <p class="txt">能量一经奉献给接触便不再退账：工作开不开，流失都已完成。</p>
+      <p class="cor">推论：所以「她想不想」恰恰是扣款键——时机是小组的功课，不是器皿的渴望。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节四 ============ -->
+  <section class="chapter">
+    <h2>四 · 化解：分享即铠甲</h2>
+    <p class="arc">场继续开——既然能量退不回来，就不浪费。可信号与梦不只落在器皿身上，小组每个人都收到；躲不掉，就得学会消化。</p>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>我们每个人都收到信号和梦——我本人至少有一次在醒来时意识到灵听通讯。有没有办法，把我们不想要的那部分影响抵消掉？ <span class="fn">44.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 给的是最可行也最朴素的一招：<b class="en">To share the difficult contact with the other-selves associated with this working and to meditate in love for these senders of images and light for self and other-selves is the most available means of nullifying the effects of such occurrences.</b>（与这场工作相关的其他自我分享这些困难的接触，并以爱为那些发送图像与光的存在做冥想——为自我，也为其他自我——是抵消此类事件影响的最可行方法。）一句话：说出来，并且去爱。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>凭直觉，这种事不是该捂住、当幻觉处理掉吗——怎么反倒说不能冷处理？ <span class="fn">44.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>因为贬低本身就是在替对方续时间：<b class="en">To downgrade these experiences by the use of intellect or the disciplines of will is to invite the prolonging of the effects.</b>（用理智或意志的纪律去贬低这些体验，反而是邀请影响延长。）做对的样子在另一头——<b class="en">Far better, then, to share in trust such experiences and join hearts and souls in love and light with compassion for the sender and armor for the self.</b>（因此远为更好的做法是：以信任分享这类体验，在爱与光中连结心与魂——对发送者怀慈悲，为自我披铠甲。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>说到梦——器皿今早一睁眼就讲给我的那个梦，也是这些「发送者」的手笔吗？ <span class="fn">44.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>一半是。梦的感受层受猎户座影响，但内容不是他们的：<b class="en">The clothing of the dream revealing more the instrument's unconscious associative patterns of symbolism.</b>（梦的外衣——那些具体意象——更多显露的是这位器皿自己无意识的象征联想模式。）借来的情绪，穿的是她自己的衣柜。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 化 解</div>
+      <p class="txt">负面图像不靠屏蔽化解，靠分享与爱：对发送者慈悲，对自我如铠甲。</p>
+      <p class="cor">推论：硬把体验踩成幻觉，等于替对方把噪音续了费。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节五 ============ -->
+  <section class="chapter">
+    <h2>五 · 回血：什么才真正管用</h2>
+    <p class="arc">化解只是止损，回血才是正题。发问者绕了个弯，先递上一段自己的旧体验当引子。</p>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>先问段旧事：几年前冥想时，我的手臂开始发光、不受控地快速移动——那是什么？ <span class="fn">44.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 认领了它的来处：<b class="en">The phenomenon was an analogy made available to you from your higher self.</b>（那个现象，是你的高我递给你的一个类比。）类比的内容是：你所是的存有，正以一种物理学家、科学家或医生都无法理解的方式生活着。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>我提这个其实有私心——这类体验能不能也拿去给器皿充电、好维持接触？ <span class="fn">44.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>先剪断这条线：<b class="en">Your experience was a function of your ability to contact intelligent infinity. Therefore, it does not have a direct bearing upon this instrument's vital energy.</b>（你的体验，是你接触智能无限之能力所生出的一个功能；因此，它与这位器皿的生命能量并没有直接的关系。）玄奇归玄奇，电瓶归电瓶——两本账。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>那到底什么才直接管用？ <span class="fn">44.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>一张具体到近乎家常的清单：<b class="en">We have spoken before of those things which aid this instrument in the vital energy: the sensitivity to beauty, to the singing of sacred music, to the meditation and worship, to the sharing of self with self in freely given love either in social or sexual intercourse.</b>（我们从前说过那些能滋养这位器皿生命能量的事物：对美的敏感、对神圣音乐的歌唱、冥想与崇拜，以及无论在社交还是性的亲密里，以自由给予的爱所进行的自我与自我的分享。）另有一条旁注：她对多样体验的偏好，也以较间接的方式帮着回血。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 回 血</div>
+      <p class="txt">生命力靠可感的滋养回补：美、圣乐、崇拜、自由给予的爱；玄奇体验不算数。</p>
+      <p class="cor">推论：接触智能无限是翅膀——可以飞，但不充电。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节六 ============ -->
+  <section class="chapter">
+    <h2>六 · 生命之树：工具只是工具</h2>
+    <p class="arc">回血的路数交代完，这场低能量的集会也近尾声。发问者翻出一张旧图收场：卡巴拉生命之树，从 Malkuth 到 Kether 的魔法进阶。</p>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>这张从 Malkuth 一路走到 Kether 的进阶图，各位置是不是就对应颜色或密度——Malkuth 为一、Yesod 为二、Hod 和 Netzach 为三、Tiphareth 为四，以此类推？ <span class="fn">44.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>方向对，答案错。<b class="en">This is basically incorrect, although you are upon the correct track of thinking.</b>（这基本不正确，不过你的思路正走在正确的轨道上。）每个位置都带着复杂的数字与能量中心的色调，并在较低、中间、较高与整体的种种平衡中各占一部分——想拿它当密码本，对不上号。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>那换一种对应：左边这条路径是服务自我，右边是服务他人——总该是这样吧？ <span class="fn">44.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>也不对。这些位置是关系，每条路径都提供同样的关系——<b class="en">The intent of the practitioner in working with these powerful concepts determines the polarity of the working. The tools are the tools.</b>（实践者在运用这些强大概念时的意图，决定这项工作的极性。工具终究只是工具。）极性不在图上，在使用者手里。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>那树顶那位 Ipsissimus 呢——他能有正面或负面极性，还是必须两者皆非？ <span class="fn">44.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 限定在专门含义里作答，答案出乎意料地一侧倒：<b class="en">The Ipsissimus is one who has mastered the Tree of Life and has used this mastery for negative polarization.</b>（所谓 Ipsissimus，指的是这样一个人：他已精通生命之树，并把这份精通用在了负面的极化上。）在这个词的用法里，登顶者不是超越极性——而是把整套精通押给了负面。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 六 律 · 工 具</div>
+      <p class="txt">位置是关系不是密码，工具是工具；决定极性的是运用它的意图。</p>
+      <p class="cor">推论：从 Malkuth 到 Kether，每一级台阶都能向上走，也能倒着用。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>今天的场开完，时刻表从此收归小组——他们让她停了下来。那么：九天之后重新开场时，这位歇过的器皿，真的把能量攒回来了吗？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它原封不动地等在九天之后——1981 年 4 月 6 日，卷二第 45 次集会的开篇第一问。 <span class="fn">→ 45.1</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 44.1 – 44.17 原文；英文引文逐字摘录，中文为自拟。本场为低能量的短集：器皿状态与终止安排的例行问答（44.1 – 44.2）已编入正文，收尾处发问者为「今天有点偏离轨道」道歉，Ra 只答了一句——没有错误；安心吧，我的朋友，你们每一位都非常尽责。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-044';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

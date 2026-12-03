@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 19 次集会 · 脆弱的设计 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>脆弱的设计</h1>
+    <div class="sub">《一的法则》第 19 次集会 · 1981 年 2 月 8 日 · 卷一 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <section class="chapter">
+    <h2>一 · 谁能渡河：灵不是领来的，是认出的</h2>
+    <p class="arc">开场，发问者为这本书立下路线图：把进化的机制问透，好让有兴趣的人参与自身的进化。第一站就从第二密度到第三密度的过渡问起——而第一个问题，先被 Ra 校正了问法。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>本集你打算彻底问清进化的机制，起点就放在二升三的过渡。那么第一个问题：是不是所有实体，都经历了从第二密度到第三密度的过渡？ <span class="fn">19.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先指出问句里藏着一个预设——空间/时间连续体的理解。就这个幻象而言，确实有一些实体不从一个密度转入另一个，因为连续体是有限的。可把镜头拉远，造物是一个无限的存在，一次造物只是它的一次心跳：<b class="en">In this context each and every entity of consciousness has/is/will experienced/experiencing/experience each and every density.</b>（在这个背景下，每一个意识实体都已经、正在、并将要经历每一个密度。）有限的是这一局牌，无限的是打牌的那颗心。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>那就落到具体：一个准备过渡的第二密度存有，就是我们平常说的「动物」吧？ <span class="fn">19.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不止。Ra 给出三类能走向个体化的第二密度实体：<b class="en">There are three types of second-density entities which become, shall we say, enspirited.</b>（有三类第二密度实体变得，容我们说，被赋予灵性。）最普遍的是动物；其次是植物——尤其是你们称为「树」的那些，它们能给出并接收足够的爱而变得个体化；最罕见的是矿物：某个地点在与第三密度实体的关系中付出并收到爱，被激活出个体性。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>等等——「被赋予灵性」，听着像有个谁从外面把灵灌进去。过程是这样的吗？ <span class="fn">19.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 连动词都改了：<b class="en">Entities do not become enspirited. They become aware of the intelligent energy within each portion, cell, or atom, as you may call it, of its beingness.</b>（实体并非变得被赋予灵性；它们变得觉知其存有的每一部分、细胞或原子——如你们所称——之内的智能能量。）灵不是被给的东西，而是本已在此、被认出的东西。一切密度都出自无限，自我觉知由内而生，只需特定经验做催化剂——于是有一股不可避免的牵引，指向自我最终的实现。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 觉 知</div>
+      <p class="txt">过渡不是「领到」一个灵，而是认出自身每个细胞里本有的智能能量。</p>
+      <p class="cor">从兽到人不是被升级，是被唤醒。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>二 · 人形工程：七万五千年前的一次形变</h2>
+    <p class="arc">既然 Ra 已确认：过渡完成后，以地球为例，这些新实体就是人形——那么「人形」二字背后是一场工程。现在回到施工问题：第一具人形的身体，是哪来的？</p>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>先问外援：地球上第一批二升三，是靠火星来的存有相助，还是有的实体全凭自己毕业？ <span class="fn">19.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>两条路都走通了。<b class="en">There were some second-density entities which made the graduation into third density with no outside stimulus but only the efficient use of experience.</b>（有一些第二密度实体在没有外界刺激、仅凭对经验的有效利用之下，完成了向第三密度的毕业。）其余的则是收割努力的成果——用的正是今天星际联邦向你们发送的同一种振动援助，只是对第二密度仅用心电感应，而非心电/口语或心电/文字的形式。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>送这份援助的，究竟是谁？ <span class="fn">19.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 自报家门：<b class="en">We call ourselves the Confederation of Planets in the Service of the Infinite Creator.</b>（我们称自己为服务无限造物主的行星联邦。）并当场坦白：这是个简化，为的是减轻你们人群的理解困难——连「理解」这个词，Ra 都犹豫要不要用。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>所以联邦连二升三的过渡都包了？这手是不是伸得有点长？ <span class="fn">19.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>要限定。负责此事的是联邦中专司其他收割——即第二密度收割——的那一部分，它们并不与第三密度合作。联邦本身由许多密度的存有组成：发展出心/身/灵复合体，再发展出社会记忆复合体，再将之奉献给对太一造物主的单一服务，便可加入。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>时间点就按七万五千年前算。可第二密度存有上哪儿弄来第三密度类型的肉身去投生？现造总来不及吧？ <span class="fn">19.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不必另造——是现成的形被换了用途。当时第二密度平面上的一些形态，一暴露于第三密度振动，就成了「人类」实体：<b class="en">That is, there was loss of the body hair, as you call it; the clothing of the body to protect it; the changing of the structure of the neck, jaw, and forehead in order to allow the easier vocalization; and the larger cranial development characteristic of third-density needs.</b>（也就是说，体毛——如你们所称——脱落了，身体需要衣物来保护；颈、颌与额头的结构改变，以便更轻松地发声；还有第三密度需要所特有的更大的颅骨发育。）Ra 说，这是一次正常的形态转变。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>体毛、颌骨、颅腔，一并改了——这场形变得有多快？ <span class="fn">19.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>你的直觉是对的：<b class="en">The assumption is correct, in our terms at least—within a generation and one-half, as you know these things.</b>（这个假设是正确的，至少在我们的术语中——在一代半之内，如你们所知的那样。）被收割的存有随即用上了这套新造的、适合第三密度课程的化学元素身体。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>话说到这儿得问个底：这具新身体凭什么「适合第三密度的课程」？课表上到底写了什么？ <span class="fn">19.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>第三密度只有一项根本必要：<b class="en">There is one necessity for third density. That necessity is self-awareness, or self-consciousness.</b>（第三密度有一种必要性。这种必要性就是自我觉察，或自我意识。）要能自我觉察，这具化学身体就必须承载抽象思维——理性与直觉思考的结合；第二密度主要靠直觉，直觉只是过渡性的。第三密度的心智还能以「生存意义上无用」的方式思考——这是首要条件。配料还有：更脆弱的身体以鼓励动用心智、社会复合体意识的发展、以及手的灵巧。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 形 变</div>
+      <p class="txt">身体随振动改形：暴露于第三密度的振动，兽形便成人形——一代半，足够。</p>
+      <p class="cor">毛发、颌骨、颅腔——每一处改动，都在给「自我觉察」让路。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>三 · 图纸溯源：为什么把我们造得这么弱</h2>
+    <p class="arc">一次定向的形变、一套配套的课程——这不像意外，像图纸。既然有图纸，就问两件事：谁画的？以及，为什么偏偏把身体削弱？</p>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>这一切像是精心规划的阶段。这份发展计划的蓝图，究竟出自谁手？ <span class="fn">19.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 请你回到此前关于理则（Logos）的讨论：随着自由意志这个最初变貌，每个银河系发展出各自的理则。<b class="en">This Logos has complete free will in determining the paths of intelligent energy which promote the lessons of each of the densities, given the conditions of the planetary spheres and the sun bodies.</b>（这个理则在给定行星领域与太阳体的条件下，拥有完全的自由意志去决定智能能量的路径，这些路径促进各个密度的课程。）蓝图出自星系自己的理则——所以每个星系的课表，都可以长得不一样。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>那我猜猜设计意图：始终有一种催化剂靠痛苦与情绪起作用——削弱身体、褪去体毛，是为了让催化剂更猛地打在心智上，逼出进化。对吗？ <span class="fn">19.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不完全正确——尽管与我们的理解变貌密切相关。Ra 请你看树：树自给自足；第三密度实体却只有在困难与匮乏中才勉强自足。<b class="en">It is difficult to learn alone, for there is a built-in handicap, at once the great virtue and the great handicap of third density. That is the rational/intuitive mind.</b>（独自学习是困难的，因为有一种内在的障碍——它既是第三密度伟大的美德，也是其巨大的障碍：那就是理性/直觉心智。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>「不完全正确」——那削弱的真正目的，不是打痛心智，又是什么？ <span class="fn">19.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>是让人彼此靠近。<b class="en">Thus, the weakening of the physical vehicle, as you call it, was designed to distort entities towards a predisposition to deal with each other. Thus, the lessons which approach a knowing of love can be begun.</b>（因此，如你们所称的物理载具之削弱，是被设计来使实体倾向于彼此交往；如此，趋近认识爱的课程方能开始。）催化剂在人与人之间共享；独处的体验、冥想中的综合当然也重要——但最快的路不在这里。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>可为什么「跟别人打交道」学得最快？一个人安安静静冥想，不行吗？ <span class="fn">19.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">The quickest way to learn is to deal with other-selves.</b>（最快的学习方式是与他人自我打交道。）因为只跟自己打交道，就像住在没有镜子的屋子里——<b class="en">Thus, the self cannot see the fruits of its beingness. Thus, each may aid each by reflection.</b>（因此，自我无法看见其存有的果实；因此，每一个自我都能借映照帮助彼此。）镜子不挂在墙上，坐在你对面。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 镜</div>
+      <p class="txt">身体的脆弱不是缺陷，是设计：逼你照见彼此，「认识爱」的课才开得了。</p>
+      <p class="cor">你身边最难的那个人，往往是递到手边的一面镜子。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>四 · 分岔点：极性诞生于哪一念</h2>
+    <p class="arc">镜子既已立起，方向的问题立刻长出来：照见彼此之后，各自往哪边走？分岔，从哪里开始算数？</p>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>先核对图景：第二密度实体带着「主要服务自我、顺带照顾亲人」的偏向进来，再慢慢改向社群，最终朝向与万有合一——对吗？ <span class="fn">19.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>正确。但「图景正确」不等于「一路坦途」——刚完成过渡的新实体，仍然强烈偏向自我服务。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>那有没有这种可能：一个实体从第二密度起就彻底服务自我，一路走到底，永远不会被拉过去？ <span class="fn">19.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不可能——因为第二密度根本没有「纯粹的自我服务」这回事：<b class="en">The second-density concept of serving self includes the serving of those associated with tribe or pack.</b>（第二密度的服务自我概念，包含服务与部落或兽群相关的那些存有。）部落一弱，其中的成员也跟着弱——在那里，一切都被看作自我。所以新实体天真的偏向虽无益于第三密度的进展，却不带极性。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>那极性到底从哪一刻起才算数？总得有个临界点吧？ <span class="fn">19.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">The break becomes apparent when the entity perceives other-selves as other-selves and consciously determines to manipulate other-selves for the benefit of the self. This is the beginning of the road of which you speak.</b>（当实体将其他自我感知为其他自我、并有意识地决定为了自我的利益去操纵其他自我时，分裂就显现了——这就是你所谈的那条路的开端。）极性不生于「偏向自我」，生于看清别人是别人、还决定拿他们当工具的那一念。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>这么要紧的一道岔口，实体是在路口上当场有意识选定的吗？ <span class="fn">19.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先声明：泛论总是不精确，这里剔除例外、只谈多数。答案：<b class="en">The majority of third-density beings is far along the chosen path before realization of that path is conscious.</b>（大多数第三密度存有在对所选道路有自觉的认识之前，早已在那条路上走了很远。）选择先于自知——先上路，后知晓。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>那究竟是什么，在推着人往服务自我的路上走？ <span class="fn">19.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 只肯给隐喻：有些存有爱光，有些爱黑暗。<b class="en">It is a matter of the unique and infinitely various Creator choosing and playing among its experiences as a child upon a picnic.</b>（这是那独一无二且无限多样的造物主，在其体验中如孩子在野餐时选择与嬉戏的问题。）有的野餐阳光美丽、食物可口、游戏令人愉悦，因造物的喜悦而发光；有的野餐是痛苦、困难、他人的苦难，与对自然反常之处的审视。所有体验都摆在那里——<b class="en">It is free will of each entity which chooses the form of play, the form of pleasure.</b>（是每个实体的自由意志，选择了玩耍的形式、愉悦的形式。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>走岔了总还能回头吧？直觉告诉我：走得越远，越难掉头。 <span class="fn">19.18</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>又猜反了：<b class="en">The further an entity has, what you would call, polarized, the more easily this entity may change polarity, for the more power and awareness the entity will have.</b>（一个实体越是——如你们所称——极化，就越容易改变极性，因为它将拥有更多的力量与觉知。）真正走不动的另有其人：<b class="en">Those truly helpless are those who have not consciously chosen but who repeat patterns without knowledge of the repetition or the meaning of the pattern.</b>（真正无助的，是那些未曾有意识地选择、却在既不知自己在重复、也不知模式意义的情况下重复模式的人。）站在原地随波逐流，才是最难改道的那条路。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 分 岔</div>
+      <p class="txt">极性不生于偏向，生于「明知他人是他人、仍决定操纵」的有意识一念。</p>
+      <p class="cor">力量与觉知随极化而长——改道的能力，恰恰是走深了才长出来的。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>五 · 势差与星辰：极性的物理学</h2>
+    <p class="arc">「极化」这个词听上去就像物理。发问者抓住这根线头轻轻一拽——拽出了本集最干脆的一次确认，和一张星辰入网的图。</p>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>那我干脆用电来打比方：正负极上电荷积得越多，电势差越大，能做的功就越多。意识的极化，是不是一模一样？ <span class="fn">19.19</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">This is precisely correct.</b>（完全正确。）全场少见的秒答——Ra 连一个字的修正都没给。意识里的「做功」，就是极化攒下的势差所能驱动的那份力量。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>那就再推一步：电现象与意识现象既然同出太一造物主，几乎就是同一件事，只是作用细节略有不同？ <span class="fn">19.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 说仍须过度简化才能作答：单是物理复合体，就由无数电磁场因智能能量相互作用而成；心智的种种配置与变貌再叠上新场，扭曲身体的能量模式；灵性层面本身完美，却可被身与心以扭曲、未整合的方式实现。所以——你面对的不是一块只有单一极性的磁铁。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>「不是一块单极磁铁」——那这具复合体的极性，到底是什么？ <span class="fn">19.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">Thus, instead of one, shall we say, magnet with one polarity, you have in the body/mind/spirit complex one basic polarity expressed in what you would call violet-ray energy (the sum of the energy fields), …</b>（因此，与其说是一块只有单一极性的磁铁，不如说：你在心/身/灵复合体中拥有一种基本极性，它表达于你们所称的紫罗兰光芒能量——即所有能量场的总和——之中……）这个总和受心智产生的种种念头、身体的变貌，以及微观（即实体）与宏观之间的无数关系共同影响——后者可用星辰来代表：每一颗星都贡献一道能量光芒，因实体的个别变貌而进入它的电磁之网。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>每颗星都往这张电磁之网里送光——这不就是占星术的根吗？ <span class="fn">19.21</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先宣布：这是本集最后一个完整问题。定性如下——占星是感知最初变貌的一种方式，可沿概率/可能性的线索，依灵性进入心/身复合体之时、以及心/身/灵复合体进入幻象之时的宇宙方位与配置，提示基本的变貌领域，仅此而已。<b class="en">The part astrology plays is likened unto that of one root among many.</b>（占星术所扮演的角色，好比众多根中的一根。）</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 势 差</div>
+      <p class="txt">一具复合体只有一种基本极性——紫光，能量场之和；念头、身体与星辰都在扰动它。</p>
+      <p class="cor">占星读的是入场时的初始条件；牌怎么打，仍在你自己手里。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q24">
+      <button class="q"><span class="mark">问 24</span>图纸上还有一笔悬着：七万五千年前那场收割，把够格的实体渡进了第三密度——那些没被收割上去的第二密度实体呢？它们去了哪里？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它只等一天——1981 年 2 月 9 日，第 20 次集会的开篇第一问。 <span class="fn">→ 20.1</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 19.0 – 19.23 原文；英文引文逐字摘录，中文释义皆自拟。本集的例行问答（19.22–19.23）从简记录：器皿无需新增饮食禁忌——大麻会造成心智内突触连续性的短暂中断，LSD 能激发生命能却在药效退去后加倍透支；唯一对能力有正面影响的活动，是性。Ra 唯一的叮嘱：请更留意确保器皿穿着「鞋」。Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-019';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

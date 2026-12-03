@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>socratic-ra 浏览器验证 harness</title></head>
+<body>
+<!--
+  用法：
+    sed 's|__TARGET_FILE_URL__|file:///绝对路径/study/Ra_Session_050_socratic.html|' \
+      .claude/skills/socratic-ra/test_harness.html > /tmp/ra_soc_test.html
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu \
+      --allow-file-access-from-files --virtual-time-budget=15000 --dump-dom \
+      file:///tmp/ra_soc_test.html | grep -A 30 'id="out"'
+
+  预期输出（全部符合即通过）：
+    T1 initial counter=0 asked-marks=0 open=0 total=<19-25>
+    T2 after 1st click display=block counter=1
+    T2 after 2nd click display=none still-asked=true
+    T3 counter=2 q10-open-display=block
+    T4 readAll: allOpen=true counter=<total> btn=全部收起
+    T4 collapse: allClosed=true btn=一口气读完
+    T5 overflow=0
+    T6 before reload counter=2 / after reload counter=2 q2(asked=true,display=block) q4(...) q1(asked=false)
+    T9 console-errors=none
+-->
+<pre id="out">RUNNING</pre>
+<iframe id="fr" style="width:800px;height:600px"></iframe>
+<script>
+var out = [];
+var errors = [];
+function log(s){ out.push(s); }
+function render(){ document.getElementById('out').textContent = out.join('\n'); }
+
+var TARGET = '__TARGET_FILE_URL__';
+var KEY = TARGET.match(/Ra_Session_(\d+)_socratic/)[1];
+var PROGRESS_KEY = 'ra-socratic-' + KEY;
+var fr = document.getElementById('fr');
+
+try { localStorage.removeItem(PROGRESS_KEY); } catch(e) { log('clear-storage-err: ' + e.message); }
+
+function doc(){ return fr.contentDocument; }
+function win(){ return fr.contentWindow; }
+function answers(){ return doc().querySelectorAll('.qa .a'); }
+function q(i){ return doc().querySelectorAll('.qa')[i]; }
+function disp(el){ return win().getComputedStyle(el).display; }
+
+fr.addEventListener('load', function onload1(){
+  fr.removeEventListener('load', onload1);
+  try {
+    win().addEventListener('error', function(e){ errors.push('page-error: ' + e.message); });
+
+    log('T1 initial counter=' + doc().getElementById('askedCount').textContent +
+        ' asked-marks=' + doc().querySelectorAll('.qa.asked').length +
+        ' open=' + doc().querySelectorAll('.qa.open').length +
+        ' total=' + doc().getElementById('totalCount').textContent);
+
+    var qa1 = q(0), a1 = qa1.querySelector('.a');
+    qa1.querySelector('.q').click();
+    log('T2 after 1st click display=' + disp(a1) + ' counter=' + doc().getElementById('askedCount').textContent);
+    qa1.querySelector('.q').click();
+    log('T2 after 2nd click display=' + disp(a1) + ' still-asked=' + qa1.classList.contains('asked'));
+
+    q(9).querySelector('.q').click();
+    log('T3 counter=' + doc().getElementById('askedCount').textContent +
+        ' q10-open-display=' + disp(q(9).querySelector('.a')));
+
+    var btn = doc().getElementById('readAll');
+    btn.click();
+    var allOpen = Array.prototype.every.call(answers(), function(a){ return disp(a) === 'block'; });
+    log('T4 readAll: allOpen=' + allOpen + ' counter=' + doc().getElementById('askedCount').textContent + ' btn=' + btn.textContent);
+    btn.click();
+    var allClosed = Array.prototype.every.call(answers(), function(a){ return disp(a) === 'none'; });
+    log('T4 collapse: allClosed=' + allClosed + ' btn=' + btn.textContent);
+
+    var d = doc().documentElement;
+    log('T5 overflow=' + (d.scrollWidth - d.clientWidth));
+
+    localStorage.removeItem(PROGRESS_KEY);
+    fr.addEventListener('load', function onload2(){
+      fr.removeEventListener('load', onload2);
+      q(1).querySelector('.q').click();
+      q(3).querySelector('.q').click();
+      log('T6 before reload counter=' + doc().getElementById('askedCount').textContent);
+      fr.addEventListener('load', function onload3(){
+        fr.removeEventListener('load', onload3);
+        var qa2 = q(1), qa4 = q(3);
+        log('T6 after reload counter=' + doc().getElementById('askedCount').textContent +
+            ' q2(asked=' + qa2.classList.contains('asked') + ',display=' + disp(qa2.querySelector('.a')) + ')' +
+            ' q4(asked=' + qa4.classList.contains('asked') + ',display=' + disp(qa4.querySelector('.a')) + ')' +
+            ' q1(asked=' + q(0).classList.contains('asked') + ')');
+        log('T9 console-errors=' + (errors.length ? errors.join(' | ') : 'none'));
+        log('DONE');
+        render();
+      });
+      fr.src = TARGET;
+    });
+    fr.src = TARGET;
+  } catch (e) {
+    log('HARNESS-EXCEPTION: ' + e.message);
+    log('DONE');
+    render();
+  }
+});
+fr.src = TARGET;
+</script>
+</body>
+</html>

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 28 次集会 · 爱的排序 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>爱的排序</h1>
+    <div class="sub">《一的法则》第 28 次集会 · 1981 年 2 月 22 日 · 卷二（27–50）—— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <section class="chapter">
+    <h2>一 · 气泡的边界：模型在哪一步失效</h2>
+    <p class="arc">发问者今天带着最大的问题而来——一切如何是一、如何出自同一个智能无限。他先借 Larson 的物理画了一张图，请 Ra 过目。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>我先交个底：今天可能要来回折返、几次起步失败，因为我想把最要紧的事问清楚。我的概念是——智能无限从所有位置均匀地向外膨胀，像气泡的表面，速率就是光速。这个概念对吗？ <span class="fn">28.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 的回答不留情面：作为对太一智能无限的描述，它不正确——任何关于太一智能无限的概念都不正确；但在某个特定理则（Logos，造物的聚焦点）选定自身法则的语境里，它成立。<b class="en">This concept is incorrect, as is any concept of the one intelligent infinity. This concept is correct in the context of one particular Logos, or Love, or focus of this Creator…</b>（这个概念是不正确的，正如任何关于太一智能无限的概念都不正确；可在某个特定理则——或说爱、或说造物者的一个焦点——的语境里它又是正确的，那个焦点已为自己选定了自然法则与表达方式。）一句话：Larson 的图画的是单一理则的疆界之内，画不出疆界之外。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>那就没法说太一了吗——一个字都讲不得？ <span class="fn">28.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>只能讲到边为止。Ra 给出的最远处是：那个不分化、无极性、自足圆满的太一智能无限，只能因自由意志的催化剂而被激活、被赋予潜能，无法被任何物理学指定。<b class="en">The one undifferentiated intelligent infinity, unpolarized, full and whole, is the macrocosm of the mystery-clad being.</b>（那个不分化、无极性、圆满自足的太一智能无限，正是蒙着神秘面纱的存有的大宇宙。）Ra 紧跟着补了一句可能难以接受的话：<b class="en">However, the understandings we have to share begin and end in mystery.</b>（然而，我们要分享的理解，以神秘开始，也以神秘收束。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>既然够不着太一，那 Larson 那套物理还有什么用？ <span class="fn">28.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>还有半个宇宙的用处。Ra 说，讨论这类信息时会弹回杜威式的观看方式——这对应智能无限的第二个含义：<b class="en">this being correct for the second meaning of intelligent infinity: the potential which then through catalyst forms the kinetic.</b>（这对智能无限的第二个含义是成立的：潜能经由催化剂而形成动能。）也就是说，那套物理只描画已被聚焦的智能能量如何运转；聚焦之前的那一环，它管不着。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>那就进到疆界之内看。你昨天讲到光的颜色时被打断了，说还有更多信息——请接着讲。 <span class="fn">28.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 交出的第一把钥匙叫缩影：你的宇宙每一部分都复演着智能无限，所以物理与形而上两个领域会反复出现同样的模式。<b class="en">The universe in which you live is recapitulation, in each part, of intelligent infinity. Thus you will see the same patterns repeated in physical and metaphysical areas…</b>（你们居住的这个宇宙，其每一部分都是智能无限的缩影；因此你们会看见同样的模式在物理与形而上领域里反复出现。）每种颜色或光芒，就是智能能量对智能无限的一次精确分配——你们珍爱的红宝石呈红色，正是这道理在肉眼可见处的显影。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 神秘为界</div>
+      <p class="txt">太一不可被物理学指定，只能被自由意志激活；一切模型，只在单一理则的疆界之内成立。</p>
+      <p class="cor">Ra 自己先画出了地图的边缘：始于神秘，终于神秘。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>二 · 活的光：旋转如何凝成元素</h2>
+    <p class="arc">既然每一部分都是缩影，那就挑最短的一条链来验证：爱—振动—光—物质，一环一环敲过去。</p>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>光由振动而生，而振动由爱而生——这句连环套说得对吗？ <span class="fn">28.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>对。Ra 的确认干脆得像敲章：<b class="en">This statement is correct.</b>（这个陈述是正确的。）链条的前两环就此钉死：先有爱在振动，后有光出现。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>那最后一环呢——光怎么凝成我们这密度的物质、凝成周期表上那些元素？ <span class="fn">28.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>靠旋转。振动在量子化间隔、即角速度的某些单位上旋转，光便凝聚成物质与全部化学元素。这次的确认还升了级：<b class="en">This is quite correct.</b>（这完全正确。）转在哪几档上，就凝出哪几种元素。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>可旋转不会自己开始——催化剂、启动者是什么？ <span class="fn">28.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>启动权在爱。Ra 说要考虑爱的赋能功能：<b class="en">It is necessary to consider the enabling function of the focus known as Love. This energy is of an ordering nature. It orders in a cumulative way from greater to lesser so that when Its universe, as you may call it, is complete, the manner of development of each detail is inherent in the living light…</b>（必须考虑那名为爱的焦点所行的赋能之功；这能量天性有序，以累积的方式自大而小地排序，于是当它的宇宙完成时，每一个细节将如何发展，早已内在于活的光之中。）不是先旋转后秩序，而是秩序早已写进光里，旋转只是把它展开。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>等等，那意识呢——个体化的意识在哪个时点进场、接管这团基本的光？ <span class="fn">28.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先拆掉问题的地基：自由意志作用于潜能态智能无限、使之成为聚焦智能能量的过程，根本不在时空之内发生。<b class="en">the process by which Free Will acts upon potential intelligent infinity to become focused intelligent energy takes place without the space/time of which you are so aware…</b>（自由意志作用于潜在智能无限、使其成为聚焦智能能量的这一过程，并不发生在你们如此熟悉的时空之中。）时空本身要等理则的个体化完成、行星从无时间的混沌里凝成之后才出现——第一密度的大量时光都花在无时间状态里。所以何时进场这个问法，在原初创世处无处着力。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 爱先排序</div>
+      <p class="txt">旋转的启动者是爱的有序化功能；每个细节的发展方式，在宇宙完成之前就已内在于活的光。</p>
+      <p class="cor">物质不是偶然凝成的，是照写好的乐谱展开的。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>三 · 理则的尺度：一个意识能造多大</h2>
+    <p class="arc">光凝成元素，元素聚成恒星——那么拨动这一切的个体到底有多大？发问者开始试尺度。</p>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>一个个体化的意识单元，能不能对应一整个创造单位——比如一个装着几百万颗恒星的星系？ <span class="fn">28.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>能，而且上不封顶。<b class="en">This can happen. The possibilities are infinite. Thus a Logos may create what you call a star system, or it may be the Logos creating billions of star systems.</b>（这可以发生，可能性是无限的：一个理则可以只造你们所称的一个恒星系统，也可以是那个造出数十亿恒星系统的理则。）顺带这也解释了星系一词为何混乱——许多不同的理则造物，都被叫作星系。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>那就拿脚下行星当尺子：造这颗行星的理则，还管多大一片？ <span class="fn">28.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>天文数字：它为着自己的造物，创造了约两千五百亿个恒星系统。<b class="en">This planetary Logos is a strong Logos creating approximately two hundred fifty billion [250,000,000,000] of your star systems for Its creation.</b>（这个行星理则是一个强大的理则，为它的造物创造了大约两千五百亿个你们所称的恒星系统。）也正因如此，这一造物的法则与物理方式才得以恒定。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>等一下——照这说法，我们所在的整个透镜状银河系出自同一个理则；可里面明明有那么多各自独立的意识。是理则再细分出它们来的吗？ <span class="fn">28.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 说：你有洞察力，这也正确——虽然表面看是个悖论。悖论在于：照常理，一个理则既已为大系统造好智能能量的全部方式，就不必也难以再分化子理则。<b class="en">It would seem that if one Logos creates the intelligent energy ways for a large system, there would not be the necessity or possibility of the further sub-Logos differentiation.</b>（看起来，倘若一个理则已为一个庞大系统造好了智能能量的诸般方式，进一步的子理则分化便既无必要、也无可能。）然而在限制范围内，事情恰恰如此——分化就发生在大理则的法则之内。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 一与多同律</div>
+      <p class="txt">同一个理则既造两千五百亿个恒星系统，又在自己的法则之内细分出千万子理则；大不排斥小。</p>
+      <p class="cor">这也是星系一词名不副实的由来——Ra 把每个理则的造物都叫一个星系。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>四 · 不齐的起跑线：层级与八度</h2>
+    <p class="arc">理则既已细分出亿万意识，新的问题长了出来：这些意识都得从第一密度排队往上爬吗？</p>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>银河系里所有意识，是否都按一、二、三……七、八的次序走完每个密度？还是有的从更高处起步，让星系里始终是混编的？ <span class="fn">28.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 说后者更接近正确。每个开端都从无限的力量出发，自由意志充作催化剂；而由于自由意志无限地作用于造物，初始回应的差异极大——<b class="en">Thus almost immediately the foundations of the, shall we call it, hierarchical nature of beings begins to manifest as some portions of consciousness, or awareness, learn through experience in a much more efficient manner.</b>（于是几乎立刻，存有的——容我们这样称呼——层级性本质之根基开始显现，因为某些意识或觉知的部分以高得多的效率借经验学习。）体验的种种潜能在体验开始前就已固定；跑得快慢，则是另一回事。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>那学得快慢有别，究竟有什么原因？ <span class="fn">28.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 不给机制，只指一个方向：<b class="en">Look, if you wish, to the function of the will . . . the, shall we say, attraction to the upward spiraling line of light.</b>（如果你愿意，就去看意志的功能——那，容我们说，朝向上旋升的光之线的吸引力。）快与慢的分野不在起点，而在那股吸力的方向。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>那密度本身呢——大银河系被造出来时，八个密度是一次造齐的吧？ <span class="fn">28.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>基本正确，但有一处必须看清：第八密度在其后期阶段，同时充当下一个八度音程的开端密度。<b class="en">it is well to perceive that the eighth density functions also as the beginning density, or first density—in its latter stages—of the next octave of densities.</b>（最好认识到：第八密度在其后期阶段，也作为下一个密度八度音程的起始密度——亦即它的第一密度——而运作。）梯子没有断在第八级，它是拐了个弯。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>拐过去还有几段？八度音程有无限个？ <span class="fn">28.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先亮身份再作答：我们只是一的法则的谦卑使者，能讲自己的经验与理解，却不能以确切的知识谈论一切造物——只知道它们无限，于是假定八度无限。<b class="en">However, we cannot speak in firm knowledge of all the creations. We know only that they are infinite. We assume an infinite number of octaves.</b>（然而，我们不能以确定的知识谈论所有的造物。我们只知道它们是无限的。我们假定八度音程有无限多个。）而老师留给他们的是：有一个蒙着神秘面纱的造物合一，所有意识在其中周期性地凝聚，又再度开始。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 起点不齐，循环不熄</div>
+      <p class="txt">没有谁被按在第一密度起跑；层级生于初始回应之差，第八级台阶转身成为下一个八度的第一级。</p>
+      <p class="cor">连无限个八度 Ra 也只肯说假定——信使的本分，是把话说得极小心。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>五 · 双生的极性：电与意识同时降生</h2>
+    <p class="arc">密度铺好了，意识上了场——于是最后一个问题浮出来：大银河系落成的那一刻，极性是否已经在场？</p>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>那时候确实存在电极性，对吧？ <span class="fn">28.18</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 接受为正确，但附了一个条件：<b class="en">I accept this as correct with the stipulation that what you term electrical be understood as not only the one, Larson, stipulated its meaning but also in what you would call the metaphysical sense.</b>（我接受这为正确，但附带条件：你们所称的电的，不仅要按拉尔森规定的含义来理解，也要在你们所称的形而上意义上来理解。）一个词，两副担子：既是物理的电荷，也是形而上的张力。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>所以从那一刻起，不只有电荷的极性，连意识中的极性也有了？ <span class="fn">28.19</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>正确。从物理时空的开端起一切潜在可用，意识复合体的职责是使用物理材料获取经验、进而在形而上意义上极化——而这份潜能不是体验者造的，是智能能量铺的。<b class="en">All is potentially available from the beginning of your physical space/time—it then being the function of consciousness complexes to begin to use the physical materials to gain experience, to then polarize, in a metaphysical sense.</b>（从你们物理空间/时间的开端起，一切便潜在可得——意识复合体的职责，则是开始使用这些物理材料去获取经验，进而在形而上的意义上极化。）跑道早已画好，往哪边跑留给意识。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>那原初创世之后，创造靠什么继续下去？ <span class="fn">28.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>靠理则意识的进一步个体化——许多个体化的意识部分，在银河系各处造出更多可供体验的事物；而子理则在理则的方针之内自由发挥。<b class="en">the sub-Logos may find various means of differentiating experiences without removing or adding to these ways.</b>（子理则可以找到种种分化体验的方式，却既不删减、也不增添理则立下的这些方式。）跑道统一，跑法各自发明。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 极性双生</div>
+      <p class="txt">电的极性与意识的极性同刻降生；潜能由智能能量铺就，如何极化交由意识复合体。</p>
+      <p class="cor">本集到此收束——Ra 顾念器皿体力未复，宣布只再答一两个简短问题。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>子理则既然都在大理则的方针之内各自造物——那我们的太阳呢？它只是银河理则点亮的两千五百亿颗恒星之一，还是它自己就是一个子理则？ <span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在一天之后——1981 年 2 月 23 日，第 29 次集会的开篇第一问，问的正是：我们所知的太阳，是不是一个子理则的物理显化？→ 29.1</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">例行问答从简：本集发问者两度请 Ra 让器皿咳嗽以示照料（28.12、28.17）；因器皿体力尚在恢复，Ra 于 28.19 宣布此后只答简短问题，末了称许众人尽责，在太一无限造物主的爱与光中作别。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-028';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

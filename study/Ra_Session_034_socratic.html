@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 34 次集会 · 催化剂图鉴 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>催化剂图鉴</h1>
+    <div class="sub">《一的法则》第 34 次集会 · 1981 年 3 月 4 日 · 卷二 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <section class="chapter">
+    <h2>一 · 无限的触感：尝过的人更想留下</h2>
+    <p class="arc">上一集搭好了「自我—催化剂—学习」的框架，本集要把清单逐项过完。但发问者先绕开清单，问了一个更高的问题——穿到第八层的人，到底体验到什么？</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>你早先说过，穿透第八层、也就是智能无限那一层，能让一个心/身/灵复合体在周期内任何时空、只要它愿意就被收割。那穿过去的那个人，体验到的是什么？ <span class="fn">34.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>体验没法标准化：<b class="en">The experience of each entity is unique in perception of intelligent infinity.</b>（每个实体在感知智能无限上的体验，都是独一无二的。）跨度倒说得出来——<b class="en">Perceptions range from a limitless joy to a strong dedication to service to others while in the incarnated state.</b>（感知可以从无边的喜悦，一直延伸到投生期间对服务他人的强烈献身。）而最常被感知成的，是一种无法言喻的深邃。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>无法言喻的深邃——听起来人要看破红尘了。尝过这个的人，是不是就想立刻结束投生、直接走人？ <span class="fn">34.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>恰恰相反。<b class="en">However, it is not usual for the entity to immediately desire the cessation of the incarnation.</b>（不过，实体极少会立刻渴望终止这次投生。）<b class="en">Rather the desire to communicate or use this experience to aid others is extremely strong.</b>（毋宁说，把这份体验传达出去、用它帮助他人的愿望，强得不得了。）触到无限的人不是急着毕业，是急着回来帮忙。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>那我壮着胆子问件私事。约莫 1964 年，我在冥想中觉知到一个不同的密度、一颗不同的行星，仿佛还体验了移居上去——那到底是什么？ <span class="fn">34.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 谢绝了：<b class="en">We see some harm in full disclosure due to infringement.</b>（我们看到，完全披露会因侵犯而带来一些伤害。）只肯给一句提示：这个实体虽不容易让自己接受由他人发起的催眠回溯，却已拥有理解其存在性的机会。连发问者自己的经历，也得由他自己去理解——拒绝，同样是按自由意志的分寸给出的回答。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 门 槛</div>
+      <p class="txt">触及智能无限是独一无二的体验：它不催人离场，反而催人服务。</p>
+      <p class="cor">拒答也是回答——自由意志的分寸，对谁都不豁免。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>二 · 业力与宽恕：惯性只有一只刹车</h2>
+    <p class="arc">被温和地挡了一次之后，发问者道谢转向，把镜头从高峰体验拉回地面机制——行动的后果，究竟怎么运转？</p>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>收到你的保留。那回到地面：请定义业力。 <span class="fn">34.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">Our understanding of karma is that which may be called inertia.</b>（我们对业力的理解是：它可以被称作惯性。）被启动的行动会以平衡的方式继续下去，直到一个更高的控制原则被调用——你们可以把它比作刹车或停止。<b class="en">This stoppage of the inertia of action may be called forgiveness. These two concepts are inseparable.</b>（对行动惯性的这种止住，可以称为宽恕；这两个概念无法分开。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>惯性听着挺宿命。那造了业的实体，会不会被预先编程——安排好催化剂，推他走到宽恕，好把业力减轻？ <span class="fn">34.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>大体正确，但编程不是判决书。<b class="en">both self and any involved other-self may, at any time, through the process of understanding, acceptance, and forgiveness, ameliorate these patterns.</b>（自我与任何牵涉其中的另一个自我，都可以在任何时刻，经由理解、接纳与宽恕来改善这些模式。）在投生模式的任何一点上，这都是真的。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>「任何时刻」？——那启动行动的那个人自己呢？ <span class="fn">34.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>正是他。<b class="en">Thus one who has set in motion an action may forgive itself and never again make that error.</b>（因此，启动了某个行动的人可以宽恕自己，并且从此不再重犯那个错误。）自恕且不再犯，同样刹住业力——这台刹车的钥匙，行动者自己手里也有一把。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 惯 性</div>
+      <p class="txt">业力不是惩罚，是惯性；唯一的刹车叫宽恕，两个概念不可分割。</p>
+      <p class="cor">钥匙有两把：一把在行动者手里，一把在承受者手里。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>三 · 未显化的自我：痛、病与出厂设置</h2>
+    <p class="arc">机制立住了，于是回到上一集的清单：未显化的自我借什么学习？从最常见的老师开始——痛。</p>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>那先讲清单第一项：未显化的自我，它的学习催化剂具体长什么样？ <span class="fn">34.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先点破：你惦记的是痛苦这种催化剂。它可能在身体复合体，更常在心智与情感复合体，少数是灵性的——都制造学习的潜能。课程各异，却几乎总有那三样：<b class="en">Almost always these lessons include patience, tolerance, and the ability for the light touch.</b>（这些课程几乎总包含耐心、宽容，以及出手轻柔的本事。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>且慢——如果痛没教出耐心，反而教出满腹苦水呢？这课算上完还是上砸了？ <span class="fn">34.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>上砸了：所爱者的死亡或某种看似的失去，常结出苦涩、不耐与酸楚——<b class="en">This is catalyst which has gone awry.</b>（这是走偏了的催化剂。）这时会有额外的催化剂被提供，再给未显化的自我一次机会，去 <b class="en">discovering the self as all-sufficient Creator containing all that there is and full of joy.</b>（发现自我正是那个自足自全的造物者——容有一切，且满溢喜乐。）学不会，就再发一份教材。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>那传染病呢？它在未显化自我这门课里，也算个角色吗？ <span class="fn">34.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>算，而且是活的教具：<b class="en">These so-called contagious diseases are those entities of second density which offer an opportunity for this type of catalyst.</b>（这些所谓的传染病，是第二密度的实体——它们提供的是这一类催化剂的机会。）但若这份催化剂不被需要，这些第二密度生物便起不了作用。Ra 顺带声明：凡概括皆有例外，它只谈一般情形。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>那先天缺陷呢？一落地就带着的东西，总不能也说是「选来的催化剂」吧？ <span class="fn">34.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>恰恰是选来的。缺陷是心/身复合体全体在第三密度显化出的编程的一部分：<b class="en">These defects are planned as limitations which are part of the experience intended by the entity totality complex.</b>（这些缺陷是被计划好的限制，属于实体全体复合体想要体验的内容的一部分。）遗传倾向也包括在内。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 教 具</div>
+      <p class="txt">痛、病、缺陷都是教具：不需要时教具失效，走偏时补发教材。</p>
+      <p class="cor">出厂缺陷不是故障——是实体全体亲手圈定的课程表。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>四 · 自我与社会：改造世界的人从哪道光芒出发</h2>
+    <p class="arc">单人课堂讲完，课程放大：自我面对「社会性的自我」。问法不变，答案却牵出两个历史人物。</p>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>那自我与社会的关系呢？催化剂集中在哪几道光芒？ <span class="fn">34.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>未显化的自我功课可在任何能量中心找到，但社会互动最常落在第二与第三道光芒：<b class="en">The societal and self interactions most often concentrate upon the second and third energy centers.</b>（社会与自我的互动，最常集中于第二与第三能量中心。）所以最热心改造社会的人，多半出于「我是对的」或「我有让权力摆得更正的答案」——这个谱可以从负极一路铺到正极，两种取向都会点亮这些中心。至于以绿光或更高性质助人者为何稀少，理由是：<b class="en">universal love freely given is more to be desired than principalities, or even the rearrangement of peoples or political structures.</b>（自由给予的普遍之爱，比权柄、甚至比重新安排人民或政治体制，更值得渴望。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>同样是卷入社会改造：一位悬壶济世，一位想建铁腕帝国——两人的黄光到底差在哪？ <span class="fn">34.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 举了两位已不在你们时空的正面行动者，先讲 Albert：他走进一个对它而言陌生而野蛮的社会去疗愈，调动大量能量与金钱，作为疗愈者、也作为管风琴的爱者倾注大量绿光；黄光因筹款而明亮结晶，绿光与蓝光同样高耸灿烂。要紧的是这一句：<b class="en">The higher levels, as you may call them, being activated, the lower, as you may call them, energy points remain, in a balanced being, quite, quite bright.</b>（当较高的层次——容我们这么说——被激活后，那些较低的能量点，在一个平衡的存有里，依然相当、相当明亮。）上层常亮，下层不必熄灭。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>前一位记下了。那第二位呢？他的光芒账本怎么记？ <span class="fn">34.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Martin 走的是另一条路：他大量运转着相当负面的橙光与黄光振动模式，却始终保持绿光敞开。而且正因试炼严酷——<b class="en">this entity may be seen to have polarized more towards the positive due to its fidelity to service to others in the face of great catalyst.</b>（或许正因为它在巨大催化剂面前仍忠于服务他人，这个实体反而显得更加偏向正面极化。）光芒的账不问起点多脏，问绿光守没守住。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>等等，让我猜猜……算了，还是你说：这两位究竟是谁？ <span class="fn">34.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>史怀哲与马丁·路德·金。发问者其实心里有数，这一问是核对；名字一落，抽象的光芒账本就钉回了可查证的历史。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 光 谱</div>
+      <p class="txt">同一件「改造社会」可以由负到正的任何一档驱动；判据不在橙黄多用力，在绿光开不开。</p>
+      <p class="cor">上层常亮时，下层照样亮——平衡的存有不必熄灭低处。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>五 · 器物与电视：温柔的下沉</h2>
+    <p class="arc">社会之后是桌面——小装置、玩具、发明。问题照旧，对象变小，危险却更安静。</p>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>那器物呢？小装置和玩具也进这份催化剂清单吗？ <span class="fn">34.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>进，主色仍是橙与黄，且分两类。负面的一类——通讯设备与竞争性较低的游戏等消遣——<b class="en">may be seen to have the distortion of keeping the mind/body/spirit complex unactivated so that yellow- and orange-ray activity is much weakened, thus carefully decreasing the possibility of eventual green-ray activation.</b>（可以被看作带着一种变貌：让心/身/灵复合体维持在不激活的状态，于是橙光与黄光的活动大为减弱，从而小心地降低了日后激活绿光的可能性。）注意措辞——是「小心地」降低：麻醉不必动刀。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>照这么说，器物岂不全成了温柔的陷阱？总该有另一面吧？ <span class="fn">34.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>有。另一些器物是工具，让实体探索身体与心智复合体的能力，少数情况下及于灵性；团队运动、交通工具都在此列。它们激活橙光，是在探究权力感——<b class="en">These may be seen to be ways of investigating the feelings of power; more especially, power over others or a group power over another group of other-selves.</b>（这些可被视为探究权力感的途径；尤其是凌驾他人的权力，或一个群体凌驾另一群其他自我的权力。）同一台机器，可以是钥匙，也可以是摇篮。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>那就问这个时代最大的一件器物：电视对我们社会的总体效果是什么？ <span class="fn">34.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先公平记账：不忽视许多人借这一媒介传递有益信息、真理与美的绿光尝试。但总账只有一句——<b class="en">the sum effect of this gadget is that of distraction and sleep.</b>（这个小装置的总效果，是让人分心，让人沉睡。）绿光努力真实存在，沉睡却占了总量。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 沉 睡</div>
+      <p class="txt">器物分两种：让你醒来去探索的，和让你安心睡去的——看它激活复合体，还是催眠复合体。</p>
+      <p class="cor">最稳的麻醉不动刀，也不苦——它叫消遣。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>六 · 战争与光芒名册：最猛的加速器</h2>
+    <p class="arc">从摇篮到战场，催化剂的烈度一路走高。清单最后一项是战争——答案里还埋着一次术语的口误、一套收割的年资制度，和一位将军的总账。</p>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>清单只剩最重的一项：自我与战争、与战争的传闻？ <span class="fn">34.14</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这是成熟实体的基本感知，也是极大的加速机会：<b class="en">There is a great chance to accelerate in whatever direction is desired.</b>（这是一个朝任何所选方向加速的大好机会。）三条路：以好战态度负极化；在战争中以保全其他自我的心/身/灵的英勇行动依次点亮橙、黄、绿；或者最强的一档——以全然弃绝好战卷入的姿态表达普遍之爱，Ra 称之为创伤性进展。他还补了一句总评：<b class="en">It is to be noted that among your entities a large percentage of all progression has, as catalyst, trauma.</b>（值得注意的是：你们实体的所有进展中，有很大比例是拿创伤当催化剂的。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>打断一下——你刚把最强那条路说成「极化第三光芒」？绿光不是第四道吗？这个术语对吗？ <span class="fn">34.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>是口误，Ra 当场认了：<b class="en">We intended the green ray.</b>（我们本意是绿色光芒。）困难出在它的感知方式：红光与紫光被视为固定，<b class="en">the inner rays are those which are varying and are to be observed as those indications of seniority in the attempts to form an harvest.</b>（内部那几道光芒才是变动的，应被观察为——在成就收割的种种尝试中——标示年资的指标。）一次术语的打滑，换来一套收割的年资制度。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>那顺着「固定与变动」追问：强烈的红光，能不能像强烈的紫光那样，也当投生资历的指标？ <span class="fn">34.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>部分正确，而且这里藏着正负收割的不对称。毕业去第四密度正面，只看紫光——红光只是振动各层活动的基础，其总和即紫光能量：<b class="en">This violet ray is the only consideration for fourth-density positive.</b>（这紫色光芒，是第四密度正面唯一的考量。）评估第四密度负面，则要细审红、橙、黄三光的强度，因为负面进展需要大量这类耐力——<b class="en">it being extremely difficult to open the gateway to intelligent infinity from the solar plexus center.</b>（因为想从太阳神经丛那个中心打开通往智能无限的门，难到极点。）正面只验终点，负面要查全程燃料。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>标准立完了，拿真人验算：我们的巴顿将军。战争把他的发展弄成了什么样？ <span class="fn">34.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先声明这是本次工作的最后一个完整问题。这位被称为 George 的实体，<b class="en">was one in whom the programming of previous incarnations had created a pattern, or inertia, which was irresistible in its incarnation in your time/space.</b>（是这样一个人：先前诸次投生的编程在他内里造出了一种模式、一种惯性——在他此次落于你们时间/空间的投生里，这惯性无可抗拒。）他黄光激活强烈，绿光常开、蓝光偶开，却打不破好战创伤的旧模子：因对真理与美的单一信念而略偏正，是相当敏感的实体，自视为守卫真与美的英勇形象；但正因不了解自己随身携带着绿光，<b class="en">rejecting the forgiveness principle which is implicit in universal love.</b>（拒绝了普遍之爱里本就内含的宽恕原则。）总账于是两笔：正极性略有增加，可收割性却下降——<b class="en">seeing universal love, yet still it fought on.</b>（看见了普遍之爱，却仍旧继续战斗。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>还有个细节我一直纳闷：战争一停，他几乎立刻死了。是不是就为了马上转世，再搏一次收割？ <span class="fn">34.18</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">This is precisely correct.</b>（完全正确。）速死不是结局，是再来一局的入场券——惯性未清，收割未竟，账本留到下一次投生接着算。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 六 律 · 加 速</div>
+      <p class="txt">战争是最猛的加速器，方向自选；正面收割只验紫光，负面收割须审全程燃料。</p>
+      <p class="cor">巴顿不是输给敌人，是输给了「看见了普遍之爱，却仍旧战斗」。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>巴顿看见了普遍之爱，却仍旧战斗，只能带着降了级的收割性离场，等下一次投生重算。那么——被同一块催化剂推到历史正中央的人呢？一位要为整场战争下决断的战时领袖，他的光芒会怎样铺开，又会被怎样校准？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它只等两天——1981 年 3 月 6 日，第 35 次集会开篇，发问者带着一整张历史名人的清单回来，第一个名字是：富兰克林·D·罗斯福。 <span class="fn">→ 35.1</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">本集例行问答从简：开场的器皿事务只有一件——Ra 把「每日两次短锻炼」的提议纠正为「一次主锻炼，另在晚间冥想前加一次约半长的锻炼」，要在这易受加剧影响的九十天里强化身体、减少可被趁虚而入的脆弱（34.1）；收尾只有一句「一切都好」。答案忠于 34.0–34.19 原文；英文引文逐字摘录，中文释义为自拟——Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-034';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

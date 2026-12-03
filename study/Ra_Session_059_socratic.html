@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 59 次集会 · 光的整形厂 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>光的整形厂</h1>
+    <div class="sub">《一的法则》第 59 次集会 · 1981 年 6 月 25 日 · 卷三 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <!-- ============ 节一 ============ -->
+  <section class="chapter">
+    <h2>一 · 怒火的引信：潜力是为了什么</h2>
+    <p class="arc">开场先碰了颗软钉子——器皿为何疲惫，Ra 以自由意志为由不谈。那就谈一件递上门的事：Jim 对自己怒气的洞察。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>器皿今天格外疲惫——她到底怎么了？ <span class="fn">59.1</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>一半可答，一半不可答：状况「如前所述」；至于她为何如此疲惫，Ra 拒绝讨论——<b class="en">We cannot infringe upon your free will by discussing the latter query.</b>（我们不能借讨论后一问来侵犯你们的自由意志。）疲惫的缘由属于器皿自己的功课，由旁人代答即是越界。这颗软钉子先钉在这儿——它要过些日子才松动。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>那 Jim 的观察呢——他说自己一生对犯错的怒气，是猎户集团把他「完成地球使命的渴望」点燃的。Ra 能评论吗？ <span class="fn">59.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 不顺着「猎户是谁点的火」往下追，把镜头转向投生之前：既然这个实体已意识到自己身为流浪者（自愿投生而来的服务者），也许还该考虑 <b class="en">what pre-incarnative decisions it undertook to make regarding the personal, or self-oriented, portion of the choosing to be here at this particular time/space</b>（就「选择在此时此地来到这里」一事中个人、自我导向的部分，投生前曾做出过什么决定）。先别问谁点的火——先问自己为什么站在这儿。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>可他一直都知道自己能力不凡啊——知道潜力大，跟怒气有什么关系？ <span class="fn">59.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>关系恰在一个悬而未决的问题里：<b class="en">This entity is aware, as stated, that it has great potential, but potential for what? This is the pre-incarnative question.</b>（这实体自知潜力巨大——但潜力是为了什么？这才是投生前的问题。）潜力若没有方向，失败便无处安放。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>那这份潜力的功课，具体是什么？ <span class="fn">59.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>第六密度的工作是统一智慧与悲悯。这个实体智慧丰盈；他所欲平衡的悲悯，其对立面是缺乏悲悯——而 <b class="en">In the more conscious being this expresses or manifests itself as lack of compassion for self.</b>（在更有意识的存有身上，这显现为对自我缺乏悲悯。）一个越有意识的存有，越容易放过别人、苛责自己。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>还能再多给一点提示吗？ <span class="fn">59.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>到此为止了：<b class="en">We feel this is the sum of suggested concepts for thought which we may offer at this time without infringement.</b>（我们觉得，这是我们此刻在不侵犯前提下所能给出的建议思考之总和。）再多说一个字，就等于替他回答那个投生前该由他自己回答的问题。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 潜 力</div>
+      <p class="txt">猎户点的只是引信，火药在投生前就装好了——要问的不是「谁点火」，而是「潜力为了什么」。</p>
+      <p class="cor">推论：对犯错发怒，多半是对自我缺乏悲悯的回声。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节二 ============ -->
+  <section class="chapter">
+    <h2>二 · 四十亿人的来处：渐进的渗流</h2>
+    <p class="arc">个体的投生功课说完了——发问者把镜头拉远：这个周期里选择「来」的四十多亿人，都是从哪里来的？</p>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>第二个大周期结束时地球只有几十万人投生，如今超过四十亿——这些人是当时就在地球层面没投生，还是这两万五千年里从别处进来的？ <span class="fn">59.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 划出三个来源，先说最大的一支：<b class="en">Firstly and primarily, those of the planetary sphere you call Maldek, having become able to take up third density once again, were gradually loosed from self-imposed limitations of form.</b>（首先且最主要的一支，是来自你们称之为马尔德克那颗行星球体的实体——他们已能再度承接第三密度，正逐渐从自己加诸自身的形态限制中解脱。）最大的那批不是外客，是这颗星球的返场住户。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>那另外两类呢？ <span class="fn">59.4 – 59.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>第二类是其他第三密度入口的「新手」——振动模式与地球体验联结相匹配的实体，经由投生过程陆续渗入。第三类是流浪者：<b class="en">in the past approximate 200 of your years you have experienced much visiting of the wanderers.</b>（在过去大约两百年间，你们经历了大量流浪者的来访。）有的一待数千年，有的近年才到。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>等等——「转移」听起来像周期开始时一次性到货。是这样吗？ <span class="fn">59.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>恰恰相反，Ra 先纠正了这个预设：<b class="en">The transfer, as you call it, has been gradual. Over two billion souls are those of Maldek which have successfully made the transition.</b>（你们所称的转移是渐进的。超过二十亿灵魂来自马尔德克，已成功完成过渡。）另有约十九亿来自造物的许多部分、在不同时间进入；余下的，是在此经历过前两个周期的原住民，与各时点前来的流浪者。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>那为什么偏偏是此刻，人口涨成这样？ <span class="fn">59.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>因为收割（周期终点的毕业筛选）在即：<b class="en">all possible opportunities for incarnation are being taken at this time due to your harvesting process and the opportunities which this offers</b>（由于收割这道工序及其带来的机会，所有可能的投生名额在此刻都被占用了）。这不是人口爆炸，是毕业季的拥挤。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 渗 流</div>
+      <p class="txt">人口不是一批到货，是数万年的渐进渗流；收割当前，每一张投生「门票」都被用上。</p>
+      <p class="cor">彩蛋：同一条船上的三种乘客——返场的老住户、新入门的生面孔、远道的流浪者。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节三 ============ -->
+  <section class="chapter">
+    <h2>三 · 铲斗：给光整形的第一步</h2>
+    <p class="arc">谁来了、为何而来都清楚了——回到发问者此集心心念念的题目：金字塔里的光螺旋。他的地图第一笔就画错了。</p>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>先对个地图：第一螺旋始于王后室下方、终于王后室，对吗？ <span class="fn">59.6</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不对——你漏了进料口。<b class="en">The first notion of upward spiraling light is as that of the scoop, the light energy being scooped in through the attraction of the pyramid shape through the bottom or base.</b>（第一个被谈及的向上螺旋之光，概念上如同一把铲斗：光能被金字塔形状的吸引力从底部或基底铲进来。）所以第一个配置是半螺旋——在完整的「第一螺旋」之下，还有个零号位置。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>就像浴缸放水时那个漩涡？ <span class="fn">59.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>形似而成因不同：浴缸漩涡的因是引力，金字塔的漩涡却是 <b class="en">that of upward spiraling light being attracted by the electromagnetic fields engendered by the shape of the pyramid</b>（由金字塔形状所感生的电磁场吸引而来的向上螺旋之光）。是形状本身在当磁铁，不是水位差。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>那关键问题来了：光从零号位置进到第一螺旋，到底发生了什么变化，让它可用于学习和疗愈？ <span class="fn">59.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>一句话：获得了方向的连贯性。「向上螺旋之光」说的不是上下，而是朝向爱与光之源伸展；因此 <b class="en">Thus all light, or prana, is upward spiraling, but its direction, as you understand this term, is unregimented and not useful for work.</b>（因此，一切光或普拉那本都向上螺旋，只是其方向——就你们理解的这个词而言——未受规整，派不上用场。）金字塔做的事，就是给散乱的光立规矩。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>那我能不能这样理解：光从空间各点以 360° 立体角向外辐射，金字塔这个铲形为辐射造出连贯性——一个聚焦机制？ <span class="fn">59.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 给了全场最干脆的确认：<b class="en">This is precisely correct.</b>（正是如此，分毫不差。）没有玄机，几何即机关——一个形状对无方向之光做的整形手术。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 向 上</div>
+      <p class="txt">金字塔不生产光，只给光整形：铲入、定向，散乱的普拉那才「适用于工作」。</p>
+      <p class="cor">推论：「向上」从来不是方位词——是朝向爱与光之源的方向词。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节四 ============ -->
+  <section class="chapter">
+    <h2>四 · 三道螺旋：压缩、跨维、充能</h2>
+    <p class="arc">进料口立了规矩，三道完整螺旋各管一段工序——现在逐道验货。</p>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>先验第一螺旋：用于学习和疗愈的它，从哪开始、到哪结束？ <span class="fn">59.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>起点在王后室位置或略低处，随地球与宇宙节律浮动；随后 <b class="en">It moves through the King’s Chamber position in a sharply delineated form and ends at the point whereby the top approximate third of the pyramid may be seen to be intensifying the energy.</b>（它以轮廓分明的形态穿过王者之室所在位置，止于顶部约三分之一处——那里能看出能量正在增强。）起点会浮动，终点却是明确的强能点——一进一出都有讲究。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>第二螺旋呢——从第一螺旋的末端一路升到顶点，对吗？ <span class="fn">59.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>部分正确。大螺旋确实被吸入顶点的漩涡，但其中 <b class="en">some light energy—which is of the more intense nature of the red, shall we say, end of the spectrum—is spiraled once again, causing an enormous strengthening and focusing of energy which is then of use for building.</b>（一些光能——可以说是光谱红端那些性质更强烈的部分——再次螺旋，引发能量的巨大强化与聚焦，随后用于建造。）二号位是一道红光回旋的精加工。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>那第一和第二螺旋的凝聚度差在哪？一个是学习疗愈、一个是建造，差别从哪来？ <span class="fn">59.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>差在零号位置的转折点。光被导入零号位置、到达转折处时，<b class="en">This acts as a compression of the light, multiplying tremendously its coherence and organization.</b>（这如同对光的一次压缩，极大地倍增其连贯性与组织度。）第一螺旋的「可用」，就是在这个急转弯里压出来的。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>那到第二螺旋开始时，连贯性再翻一倍？是加倍还是递增？ <span class="fn">59.14 – 59.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>都不是——那不是加速，是换挡：<b class="en">There is no doubling effect but a transformation across boundaries of dimension…</b>（并非加倍效应，而是一场跨越维度边界的转化……）光从空间/时间–时间/空间的工位，调往跨维度的时间/空间–空间/时间配置；表现于外是扩散与减弱，实则能在维度之间做大量工作。也因如此，这个位置只对有能力充当聚焦螺旋导体的实体有用——不会拿来训练第三密度的学生。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>最后验顶上那道：第三螺旋的「充能」是什么意思？ <span class="fn">59.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>第三螺旋满载定向普拉那的正向效应：置于这形状之上的东西会接收冲击、为电磁场充能——对第三密度的心理与身体最具刺激性。但有个警告：<b class="en">However, if allowed to be in place over-long such shocks may traumatize the entity.</b>（然而，若放置过久，这类冲击可能使实体受创。）补能的龙头，同时也是过载的闸口。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 工 序</div>
+      <p class="txt">同一股光，四道工序：铲入定向、转折压缩、跨维转化、顶端充能——位置不同，用途不同。</p>
+      <p class="cor">推论：二号位看着最「弱」，干的却是最「跨」的活——别拿亮度估工率。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节五 ============ -->
+  <section class="chapter">
+    <h2>五 · 真空与取向：不说死的方向</h2>
+    <p class="arc">机器拆完了，剩下边角功能，与院子里那一座——Jim 搭的金字塔，该朝哪儿摆？</p>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>除了螺旋，这形状还有别的用法吗？ <span class="fn">59.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>有几种，但用途有限。共振室位置考验行家面对自我的能力——<b class="en">The use of the resonating chamber position is one which challenges the ability of an adept to face the self.</b>（共振室位置的用法，考验的是行家直面自我的能力。）Ra 补上的评语是：强大，且相当危险。外壳里还有光能小漩涡，可供结晶化的存有做精微疗愈；至于完美睡眠、逆转衰老之类的位置，Ra 一句带过——<b class="en">These characteristics are not important.</b>（这些特性并不重要。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>不重要也想知道：逆转衰老的位置在哪？它凭什么管用？ <span class="fn">59.18 – 59.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>王后室上下约 5–10° 处、每个面上卵形的双泪滴区，伸入实体约四分之一——那是光被铲入螺旋后再度扩张的地方，一个「普拉那真空」。衰老本是各种电磁场对心/身/灵复合体电磁场的持续作用；而在这里没有场的输入或扰动，<b class="en">The vacuum sucks any such disturbance away. Thus the entity feels nothing and is suspended.</b>（真空把这类扰动尽数吸走。于是实体一无所感，处于悬浮之中。）不老，不是因为加了什么——是因为什么都没进来。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>那 Jim 在院子里搭的那座——能用吗？ <span class="fn">59.21 – 59.22</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>建得在良好公差之内，虽不完美；要最大功效，对齐应「如同这个安放之处」。发问者追问确认了方向——北偏东 20°，Ra 答：<b class="en">That alignment would be efficacious.</b>（那种对齐会是有功效的。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>可你之前不是说该对齐磁北吗？到底哪个更好？ <span class="fn">59.23</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 把决定权交回你们：对此时此球，磁北是正确对齐——效果更强、感觉更清晰；但那座结构的使用者，能量漩涡更契合「真色绿」的取向，也就是北偏东 20°——那个方向眼下尚远、能量虽弱，却即将成为首要，更有帮助。<b class="en">It is the choice between quantity and quality, or wide-band and narrow-band aid in meditation.</b>（这等于在「量」与「质」之间做选择——冥想辅助的宽带与窄带之别。）没有标准答案，只有取舍。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>那等行星轴重整时，它们会对齐到绿振动的 20° 吗？ <span class="fn">59.24</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先按下暂停键——器皿的疼痛正在迅速加增，这是本集最后一问——然后给出一个克制的回答：<b class="en">We cannot speak of certainties but are aware that the grosser, or less dense, materials will be pulled into conformation with the denser and lighter energies…</b>（我们不能断言确定性，但我们意识到：较粗糙、较不稠密的物质会被收拢进与更稠密、更轻盈之能量相一致的状态……）有各种迹象，没有保证——连行星轴的去向，也还给自由意志留着缝。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 取 向</div>
+      <p class="txt">磁北给强度，绿取向给质量；宽与窄、量与质——Ra 把选择权还给你们。</p>
+      <p class="cor">推论：连行星轴的去向，Ra 也只说「有迹象」不说「确定」——自由意志连地磁都留了缝。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q24">
+      <button class="q"><span class="mark">问 24</span>回到开场那颗软钉子——她为什么如此疲惫？Ra 拒答了因由，临走只留半句：眼下的困难，并非由于你们缺乏尽责或奉献。那么，这疲惫与疼痛，到底是什么？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在六天之后——1981 年 7 月 1 日，第 60 次集会的开场：冥想与沉思，能否改善她的状况？ <span class="fn">→ 60.2</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 59.0 – 59.25 原文；英文引文逐字摘录，中文释义自拟。开场例行问答（59.1 器皿状况、59.2 换座防护）从简——后者只换得一个字：不。Ra 因器皿疼痛加增主动止问，临别叮嘱：一切都好，困难并非由于缺乏尽责或奉献。Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-059';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

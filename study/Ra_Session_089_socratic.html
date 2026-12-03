@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 89 次集会 · 爱太满的星球 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>爱太满的星球</h1>
+    <div class="sub">《一的法则》第 89 次集会 · 1982 年 6 月 9 日 · 卷四 —— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <!-- ============ 节一 ============ -->
+  <section class="chapter">
+    <h2>一 · 不速之客：同一频率上的光与影</h2>
+    <p class="arc">上一集立起了原型的棋盘，这一集开场却先来一场干扰——密集冥想中，一位不报名字、请走也不走的访客。先问清它的来历，才好安心翻牌。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>上次密集冥想里那个不表明身份、请它走也不走的实体——当时到底发生了什么？ <span class="fn">89.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 说，器皿是被给了一个机会，去做一位「先前认识的朋友」的管道。考题照例发出，来客交了白卷：<b class="en">This entity was not able to answer the questioning of spirits in the name of Christ, as is this instrument’s distortion of the means of differentiating betwixt those of positive and those of negative orientation.</b>（那实体答不上以基督之名发出的灵性考问——而靠这一问分辨来者属于正面还是负面，正是这位器皿一贯的变貌之法。）于是经过一番抵抗，它自觉还是离去为妥。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>就是我们熟的那位第五密度访客？他这回是又回来了吗？ <span class="fn">89.3 – 89.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>是他，但他此刻并不在场。那次尝试的起因是他手下人的盯梢，他们<b class="en">noted what one may call a surge of natural telepathic ability upon the part of the instrument. This ability is cyclical, of the eighteen diurnal period cycle</b>（注意到器皿的自然心电感应能力出现了一次激增；这种能力是周期性的，循十八个昼夜的周期运转。）嗅到高潮期，这位实体便决定凭自由意志再试一条接入的途径。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>等等——激增不就是接收频段变宽了吗？不然正面讯号怎么会和这位负面访客挤在同一条线上？ <span class="fn">89.5 – 89.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 纠正了这个想象：<b class="en">The high point of the cycle sharpens the ability to pick up the signal but does not change the basic nature of the carrier wave. Shall we say, there is greater power in the receiving antenna.</b>（周期的高点使拾取信号的能力更敏锐，却改变不了载波的基本性质；打个比方，是接收天线的功率变大了。）顺着这条线推下去，正面联邦的第五密度实体与负面同伴确实在同一频率发射——<b class="en">This is correct and is the reason that the questioning of all contacts is welcomed by the Confederation of Planets in the Service of the Infinite Creator.</b>（这是对的：正因如此，服务太一无限造物主的行星星际联邦，才会欢迎对一切接触的考问。）Jim 那边同理——Latwii 是联邦在 Jim 振动层级上的主安慰者，那位同伴也正试着接触他，他同样宜自选一门考题。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 同 频</div>
+      <p class="txt">天线的功率会涨落，频道不会变——同一频率上光与影并存，故凡有接触，皆当考问。</p>
+      <p class="cor">彩蛋：把「信号变强」误听成「频道变多」，正是发问者这回被纠正的地方。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节二 ============ -->
+  <section class="chapter">
+    <h2>二 · 金星纪年：26 亿年前的一次搬家</h2>
+    <p class="arc">干扰的原理既然清楚了，发问者掉头核对历史：访客属于第五密度，那么 Ra 自己的第三密度，是多久以前收场的？</p>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>Ra 的第三密度，是多少个我们的年之前结束的？ <span class="fn">89.8</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先答约 260 万太阳年，随即当场更正——是 26 亿年。但他接着说，这个数其实不必当真：<b class="en">However, this time, as you call it, is not meaningful, for our intervening space/time has been experienced in a manner quite unlike your third-density experience of space/time.</b>（然而，这个你们称作时间的东西并无意义——因为我们其间的空间/时间，是以与你们第三密度截然不同的方式经历的。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>那时正好接上地球的第二密度？金星此后又是一路怎么升上来的？ <span class="fn">89.9 – 89.12</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>大致正确——Ra 第三密度的结束，约当这颗行星第二密度的开场；金星随即成为第四密度星球，继而为第四/第五，之后很长时期是第五密度。至于如今：<b class="en">Its core vibrational frequency is sixth density. However we, as a social memory complex, had elected to leave that influence.</b>（它的核心振动频率已是第六密度；然而我们这个社会记忆复合体，已选择离开那行星的影响。）如今住在那里的已是第五密度实体，所以金星该算一颗第五/第六密度星球。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>26 亿年守着一颗星球，为什么说走就走？ <span class="fn">89.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>理由只有一句：<b class="en">We wished to be of service.</b>（我们渴望服务。）全集最长的年代追问，换来动机栏里最短的一行字。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 渴 望</div>
+      <p class="txt">数字可以口误、可以更正，选择不会——离开密度渐高的家园，只因渴望服务。</p>
+      <p class="cor">推论：金星还在原处，Ra 已不在；如今门牌上住的是第五密度的邻居。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节三 ============ -->
+  <section class="chapter">
+    <h2>三 · 不解之牌：Ra 用「不答」立规矩</h2>
+    <p class="arc">既然 Ra 是为了服务才离开家园，那么留在大金字塔墙上的图像便是服务的遗迹——发问者把据信复制自墙壁的 22 张牌摆上了桌。</p>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>这副牌真是大金字塔墙壁图案的精确复制吗？能不能直接印进我们正在写的书？ <span class="fn">89.14 – 89.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 的判断留有余地又相当肯定：<b class="en">The resemblance is substantial.</b>（相似是到了实质层面的相似。）追问是否可说九成五以上正确，Ra 答了声「是的」。至于当年图像如何传给埃及祭司——<b class="en">This was done partially through old teachings and partially through visions.</b>（一部分靠古老的教导传下，一部分靠异象完成。）彼时 Ra 早已不行走在埃及人中间了。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>那就请 Ra 就每一张牌逐张提问讲解，好让我们理解原型——这总可以吧？ <span class="fn">89.18</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不行——这正是 Ra 立规矩的地方。原型概念复合体是学习/教导的工具，讲解的资格来自学生的观察：<b class="en">if we were to offer information that were not a response to observations of the student we would be infringing upon the free will of the learn/teacher by being teach/learner and learn/teacher at once.</b>（假如我们给出的信息并非对学生观察的回应，我们就会一边当教导/学习者、一边当学习/教导者——那是侵犯。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>那 Ra 当年用塔罗发展魔法人格，靠的就是「在思想上成为每个原型」吧？ <span class="fn">89.19</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>又猜偏了。披上原型的外衣是另一回事：<b class="en">The clothing one’s self within the archetype is an advanced practice of the adept which has long studied this archetypical system.</b>（把自己披进原型里，是长期研习这套原型系统的行家才做的高级功课。）基本功是先把每个原型当作个体概念复合体，观察心/身/灵的连接，再成对端详男与女的极性——练到那一步，深心里的悲歌与欢歌才带得上来。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>「每个原型都是一个概念复合体」——这句话到底是什么意思？ <span class="fn">89.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 承认这定义乍看是循环的，于是给了一个水的类比：水分子可由化学手段分解成氢与氧，分开来看谁也不等于水，可<b class="en">When formed in the molecular structure which exemplifies water the two are irrefragably water.</b>（可一旦按水的分子结构结合，两者便不可撼动地就是水。）原型也一样：内含几个根本原子，拆开看不清整体，合起来才是那一个东西——但感知它的组成概念，有助于把握它的性质。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>那我先试一张：牌一号里我看出了魔法师、逼近的星、笼中的鸟——这分析对吗？ <span class="fn">89.21 – 89.22</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>夸奖和纠正一起到货：<b class="en">You are competent at viewing pictures. You have not yet grasped the nature of the Matrix of the Mind as fully as is reliably possible upon contemplation.</b>（你看图的本事是够的；但心智基体的性质，你还没有凭沉思把握到可靠可能的充分程度。）他还点出一层：祭司的画作因熟习并依赖迦勒底人的星象教导而有所变形。至于 Ra 当年教导时是否也被反客为主、成了学习/教导者——<b class="en">This distortion we were spared.</b>（这个变貌，我们得以幸免。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>那你们当年究竟是怎么教那位埃及祭司的？ <span class="fn">89.23</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>先用言语描述三幅图像——一号、八号、十五号——然后开始发问：<b class="en">“What do you feel that a bird might represent?” “What do you feel that a wand might represent?” “What do you feel that the male represents?”</b>（「你感觉一只鸟可能代表什么？」「一根魔杖呢？」「男性又代表什么？」）如此这般，<b class="en">until those studying were working upon a system whereby the images used became evocative of a system of concepts. This is slow work when done for the first time.</b>（直到学习者着手搭起一个系统，让所用的图像得以唤起一套概念——头一回做这工作时，进展很慢。）Ra 还同情地补了一句：发问者如今正被相反的困难噎住——观察成堆，且每一份都因学生的独特路径而有其价值。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>明白了——那按我的理解，就该研读手头已有的著作、再从中整理出问题来问，对吧？ <span class="fn">89.24 – 89.25</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不。Ra 只回了一个字。要走的仍是那条学习计划：观察各原型的特征、观察同级（如基体）的心智/身体/灵性原型之间的关系、或在成对中看极性——完成这些考量的学生，其观察将得到 Ra 的回应。至于 Ra 为何死守「不先解牌」：<b class="en">Our great avoidance of interpreting, for the first time, for the learn/teacher various elements of a picture upon a piece of pasteboard is involved both with the Law of Confusion and with the difficulties of the distortions of the pictures upon the pasteboard.</b>（我们之所以极力避免头一个为学习/教导者解释纸板图像里的种种元素，既是因为混淆法则，也是因为纸板上的画本身就带着变貌的难处。）</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 不 答</div>
+      <p class="txt">老师不先于学生的观察开口——替学生解牌的人，偷走的是学生自己长出概念系统的机会。</p>
+      <p class="cor">彩蛋：拒绝逐张解牌的这一集，恰恰成了这套牌最详细的使用说明书。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节四 ============ -->
+  <section class="chapter">
+    <h2>四 · 第 22 号与收割档案：正面的星球也有黑暗</h2>
+    <p class="arc">规矩立完，发问者绕回那张迟迟未被恰当对待的第 22 号奥秘——据说对它的顿悟发生在 Ra 完成第三密度之后。这一问，撬开了 Ra 自己的收割档案。</p>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>突破发生在 Ra 完成第三密度之后——那我猜，你们当年也像面纱前的我们一样，看不见负面极性的价值？ <span class="fn">89.26</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>某种意义上，猜得准：<b class="en">Our harvest was overwhelmingly positive, and our appreciation of those which were negative was relatively uninformed.</b>（我们的收割几乎全是正面的，而对负面者的认识，相对来说是一片空白。）不过 Ra 补上了当年的本意：恰当理解第 22 号，能磨锐对心智、身体、灵性三组指涉者的基本看法，让转化与伟大之道显得更分明。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>那收割的时候，有没有人掉进负面？人口基数又是多少？ <span class="fn">89.27 – 89.28</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">We had no negative harvest as such, although there had been two entities which had harvested themselves during the third density in the negative or service-to-self path.</b>（我们没有所谓的负面收割——尽管曾有两位实体在第三密度里，以负面或服务自我之道把自己收割了。）行星表面另有一些振动落在负面区间却够不上收割的实体。至于家底：那是一支条件艰苦的小群体，<b class="en">Our harvest was approximately 6 million 500 thousand mind/body/spirit complexes. There were approximately 32 million mind/body/spirit complexes repeating third density elsewhere.</b>（我们的收割约有六百五十万个心/身/灵复合体；另有约三千二百万个，在别处重修第三密度。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>可收割的那些人，看那些明显够不着的同伴是什么态度？放到今天还会一样吗？ <span class="fn">89.29 – 89.30</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>深深的同情——<b class="en">Those of us which had the gift of polarity felt deep compassion for those who seemed to dwell in darkness. This description is most apt as ours was a harshly bright planet in the physical sense.</b>（我们中有极性天赋的那些实体，对看似住在黑暗里的同伴怀着深深的同情；这话格外贴切——我们的星球在物理意义上刺眼地明亮。）伸手要什么给什么，但同情被对光明的欣赏平衡着。至于如今，Ra 说没有实质变化：<b class="en">To those who wish to sleep we could only offer those comforts designed for the sleeping. Service is only possible to the extent it is requested.</b>（对想睡的人，我们只能端上为睡着的人准备的安慰；服务只在被请求的限度内才可能。）</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 平 衡</div>
+      <p class="txt">压倒性正面的星球也住着黑暗中的邻居——同情须被对光明的欣赏所平衡，服务只在被请求处发生。</p>
+      <p class="cor">彩蛋：「住在黑暗中」在金星是双关——那本是物理意义上极其明亮的星球。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节五 ============ -->
+  <section class="chapter">
+    <h2>五 · 两个流浪者：好心如何翻向负面</h2>
+    <p class="arc">档案里跑出那两个「自我收割」的名字——他们是谁？为什么偏偏在极性最正面的金星上，翻向了负面？</p>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>在那样一颗正面的星球上，他们到底用了什么技术做负面极化？ <span class="fn">89.31</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">The technique of control over others and domination unto the physical death was used in both cases.</b>（两个案例用的是同一门技术：控制他人，支配直到肉体死亡。）在一颗不惯见屠杀的行星上，这已足以极化；若放到今天的地球，这样的实体只会被叫作发动圣战的冷酷暴君——环境的阻力，决定同一手法算不算极端。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>他们是金星第二密度土生土长、跟着大部队一起进第三密度的吗？ <span class="fn">89.32 – 89.34</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不是。<b class="en">These entities were wanderers from early positive fifth density.</b>（这两位是来自早期正面第五密度的流浪者。）他们明明走完过正面第四密度，却在金星第三密度投生时翻转了极性——发问者顺势猜其中一位莫非就是我们那位同伴，Ra 也只回了一个「不」。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>好端端的正面第五密度实体，催化剂是什么？ <span class="fn">89.35</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>恰是过剩的爱本身：<b class="en">In our peoples there was what may be considered, from the viewpoint of wisdom, an overabundance of love.</b>（在我们的族人之中，从智慧的角度看，爱的充裕已经过了头。）黑暗中的实体嫌这种和谐令人作呕，两位流浪者便认定：一条更以智慧为导向的寻爱之路，会对他们更有吸引力。第一个开工，第二个很快会合——<b class="en">These entities had agreed to serve together, and so they did, glorifying the One Creator, but not as they intended.</b>（两位实体相约一同服务，也确实这样做了，荣耀着太一造物主——只是不像他们本来的打算。）结局是双双毕业进负面第四密度，却并无所谓的负面收割。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>我还是想不通——一个收割在望的星球凭什么需要流浪者？他们是专程来「给过度慈悲掺点智慧」的吗？ <span class="fn">89.36 – 89.39</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>「掺智慧」只是化身之内回望时才有的解读——化身之前，他们的愿望仅仅是协助服务他人。时点在第二个两万五千年的周期，那茬收割约六百万对三千万，不到两成；<b class="en">Wanderers are always drawn to whatever percentage has not yet polarized and come when there is a call.</b>（流浪者总会被尚未极化的那部分人口吸引，哪里有呼求，就到哪里去。）呼求正来自那些想走向正面极化、却觉得金星的同情近乎自满或怜悯的实体；两位流浪者化身为一男一女——迄今最有效的伙伴关系系统。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>那么当面纱揭开、他们意识到自己翻转了极性的时候，是什么反应？后来呢？ <span class="fn">89.40 – 89.43</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">They were disconcerted.</b>（他们感到不知所措。）两人在负面第四密度工作了一段时日，直到<b class="en">the previously learned patterns of the self had been recaptured and the polarity was, with great effort, reversed. There was a great deal of fourth-density positive work then to be retraced.</b>（先前学会的自我模式被重新拾回，极性也在巨大的努力下扭转了回来；此后还有大量的正面第四密度功课，需要一步步重走。）结局是温柔的：<b class="en">These entities joined Ra in fourth-density positive for a portion of the cycle which we experienced.</b>（这两位在周期的一段时光里，加入了正面第四密度的 Ra。）——而且来得比较晚。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 翻 转</div>
+      <p class="txt">好心不是保险——爱的过度充裕也能长出控制；但极性可以逆转，代价是巨大的努力与重走。</p>
+      <p class="cor">彩蛋：翻过车的两位流浪者，后来进了正面第四密度的 Ra——晚到，但到了。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节六 ============ -->
+  <section class="chapter">
+    <h2>六 · 受控使用：原型的最后边界</h2>
+    <p class="arc">流浪者的故事收场，发问者回到本集主线：Ra 说过原型要以受控方式使用——这边界究竟画在哪里？</p>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>「以受控方式使用原型」——能给个具体的说法吗？ <span class="fn">89.44</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先遗憾地预告：这将是本次集会最后一个长篇查询——能量尚余，器皿的变貌却逼近安全接触的极限。定义如下：<b class="en">The controlled use of the archetype is that which is done within the self for the polarization of the self—and to the benefit of the self, if negatively polarized, or others, if positively polarized—upon the most subtle of levels.</b>（原型的受控使用，是在自我之内、为自我的极化而做的工作——负面极化者用它利己，正面极化者用它利他——而且发生在最精微的层面上。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>那如果不管这层分寸，把原型直接搬进日常做事里呢？ <span class="fn">89.44</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>那就越过红线了。原型心智是深层心智的一部分，为思维过程供给底层的养分；可<b class="en">When the archetype is translated without regard for magical propriety into the manifested daily actions of an individual, the greatest distortions may take place, and great infringement upon the free will of others is possible.</b>（当原型不顾魔法的分寸、被转译成个人的日常行动时，最大的变貌就可能发生，对他人的自由意志也可能造成重大侵犯。）这条路对负面极化者反倒顺——但连谨慎的负面行者，也宁愿用精细调谐的器皿。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q24">
+      <button class="q"><span class="mark">问 24</span>最后一问：在 Ra 那样干净的环境里，负面收割所需的负面性是不是更少？ <span class="fn">89.45</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>收割的门槛不动：<b class="en">Firstly, the requirements of harvest are set. It is, however, easier to serve the self completely or nearly so if there is little resistance.</b>（首先，收割的要求是定死的；不过，当阻力几乎不存在时，完全或近乎完全地服务自我，确实更容易。）顺带的是照料叮嘱：给器皿的背侧与四肢加做操作，可能的话搅动洗澡水；校准是勤勉的，请继续保持警惕。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 六 律 · 受 控</div>
+      <p class="txt">原型只准在自我之内、最精微的层面上做工——一旦译进日常行动，变貌最大，侵犯最重。</p>
+      <p class="cor">推论：收割的要求从不打折，能打折扣的只有阻力。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q25">
+      <button class="q"><span class="mark">问 25</span>这一集问完了同伴的考题、金星的档案与原型的边界——那么此刻，守在这个团体身边的第四、第五密度同伴们，情形究竟如何？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它原样等在十天之后——1982 年 6 月 19 日，第 90 次集会的开篇第二问，紧随例行的器皿问候。 <span class="fn">→ 90.2</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 89.0 – 89.45 原文；英文引文逐字摘录，中文释义自拟。例行问答从简——器皿状态「如前所述」（89.1）；Ra 中途提醒疼痛频发、请支持团体留意误传（89.23），临别叮嘱背侧与四肢的滋养，Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-089';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>

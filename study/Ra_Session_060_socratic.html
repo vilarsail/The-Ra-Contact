@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 60 次集会 · 训练轮的判词 — 苏格拉底问答</title>
+<!--
+  苏格拉底式一问一答 · 模板骨架（CSS 与 JS 固定，勿改；仅替换双花括号占位符）
+  嵌入约定（月印万川 / hanyijingdian）：
+  - 外观固定一套（浅色纸面），不随站点主题（☀️/🌇/🌙）变化，也不干扰主题切换——
+    与站点现有 study/mindmap 模块做法一致；不要加暗色/黄昏调色板或主题脚本。
+  - 字号一律 rem；html 字号与 body 字体不得加 !important —— 站点会向 iframe 注入
+    html{font-size:calc(18px * var(--article-scale,1))!important} 与
+    body{font-family:var(--font-article,...)!important}，本页的同名 :root 变量作独立展示回退。
+-->
+<style>
+  :root {
+    --paper: #faf7f1;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --line: #e3dccd;
+    --accent: #8a5a2b;
+    --law-bg: #f3ecdd;
+    --law-edge: #c9b98f;
+    --q-hover: #f4efe4;
+    --fn: #a29880;
+    --mark-asked: #9a927f;
+    --caret: #b3a98f;
+    --font-article: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --article-scale: 1;
+  }
+  /* 主题约定：页面自身不读主题、不设切换钮；嵌入月印万川时由站点向本页 <html>
+     注入 dark/dusk 类（同 applyModuleFont 通道），独立打开时无类、保持上方浅色纸面 */
+  html.dusk {
+    --paper: #fbf3e4;
+    --ink: #4a3b2a;
+    --ink-soft: #8a7355;
+    --line: #e7d6b8;
+    --accent: #a3532c;
+    --law-bg: #f4e7cd;
+    --law-edge: #d2b284;
+    --q-hover: #f7ecd6;
+    --fn: #a38c66;
+    --mark-asked: #9c8763;
+    --caret: #c3ac85;
+    color-scheme: light;
+  }
+  html.dark {
+    --paper: #201e1a;
+    --ink: #e6dfd0;
+    --ink-soft: #a89e8b;
+    --line: #3b372e;
+    --accent: #d2a86e;
+    --law-bg: #2b2822;
+    --law-edge: #5f5136;
+    --q-hover: #2b2820;
+    --fn: #7f7869;
+    --mark-asked: #6d6656;
+    --caret: #57513f;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { font-size: calc(18px * var(--article-scale, 1)); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-article);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+
+  header.page { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+  header.page h1 { font-size: 1.45rem; margin: 0 0 6px; letter-spacing: 1px; }
+  header.page .sub { color: var(--ink-soft); font-size: 0.78rem; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    padding: 14px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 5;
+  }
+  .toolbar .tools { display: flex; gap: 8px; }
+  .counter { font-size: 0.78rem; color: var(--ink-soft); }
+  .counter b { color: var(--accent); font-size: 0.9rem; }
+  .btn {
+    font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    background: none; border: 1px solid var(--ink); color: var(--ink);
+    padding: 5px 14px; border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .preface { color: var(--ink-soft); font-size: 0.83rem; margin: 18px 0 34px; }
+
+  section.chapter { margin: 44px 0 0; }
+  section.chapter > h2 { font-size: 1.05rem; margin: 0 0 4px; letter-spacing: 1px; }
+  section.chapter > .arc {
+    color: var(--ink-soft); font-size: 0.75rem; margin: 0 0 14px; font-style: italic;
+  }
+
+  .qa { border-top: 1px solid var(--line); }
+  .qa:last-of-type { border-bottom: 1px solid var(--line); }
+  .q {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 0; padding: 13px 6px 13px 2px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); line-height: 1.65;
+  }
+  .q:hover { background: var(--q-hover); }
+  .q .mark {
+    display: inline-block; min-width: 44px; color: var(--accent);
+    font-size: 0.72rem; letter-spacing: 1px; vertical-align: 1px;
+  }
+  .q .mark::after { content: "？ "; }
+  .qa.asked .q .mark { color: var(--mark-asked); }
+  .qa.asked .q .mark::after { content: " ✓"; }
+  .q .caret { float: right; color: var(--caret); font-size: 0.72rem; margin-top: 5px; }
+  .qa.open .q .caret { transform: rotate(90deg); }
+  .a { display: none; padding: 2px 6px 16px 46px; font-size: 0.86rem; }
+  .qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; }
+  .a b { color: var(--accent); }
+  .a b.en { font-style: italic; }
+  .fn { color: var(--fn); font-size: 0.7rem; font-style: italic; white-space: nowrap; }
+
+  .law {
+    margin: 26px 0 6px; padding: 14px 18px;
+    background: var(--law-bg); border: 1px solid var(--law-edge);
+    border-left: 4px solid var(--accent); border-radius: 2px;
+  }
+  .law .tag { font-size: 0.67rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 4px; }
+  .law .txt { font-size: 0.86rem; margin: 0; }
+  .law .cor { font-size: 0.72rem; color: var(--ink-soft); margin: 6px 0 0; font-style: italic; }
+
+  .unanswered { margin-top: 56px; border: 1px dashed var(--accent); border-radius: 3px; padding: 6px 18px 18px; }
+  .unanswered h2 { font-size: 1rem; letter-spacing: 2px; color: var(--accent); margin: 12px 0 8px; }
+  .unanswered .q { font-size: 0.94rem; }
+  .unanswered .a { color: var(--ink-soft); font-style: italic; }
+
+  footer.page { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--fn); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>训练轮的判词</h1>
+    <div class="sub">《一的法则》第 60 次集会 · 1981 年 7 月 1 日 · 卷三（51–75）—— 苏格拉底式一问一答</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="counter">已问 <b id="askedCount">0</b> / <span id="totalCount">0</span></div>
+    <div class="tools">
+      <button class="btn" id="readAll" type="button">一口气读完</button>
+    </div>
+  </div>
+
+  <p class="preface">没有问题，不讲话。点一个问句，答案才现身；再点，它收回。问与问之间互为因果——每个问题都从上一个回答里长出来。</p>
+
+  <!-- ============ 节一 ============ -->
+  <section class="chapter">
+    <h2>一 · 疼痛的功课：冥想治不了的病</h2>
+    <p class="arc">上一集结束时，器皿的疼痛还没有答案。集会开场，发问者先把自己最顺手的工具递上去——冥想。</p>
+
+    <div class="qa" data-id="q1">
+      <button class="q"><span class="mark">问 1</span>她的状况令人不安。让她以「冥想期加沉思期」来改善，这个方向对吗？ <span class="fn">60.2</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>方向无害，但不是钥匙。<b class="en">Meditation and contemplation are never untoward activities. However, this activity will in all probability, in our opinion, not significantly alter the predispositions of this instrument</b>（冥想与沉思从来不是不合适的行为；然而依我们看，这一做法极有可能不会显著改变该器皿的固有倾向）。造成根本变貌的，是她投生前便定下的倾向——静坐改不动它。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q2">
+      <button class="q"><span class="mark">问 2</span>那这些「固有倾向」到底是什么——是她投生前自己选的？ <span class="fn">60.3</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>是一次自选，而且根本到不容再改。器皿尚能做的少量工作，只关乎投生前对服务的决定；因为<b class="en">the decision to open, without reservation, to the offering of self when service is perceived is such a fundamental choice that it is not open to significant alteration</b>（当感知到服务时毫无保留地敞开自我去奉献——这一决定是如此根本的选择，以致不容重大改动），Ra 也不愿干涉这个实体正在进行中的平衡——正是这场第四密度的重演，在帮她平衡智慧与悲悯。还有一层微妙的余地：<b class="en">this very discussion may give rise to a slightly less fully unstopped dedication to service in any one working so that the service may be continued over a greater period of your space/time</b>（恰恰是这次讨论本身，可能让任何一次工作中的奉献略微不再那么全然敞开，好让服务能在你们的空间/时间里延续更长的时期）。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q3">
+      <button class="q"><span class="mark">问 3</span>等一下——那她身上的病痛，本身就是这场「平衡过程」的一部分咯？ <span class="fn">60.4</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>这一步推错了，Ra 直说不正确：<b class="en">The physical distortions are a result of the instrument’s not accepting fully the limitations, placed prior to incarnation, upon the activities of the entity once it had begun the working</b>（物理变貌源于该器皿未能全然接受投生前所设的那些限制——它们针对实体一旦开始工作之后的活动而设）。工作带来的限制与疲惫在这种计划下不可避免，相当于许多、许多小时的艰苦体力劳动。所以 Ra 曾建议她向高我提议「在一次工作中略微保留一些能量」：<b class="en">This instrument, at this time, is quite open until all resources are quite exhausted.</b>（该器皿此刻相当开放，直到一切资源都相当耗尽为止。）这很好，若这是她所愿；但长期看，会缩短工作的次数。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q4">
+      <button class="q"><span class="mark">问 4</span>那换个思路——把集会间隔拉得更长，留出更多恢复时间呢？ <span class="fn">60.5</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>你们已经这样做了。剩下的路不在日程表上，而在心里的秤上：对工作的某一部分过度关切，本身就是失衡——<b class="en">To overly stress the condition of the instrument is as deleterious to the efficiency of this contact as the antithetical behavior was in your past.</b>（过度强调该器皿的状况，对这次通讯效率的损害，与你们过去那种对立的行为一样大。）器皿有能力、支持小组运作良好、一切和谐、问题已被充分考虑——工作便已起好了头。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q5">
+      <button class="q"><span class="mark">问 5</span>那她的手和手臂——这么极端的问题，总该有一种心理练习可以缓解吧？是冥想吗？ <span class="fn">60.6 – 60.7</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>连问两步，只得了两个单字。有没有这样的练习？——有。是冥想与沉思吗？——不是。发问者绕回老工具，Ra 一字一顿地把门关上。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q6">
+      <button class="q"><span class="mark">问 6</span>那到底是什么练习？ <span class="fn">60.8 – 60.9</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>两门平衡功课，方向恰好相反。其一：<b class="en">moment by moment, accept the self in its limitations which have been placed for the very purpose of bringing this entity to the precise tuning we are using</b>（每时每刻，接纳带着限制的自己——那些限制正是为了把这个实体带到我们此刻正使用的精确调音而设）。其二：<b class="en">having learned to radiate acceptance and love without expecting return, this entity now must balance this by learning to accept the gifts of love and acceptance of others</b>（既然已学会不求回报地辐射接纳与爱，这个实体如今必须反过来，学习接受他人爱与接纳的馈赠）——而这恰是她至今觉得别扭的半边。两门功课合力，才能帮她从「疼痛」这个变貌中释放；限制本身则大体固定。至于这些话为何此刻才说得出口：器皿已自觉知晓这些功课多年，支持小组人人亦然——<b class="en">The possibility of some of this information being offered was not there until this session.</b>（这些信息中的一部分得以给出的可能性，直到本次集会才存在。）第一变貌不再拦路。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 一 律 · 接 纳</div>
+      <p class="txt">病痛不在平衡计划之内，它是「未全然接纳限制」的利息；处方是两门反向的功课——接纳受限的自己，接得住他人的爱。</p>
+      <p class="cor">推论：对这个器皿，更难的动作不是给出，而是收下。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节二 ============ -->
+  <section class="chapter">
+    <h2>二 · 塔顶的节拍：冲击与百慕大</h2>
+    <p class="arc">疼痛的处方开完，发问者把镜头转回上一集的金字塔线头——塔顶那些「充能冲击」，究竟怎么个来法？</p>
+
+    <div class="qa" data-id="q7">
+      <button class="q"><span class="mark">问 7</span>上集说金字塔顶会落下「充能冲击」——它们是一阵阵来的，还是稳定连续的？ <span class="fn">60.10</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>都不是字面上的「连续」：<b class="en">These energizing shocks come at discrete intervals but come very, very close together in a properly functioning pyramid shape. In one whose dimensions have gone awry the energy will not be released with regularity, or in quanta</b>（这些充能冲击以离散间隔到来，但在运作良好的金字塔形状中来得非常、非常紧密；而尺寸失调的金字塔，其能量便不会以规律性、或以量子——你们或可借此更好理解我们的意思——的方式释放）。形状端正，节拍如量子；形状走样，释放就乱了套。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q8">
+      <button class="q"><span class="mark">问 8</span>那我有一个大胆的联想——百慕大三角？是水下大金字塔在以离散而多变的间隔释放第三螺旋，让附近的实体或飞行器以某种方式改变了空间/时间连续体？ <span class="fn">60.11</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 答了一个字：是。没有补充，没有修正——这个猜想原样成立。传说中的魔鬼三角，机制就藏在海底那座尺寸走样的发射器里。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q9">
+      <button class="q"><span class="mark">问 9</span>这种足以改写空间/时间连续体的能量，能拿来做什么？用它旅行，是弹弓效应那种吗？ <span class="fn">60.12 – 60.13</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>两个用途。其一是通讯：<b class="en">In the hands of one of fifth-density or above this particular energy may be tapped in order to communicate information, love, or light across what you would consider vast distances but which, with this energy, may be considered transdimensional leaps.</b>（在第五密度或以上存有的手中，这种特定能量可被汲取，用以跨越你们认为遥远的距离——凭此能量却只算跨维度的一跃——来传递信息、爱与光。）其二是旅行：可能，而且不是弹弓效应，是主要由第六密度实体使用的那种瞬时跃迁。而最深的伏笔在结尾——人格的理解与训练一旦学成，<b class="en">each of these configurations of prana is available to the entity without the aid of this shape</b>（这些普拉那的每一种配置无需此形状之助便为实体所有）。于是 Ra 给了吉萨一个轻飘飘的名字：<b class="en">One may view the pyramid at Giza as metaphysical training wheels.</b>（你可以把吉萨的金字塔看作形而上学的辅助轮。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q10">
+      <button class="q"><span class="mark">问 10</span>那百慕大下面这座金字塔，是 Ra 当年建的吗？除了埃及，你们还跟谁合作过？ <span class="fn">60.14 – 60.15</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>不是 Ra。它的建造<b class="en">aided by sixth-density entities of a social memory complex working with Atlanteans prior to our working with the, as you call them, Egyptians</b>（由一个社会记忆复合体的第六密度实体协助——他们与亚特兰蒂斯人合作，早于我们与你们所称埃及人的合作）。至于 Ra 自己，当年分兵两路：<b class="en">These entities were those of South America. We divided our forces to work within these two cultures.</b>（这些实体是南美的那些；我们分派力量，在这两种文化中工作。）</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 二 律 · 量 子</div>
+      <p class="txt">冲击离散而至、紧密相接；形状端正则释放如量子，形状失准则节拍全乱。</p>
+      <p class="cor">推论：魔鬼三角未必是谜——它可能只是一台失准的发射器。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节三 ============ -->
+  <section class="chapter">
+    <h2>三 · 训练轮的判词：最佳形状不存在</h2>
+    <p class="arc">既然连吉萨都只是辅助轮——那么当年被奉为灵性发展头号器械的这个形状，为什么如今几乎不再被强调？</p>
+
+    <div class="qa" data-id="q11">
+      <button class="q"><span class="mark">问 11</span>金字塔形状当年被你们奉为灵性发展的至要辅助，如今却几乎不再提了——这转变是真的吗？ <span class="fn">60.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>是真的。效力并不否认，大致要点也不隐瞒——但 Ra 交出一句更深的自我更正：<b class="en">contrary to our naïve beliefs many thousands of your years ago—the optimum shape for initiation does not exist</b>（与我们数千年前天真的信念相反——入门的最佳形状并不存在）。消除这个形状在人类思想与活动中造成的变貌，正是 Ra 此刻的荣誉/职责。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q12">
+      <button class="q"><span class="mark">问 12</span>那为什么同样的装置，在 Ra 自己的第三密度行星上就没惹出这些麻烦？ <span class="fn">60.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>土壤不同——<b class="en">We were, in fact, a more philosophical third-density planet than your own</b>（事实上，我们是一个比你们更哲学的第三密度行星）。极端地不好战，没有发展出易货、金钱与权力的相互关系，极性选择集中于性能量转移与自我/其他自我的恰当关系，把更大的空间/时间用于与未显化的存有工作——在那样不复杂的氛围里，这件学习/教导装置有启发而无变貌。这些教训如今记在哪里？<b class="en">We have recorded these differences meticulously in the Great Record of Creation that such naïveté shall not be necessary again.</b>（我们已把这些差异细致记入创造的伟大记录，好让这类天真不必再度必要。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q13">
+      <button class="q"><span class="mark">问 13</span>那么今天还想借金字塔冥想的人，到底该不该用？ <span class="fn">60.16</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>用于冥想的金字塔，连同圆形、拱形、尖顶的形状，仍有帮助。但在影响繁杂的当下，进展最好不借助训练辅助——因为<b class="en">when using a training aid an entity then takes upon itself the Law of Responsibility for the quickened or increased rate of learn/teaching</b>（使用训练辅助时，实体便承担起责任法则——为被加快或增加的学习/教导速率负责）。加速的每一点都以责任计价：理解若不落进每时每刻的体验，辅助的效用便由正转负。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 三 律 · 训 练 轮</div>
+      <p class="txt">入门没有最佳形状；辅助加速学习，也同步计收责任——理解不落进每时每刻，效用由正转负。</p>
+      <p class="cor">推论：拆掉辅助轮之后，每一步才真正自己走。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节四 ============ -->
+  <section class="chapter">
+    <h2>四 · 约柜：为奴役而造的容器</h2>
+    <p class="arc">形状的神话拆完了，另一件圣物的神话还立着。现在回到圣经里最著名的那件器物——约柜。</p>
+
+    <div class="qa" data-id="q14">
+      <button class="q"><span class="mark">问 14</span>约柜到底是什么？里面装的、外头干的，都是什么？ <span class="fn">60.17</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>它是存放至圣之物的处所，按摩西（Moishe）的理解而定。你以为的两块十诫石板并不存在——<b class="en">There were not two tablets. There was one writing in scroll.</b>（并没有两块石板；只有一卷书写的卷轴。）连同各实体对太一造物主之创造的最精心书写记录一并放入。设计目的，是让祭司从中汲取力量、感受太一造物主的临在。但设计者出人意料——<b class="en">this entire arrangement was designed, not by the one known to the Confederation as Yahweh, but rather was designed by negative entities preferring this method of creating an elite called the Sons of Levi</b>（这整个安排并非由星际联邦所知的那位亚威设计，而是由负面实体设计——他们偏好这种造出称为利未之子之精英的方法）。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q15">
+      <button class="q"><span class="mark">问 15</span>一件为负面目的设计的器物，怎么反而成了正面力量？它到底怎么运作？ <span class="fn">60.18</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>机制先说：<b class="en">This was charged by means of the materials with which it was built being given an electromagnetic field.</b>（它之所以成为力量之物，靠的是建造材料被赋予电磁场而充能。）转折在人：对那些信仰未被不义或分离玷污的人，<b class="en">this power, designed for negativity, became positive, and is so to those truly in harmony with the experience of service to this day</b>（这股为负面而设计的力量转成了正面，且对真正与服务体验和谐的人至今如此）。正面导向的摩西借此给出一条完全正面的道路——这与每个正统宗教体系同理：<b class="en">This is in common with each of your orthodox religious systems which have all become somewhat mixed in orientation yet offer a pure path to the One Creator which is seen by the pure seeker.</b>（这与你们每个正统宗教体系同理：取向都已有些混杂，却仍为纯粹的寻求者保留一条看得见的通往太一造物主的纯粹道路。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q16">
+      <button class="q"><span class="mark">问 16</span>那它现在在哪儿？ <span class="fn">60.19</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 拒答——<b class="en">it does still exist and is not that which we would infringe upon your peoples by locating</b>（它确实仍然存在，而由我们去定位它，便是对你们人类的侵犯）。拒答在这里本身就是信息：圣物仍在暗处行使它的力量。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 四 律 · 转 向</div>
+      <p class="txt">器物不决定力量的正负，用它的人决定；为奴役而造之物，经纯粹之手也能指向造物主。</p>
+      <p class="cor">推论：问「它正不正」之前，先问「谁在用、以何心用」。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节五 ============ -->
+  <section class="chapter">
+    <h2>五 · 大地的内热：失衡的共振</h2>
+    <p class="arc">约柜藏在暗处不肯定位；把视线放得更低——脚下这颗行星的内部，此刻正在发生什么？</p>
+
+    <div class="qa" data-id="q17">
+      <button class="q"><span class="mark">问 17</span>地球从第三密度转进第四密度时，为什么会发出「无用热量」，还偏偏是地球内部发热？ <span class="fn">60.20</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>先看个人版：<b class="en">If an entity is not in harmony with its circumstances it feels a burning within.</b>（一个实体若与其处境不和谐，它会在内在感到灼烧。）载具温度尚未升高，只有性情之热与眼泪；但这种情绪之热若持续整段空间/时间，整个身体复合体便开始与之共振，显形为癌症等退行性变貌。放大到行星：人民与文化大规模反复不和谐，脚下的大地随之共振。身体的本分是生长与维护，失衡便显为生长受阻或失控生长；而地球的本分是维持轨道与定向、内部本就炽热——于是<b class="en">instead of uncontrolled growth you begin to experience uncontrolled heat and its expansive consequences</b>（你们开始经历的便不是失控的生长，而是失控的热量及其膨胀的后果）。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q18">
+      <button class="q"><span class="mark">问 18</span>那地球内部到底长什么样？蜂窝里住着人吗？ <span class="fn">60.21 – 60.23</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p><b class="en">You may say that your sphere is of an honey-comb nature. The center is, however, solid if you would so call that which is molten.</b>（你们可以说你们的球体呈蜂窝之性；然而中心是实心的——如果你们愿把那熔融之物称作实心的话。）蜂窝区曾有第三密度实体居住——曾经；如今没有了。现在那里偶尔有内在层面实体物质化现身，此外<b class="en">There are also bases, shall we say, in these areas of those from elsewhere, both positive and negative. There are abandoned cities.</b>（这些区域里还有来自别处的基地——容我们说，正面与负面皆有——以及被遗弃的城市。）</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q19">
+      <button class="q"><span class="mark">问 19</span>这些基地都拿来干什么？等等——联邦实体难道要靠通讯设备和飞行器才能跟我们说话？ <span class="fn">60.24 – 60.25</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>用途有三：物质化与第三密度通讯所需的设备、停放你或可称为小型飞行器的装置、以及应请求而行的监视；联邦教师部分借计算机化线路的监视仪器讲话，请求者振动水平合适时，联邦实体才亲自开口。但「需要设备」这个前提错了——真相是：<b class="en">for a social memory complex to speak ad infinitum about the need to meditate is a waste of the considerable abilities of such social memory complexes</b>（让一个社会记忆复合体无休止地重复谈论「需要冥想」，是对这类复合体可观能力的浪费）。于是<b class="en">some entities have had approved by the Council of Saturn the placement and maintenance of these message-givers for those whose needs are simple</b>（一些实体已获土星议会批准，为那些需求简单的实体放置并维护这些信息传递者）——把联邦成员的能力，留给已在冥想、准备好更多信息的人。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 五 律 · 共 振</div>
+      <p class="txt">个体的不和谐灼在心上，行星的不和谐灼在地里；大地的失衡不显为疯长，显为热。</p>
+      <p class="cor">推论：脚下的温度，记着地面上发生过的事。</p>
+    </div>
+  </section>
+
+  <!-- ============ 节六 ============ -->
+  <section class="chapter">
+    <h2>六 · 灵性熵：越听越累的原理</h2>
+    <p class="arc">信息传递者替联邦回答简单的问题——可是三十年来信息越堆越多，真寻求者反而越问越冷。这又是为什么？</p>
+
+    <div class="qa" data-id="q20">
+      <button class="q"><span class="mark">问 20</span>过去三十年信息与混乱齐飞、正负两方都在添料，真寻求者却被拖入冷漠——这种「灵性熵」，你愿意评论吗？ <span class="fn">60.26 – 60.27</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>愿意——因为它关系到 Ra 自身此时此地的使命。基本困难在于：<b class="en">If the call, though sincere, is fairly low in consciousness of the, shall we say, system whereby spiritual evolution may be precipitated, then we may only offer that information useful to that particular caller.</b>（倘若那呼唤虽然真诚，对那套——容我们说——灵性进化借以加速的体系的意识却相当低，那么我们只能给出对这个特定呼唤者有用的信息。）呼唤者能收到的，只是与其意识相称的东西：关于太一原初思想、以及获得它的手段（冥想与服务他人）的基本信息。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q21">
+      <button class="q"><span class="mark">问 21</span>信息明明给到了，为什么反而越听越累？ <span class="fn">60.27</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>因为它从未被付诸实践——信息<b class="en">rattles about within the mind-complex distortions as would a building block which has lost its place and simply rolls from side to side uselessly, yet still the entity calls</b>（像一块失了位的积木，在心智复合体的变貌中咯咯作响、徒然左右滚动——而实体仍在呼唤）。呼唤不息，重复不止，直到实体厌倦这循环。别以为这只是联邦的烦恼：<b class="en">We believe the Orion group has precisely the same difficulty.</b>（我们相信猎户集团也有一模一样的困难。）解法只有一条：<b class="en">if an entity puts into practice that which it is given, it will not find repetition except when needed</b>（倘若实体把所领受的付诸实践，它便不会再遇见重复——除非确有需要）。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q22">
+      <button class="q"><span class="mark">问 22</span>收尾前清几笔零碎——脉轮和金字塔能量漏斗是一套东西吗？木乃伊化另有目的吗？当年用金字塔帮过第三密度 Ra 的文明，叫什么？ <span class="fn">60.28 – 60.30</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>脉轮与金字塔能量漏斗无关——一个干脆的「否」。木乃伊化：意图相当混杂、用途属非正面秩序，Ra 只能说到<b class="en">We cannot speak upon this subject without infringing upon some basic energy balances between the positive and negative forces upon your planet.</b>（我们无法在不侵犯你们行星上正面与负面力量之间某些基本能量平衡的前提下谈论这个主题。）只补一句：奉献自己的人，自认为是在服务他人中奉献。至于名字——你们人类喜欢命名，但那个文明已<b class="en">begun their travel back to the Creator and are no longer experiencing time</b>（踏上返回造物主的旅程，不再体验时间）。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q23">
+      <button class="q"><span class="mark">问 23</span>最后一问——器皿用钟摆探查能量中心时，前后摆动（而不是转圈）有什么含义？ <span class="fn">60.31</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 先划下句点：<b class="en">This shall have to be the final question although this entity is still providing us with energy. It is experiencing the distortion towards pain.</b>（这必须是最后一问，尽管该实体仍在为我们提供能量——它正经历朝向疼痛的变貌。）然后才作答：<b class="en">the weak back and forth motion indicates a partial blockage, although not a complete blockage. The strong back and forth motion indicates the reverse of blockage which is over-stimulation of a chakra</b>（微弱的前后摆动表明部分阻塞——虽非完全阻塞；强烈的前后摆动则表明阻塞的反面：某个脉轮正被过度刺激）。强摆是身体或心智在试图平衡某种困难，状态本身失衡，对实体并无助益。</p>
+      </div>
+    </div>
+
+    <div class="qa" data-id="q24">
+      <button class="q"><span class="mark">问 24</span>那临别前——我们还能做什么，让她更舒适，让通讯更好？ <span class="fn">60.32</span><span class="caret">▸</span></button>
+      <div class="a">
+        <p>Ra 的回答不谈技术：<b class="en">Be merry, my friends. All is well, and your conscientiousness is to be recommended.</b>（快乐起来吧，我的朋友们；一切都好，你们的尽责值得称许。）然后在太一无限造物主的爱与光中离开——欢庆吧，在和平与荣耀中前进。Adonai。</p>
+      </div>
+    </div>
+
+    <div class="law">
+      <div class="tag">第 六 律 · 实 践</div>
+      <p class="txt">同一句「去冥想」说一百遍，不如做一遍；实践止住重复，重复喂养冷漠。</p>
+      <p class="cor">推论：Ra 给这个小组的最后一味药不是技巧，是心情——快乐起来。</p>
+    </div>
+  </section>
+
+  <!-- 未答之问：递进下一集，答案区只给指向，不给答案 -->
+  <section class="unanswered">
+    <h2>未 答 之 问</h2>
+    <div class="qa" data-id="q25">
+      <button class="q"><span class="mark">问 25</span>限制大体固定，功课是「接纳」；她此刻却仍在疼痛里供能。那么除了这两门功课与「快乐起来」的心意，还有什么在暗中拨动这具身体的潮汐？<span class="caret">▸</span></button>
+      <div class="a">
+        <p>此问不设答案。它等在七天之后——1981 年 7 月 8 日，第 61 次集会的开篇第二问：Ra 将说出影响器皿身体变貌的两个因素，其一「随周期以可预测的方式变化」。 <span class="fn">→ 61.2</span></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">答案忠于 60.0 – 60.32 原文；英文引文逐字摘录，中文释义自拟。器皿例行问答（60.1）按惯例从简——状况如前所述，Adonai。</footer>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ra-socratic-060';
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch (e) {
+    state = {};
+  }
+  if (!Array.isArray(state.asked)) state.asked = [];
+  if (!Array.isArray(state.open)) state.open = [];
+
+  var qas = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var counterEl = document.getElementById('askedCount');
+  var totalEl = document.getElementById('totalCount');
+  var readAllBtn = document.getElementById('readAll');
+  totalEl.textContent = String(qas.length);
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refreshCounter() {
+    counterEl.textContent = String(state.asked.length);
+  }
+  function setOpen(qa, open) {
+    qa.classList.toggle('open', open);
+    var id = qa.getAttribute('data-id');
+    var i = state.open.indexOf(id);
+    if (open && i < 0) state.open.push(id);
+    if (!open && i >= 0) state.open.splice(i, 1);
+  }
+  function markAsked(qa) {
+    qa.classList.add('asked');
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) < 0) state.asked.push(id);
+  }
+
+  qas.forEach(function (qa) {
+    var btn = qa.querySelector('.q');
+    btn.addEventListener('click', function () {
+      var opening = !qa.classList.contains('open');
+      setOpen(qa, opening);
+      if (opening) markAsked(qa);
+      save();
+      refreshCounter();
+    });
+  });
+
+  qas.forEach(function (qa) {
+    var id = qa.getAttribute('data-id');
+    if (state.asked.indexOf(id) >= 0) qa.classList.add('asked');
+    if (state.open.indexOf(id) >= 0) qa.classList.add('open');
+  });
+  refreshCounter();
+
+  readAllBtn.addEventListener('click', function () {
+    var expand = readAllBtn.getAttribute('data-mode') !== 'collapse';
+    qas.forEach(function (qa) {
+      setOpen(qa, expand);
+      if (expand) markAsked(qa);
+    });
+    readAllBtn.setAttribute('data-mode', expand ? 'collapse' : 'expand');
+    readAllBtn.textContent = expand ? '全部收起' : '一口气读完';
+    save();
+    refreshCounter();
+  });
+})();
+</script>
+</body>
+</html>
